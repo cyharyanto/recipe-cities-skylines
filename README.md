@@ -82,7 +82,7 @@ To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` 
 - **Threads.** City data belongs to the simulation thread, the camera and saving to the main thread. `Commands`
   records which one each command needs.
 
-Not covered yet: transit lines, terrain shaping, and closing the game's own windows.
+Not covered yet: transit lines and terrain shaping.
 
 ## Contributing
 

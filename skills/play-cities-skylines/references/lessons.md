@@ -83,4 +83,4 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
 
 `take-loan` and `repay-loan` follow the game's own code and pass the offline tests, but nobody has used them in a live game yet.
 
-Still missing: transit lines, terrain shaping, closing the game's own windows, and finding split networks.
+Still missing: transit lines, terrain shaping, and finding split networks.
