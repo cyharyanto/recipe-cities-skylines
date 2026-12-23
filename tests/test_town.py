@@ -53,7 +53,7 @@ class TownTest(unittest.TestCase):
         return [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone Unzoned")]
 
     def test_a_street_can_go_on_at_its_open_ends(self):
-        squares = self.cleared()
+        squares = self.cleared(homes="\n8 | Water Pipe Junction | 200,0 | None")
         self.assertTrue(any(x1 > 180 for x1, *_ in squares) and any(x2 < 20 for _, _, x2, _ in squares))
         self.assertTrue(all(x2 <= 0 or x1 >= 200 for x1, _, x2, _ in squares), "nothing beside the street itself is cleared")
 
@@ -61,11 +61,16 @@ class TownTest(unittest.TestCase):
         for case in ({"roads": "\n7 | Basic Road | 200,0 | 200,90"}, {"homes": "\n8 | L1 2x2 Detached01 | 220,0 | None"}):
             self.assertTrue(all(x2 <= 0 for _, _, x2, _ in self.cleared(**case)), case)
 
+    def test_a_street_says_when_its_pipe_is_not_joined(self):
+        for pipe, dry in (("", True), ("\n5 | Water Pipe | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
+            self.play(lambda line: ("ok", "id | name" + pipe) if line.startswith("map-roads") else ("ok", ""))
+            self.assertEqual("touches no other pipe" in town.street("Basic Road", [(0, 0), (90, 0)]), dry, pipe)
+
     def test_street_builds_nothing_when_any_part_is_refused(self):
         sent = self.play(lambda line: ("refused", "SlopeTooSteep") if "bend=100,100" in line else ("ok", ""))
         with self.assertRaises(town.Stopped):
             town.street("Basic Road", LANE)
-        self.assertEqual(len(sent), 1)
+        self.assertTrue(all(line.startswith(("test-", "map-")) for batch in sent for line in batch), sent)
 
     def test_first_builds_once_at_the_first_accepted_spot(self):
         sent = self.play(lambda line: ("ok", "cost=1") if " 5 6" in line or " 7 8" in line else ("refused", "ObjectCollision"))
@@ -195,6 +200,14 @@ class SettleTest(unittest.TestCase):
         said = town.settle()
         self.assertIn("window", said)
         self.assertIn("known before: electricity", said)
+
+    def test_one_fire_does_not_stop_the_city_but_a_spreading_one_does(self):
+        calm, window = STATUS.format(paused="False", used=100), STATUS.format(paused="by-a-game-window", used=100)
+        for fires, reason in ((1, "window"), (3, "trouble: 3 building")):
+            self.play([calm, window])
+            seen = iter([[], ["building 1 | House | 0,0 | Fire"] * fires])
+            with mock.patch.object(city, "warnings", lambda: next(seen)):
+                self.assertIn(reason, town.settle())
 
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])

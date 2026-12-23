@@ -7,7 +7,11 @@ GROWS = {  # what each limit is called for the player; all of these rise with th
     "university": "university places"}
 VITAL = ("electricity", "water", "sewage", "heating", "garbage-processing")   # homes fail without these; the rest can follow the people
 FILLS = {"landfill": "landfill space", "cemeteries": "cemetery space"}   # these fill up with time, whatever the city does
+ABSENT = {"elementary": "primary school", "high-school": "high school", "university": "university", "hospital-beds": "clinic"}   # people ask for these before the city has one
+HIGH_CRIME = 15       # percent; a well-run city of 47,000 had 5
 TIGHT = 0.8
+MILD = 20             # degrees; colder than this, homes without a heating network heat with electricity
+WINTER = 0.3          # how much more electricity a small city used in the cold; 19% and 29% were seen, and it was not the coldest yet
 COMFORT = 0.9         # a service may be this full after a step; wind, seasons and growth need the rest
 SMALLEST_STEP = 0.02  # a step smaller than this share of the population is not worth the disruption
 
@@ -24,6 +28,16 @@ def read_stats(text):
         elif len(words) == 2:
             values[words[0]] = int(words[1])
     return limits, values
+
+
+def in_the_cold(limits, v):
+    """The limits as the coldest weather of this climate will strain them. Unchanged where the climate is not known or heating is provided."""
+    now, coldest = v.get("temperature"), v.get("coldest")
+    if now is None or coldest is None or now <= coldest or coldest >= MILD or limits.get("heating", (0, 0))[1] or "electricity" not in limits:
+        return limits
+    used, capacity = limits["electricity"]
+    part = lambda degrees: 1 + WINTER * min(1, max(0, (MILD - degrees) / (MILD - coldest)))
+    return {**limits, "electricity": (round(used * part(coldest) / part(now)), capacity)}
 
 
 def read_history(text):
@@ -143,16 +157,25 @@ def people_at(people, day):
 
 def report(stats, history="", extra=0):
     limits, v = read_stats(stats)
+    today, limits = limits, in_the_cold(limits, v)
     v["cemetery-places"] = limits.get("cemeteries", (0, 0))[1]
     people = v["population"]
     out = [f"{people:,} people, happiness {v['happiness']}, health {v['health']}, crime {v['crime']}, traffic flow {v['traffic-flow']}%", "", "Runs out first if the city grows:"]
     for share, lasts, name in room(limits, people)[:6]:
         out.append(f"  {'!' if share >= TIGHT else ' '} {GROWS[name]}: {100 * share:.0f}% used, " +
                    (f"already short for {people:,}" if lasts < people else f"lasts to about {lasts:,} people"))
+    if limits != today:
+        out.append(f"    (electricity counts the coldest weather here, {v['coldest']} degrees; today it is {v['temperature']} and {100 * today['electricity'][0] // max(1, today['electricity'][1])}% is used)")
     for name, label in FILLS.items():
         used, capacity = limits.get(name, (0, 0))
         if capacity and used / capacity >= TIGHT:
             out.append(f"  ! {label}: {100 * used // capacity}% full")
+    for name, label in ABSENT.items():
+        used, capacity = limits.get(name, (0, 0))
+        if used and not capacity:
+            out.append(f"  ! no {label} yet, and {used:,} people would use one: build it once it is unlocked")
+    if v["crime"] >= HIGH_CRIME:
+        out.append(f"  ! crime is {v['crime']}%: police do not reach enough homes, or too many are out of work")
     notes = people_notes(v)
     if notes:
         out += ["", "People and jobs:"] + ["  ! " + n for n in notes]

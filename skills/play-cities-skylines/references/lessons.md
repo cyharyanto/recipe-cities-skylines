@@ -18,6 +18,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
 - Build everything a quarter needs while time stands still, and zone last. A city begun this way reached 440 people in 19 weeks without a
   blackout; the earlier one had two. (live)
+- Keep the price of one turbine in the bank, also when something else is urgent. A police station bought with that reserve left five houses
+  without power in the first cold week. A budget of 150% carried the city until the turbine could be paid. (live)
 - Electricity runs short first in a small city: 630 people and their factories used 21 MW, nearly three turbines, when water was at 15%. (live)
 - Zone work in portions too. 260 cells of factories at once stood without workers for weeks. (live)
 - Raised, bridge and tunnel forms of roads look unlocked from the start. Ask for `networks unlocked=yes`, which leaves them out. (live)
@@ -45,8 +47,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   reading, and add power at about 80% of it. Waiting until use passed capacity caused two blackouts. (live)
 - Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
-- Cold weather raises power use, because buildings heat with electricity unless heating is provided. At 7 C use rose from
-  26,128 to 31,024 in five days while the population grew only 3%. Leave room for winter. (live + manual)
+- Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
+  degree. Use rose 19% in five days in one city, and 29% in four days in another, at 1,200 people, while the wind also fell: five turbines gave 37 MW one week and
+  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` counts the cold. (live + code)
 - Short of power and cash? Raising the electricity budget to 120% took capacity from 26,480 to 30,720 within days. It
   raises running costs, so treat it as a bridge to the next turbine. (live)
 
@@ -55,7 +58,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Pipes snap to a pump or outlet when the line ends on the building. (live)
 - Find out which way the river runs before placing either: `current X Z`, or the arrows in the Water view. In one city the map suggested the
   wrong way, and people would have drunk what they drained. Pump upstream, outlet downstream, with the city between them. (live)
-- A pipe serves about 90 m to each side, so with streets 80 m apart every second street needs one. The Water view shows it before anything is zoned. (live)
+- A pipe serves about 90 m to each side. Measure to the houses on the far side of the last street, not to the street: three buildings 100 m from
+  a pipe stayed dry. With streets 80 m apart every second one needs a pipe. The Water view shows the reach before anything is zoned. (live)
 - Two pipes cannot cross in one piece, just like streets: lay two parts that meet on the old one. (live)
 
 ## Roads and zones

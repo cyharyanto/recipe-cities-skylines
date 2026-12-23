@@ -59,6 +59,11 @@ namespace ClaudeBridge
             Value(t, "ground-pollution", d.GetGroundPollution());
             Value(t, "drinking-water-pollution", d.GetWaterPollution());
             Value(t, "traffic-flow", Singleton<VehicleManager>.instance.m_lastTrafficFlow);
+            WeatherManager weather = Singleton<WeatherManager>.instance;
+            WeatherProperties climate = weather.m_properties;
+            Value(t, "temperature", (long)Math.Round(weather.m_currentTemperature));
+            if (climate != null)
+                Value(t, "coldest", (long)Math.Round(Math.Min(climate.m_minTemperatureDay, Math.Min(climate.m_minTemperatureNight, Math.Min(climate.m_minTemperatureRain, climate.m_minTemperatureFog)))));
             return t.ToString();
         }
 

@@ -53,6 +53,20 @@ class CheckUp(unittest.TestCase):
     def test_services_the_city_does_not_have_are_not_limits(self):
         self.assertNotIn("heating", checkup.report(STATS.replace("heating 0 0", "heating 5 0"), extra=9000))
 
+    def test_a_school_that_is_wanted_but_absent_is_named_and_so_is_crime(self):
+        import re
+        said = checkup.report(re.sub(r"crime \d+", "crime 21", STATS) + "\nhigh-school 181 0\nuniversity 0 0")
+        self.assertIn("no high school yet, and 181 people", said)
+        self.assertIn("crime is 21%", said)
+        self.assertNotIn("no university", said)
+
+    def test_power_is_judged_by_the_coldest_weather_and_not_by_todays(self):
+        warm = STATS + "\ntemperature 24\ncoldest 1"
+        self.assertIn("electricity: 65% used", checkup.report(warm))
+        self.assertIn("today it is 24 and 50% is used", checkup.report(warm))
+        for known in (STATS, STATS + "\ntemperature 1\ncoldest 1", warm.replace("heating 0 0", "heating 5 900")):
+            self.assertIn("electricity: 50% used", checkup.report(known))
+
     def test_growth_lists_only_what_would_be_short(self):
         limits, _ = checkup.read_stats(STATS)
         self.assertEqual(checkup.missing(limits, 10000, 12000), [("water", 80), ("sewage", 320)])
