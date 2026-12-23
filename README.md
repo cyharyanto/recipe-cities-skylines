@@ -2,9 +2,9 @@
 
 *For AI assistants: open [`skills/play-cities-skylines/SKILL.md`](skills/play-cities-skylines/SKILL.md) and follow it.*
 
-![A large city seen from above. On the empty field beside it, a proposal is painted: tree-lined avenues, two groups of homes, a green heart and an open meadow, each with a label](docs/images/suburb-plan.jpg)
+![A large city seen from above. Beside it stands the first part of a new suburb, and the rest is painted on the land: straight rows of streets inside curved avenues, a green heart, a transit corridor and room for an interchange](docs/images/suburb-plan.jpg)
 
-*"The plan is to have some expanded suburbia, lower density, to ensure birth rate and family friendly." The assistant's answer, painted on the player's own city. Nothing is built until they agree.*
+*"The plan is to have some expanded suburbia, lower density, to ensure birth rate and family friendly." The answer, on the player's own city: the first part is built, the rest is a proposal painted on the land. When the player said that their city combines grid and curves, the assistant measured it and redrew the streets.*
 
 ## What this is, in plain English
 
@@ -33,7 +33,7 @@ It can also look at a city you built long ago. In this one, with 92,000 people, 
 Growing a city is easy. Growing it for years without losing its balance or its character is the hard part, so that is what the assistant works on.
 
 1. **It checks what the city can carry.** Which service runs out first, and at how many people? Are homes, jobs and ages in balance?
-2. **It learns the city's style.** Which streets, how many trees, what kind of buildings, how far to the next park?
+2. **It learns the city's style.** Which streets, straight or curved, how many trees, what kind of buildings, how far to the next park?
 3. **It proposes one step.** Drawn on the land and as a map, in phases, with the price of its roads and pipes, and with space kept for later: a transit corridor, an interchange, green.
 4. **You decide.** Change the drawing by talking about it. It builds after you agree, then looks at the result before the next step.
 

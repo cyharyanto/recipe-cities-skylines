@@ -100,7 +100,8 @@ def draw(view, land, water, soil, forest, wind, roads, tiles, plan):
         d = curve(lane["points"], xy)
         out.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="10"/><path d="{d}" fill="none" stroke="#d6336c" stroke-width="5" stroke-dasharray="14 7"/>')
         middle = town.along([tuple(p) for p in lane["points"]])
-        numbered.append((lane, "#d6336c", middle[len(middle) // 2]))
+        if all(item is not lane and item["name"] != lane["name"] for item, _, _ in numbered):   # streets of one name share a number
+            numbered.append((lane, "#d6336c", middle[len(middle) // 2]))
     for spot in plan.get("spots", []):
         numbered.append((spot, "#6f42c1", spot["at"]))
     for n, (item, colour, at) in enumerate(numbered, 1):
@@ -174,10 +175,13 @@ def sketch_lines(plan):
     for area in plan.get("areas", []):
         out.append(f"sketch-area {PAINT[area['kind']]} 8 {flat(area['points'])}")
         note([sum(p[i] for p in area["points"]) / len(area["points"]) for i in (0, 1)], area)
+    named = {area["name"] for area in plan.get("areas", [])}
     for lane in plan.get("lanes", []):
         way = town.along([tuple(p) for p in lane["points"]], 90)
         out.append(f"sketch-line pink 12 {flat(way)}")
-        note(way[len(way) // 2], lane)
+        if lane["name"] not in named:
+            named.add(lane["name"])
+            note(way[len(way) // 2], lane)
     for spot in plan.get("spots", []):
         note(spot["at"], spot)
     return out

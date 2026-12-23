@@ -21,6 +21,16 @@ class AtlasTest(unittest.TestCase):
         for part in ("A < B & C", "Farm Road", "Plaza", "Phase 1", "Phase 2"):
             self.assertIn(part, words)
 
+    def test_streets_of_one_name_share_one_number_on_both(self):
+        rows = [{"name": "Rows", "phase": 1, "points": [[0, z], [90, z]]} for z in (10, 20, 30)]
+        plan = dict(PLAN, lanes=rows)
+        lines = atlas.sketch_lines(plan)
+        self.assertEqual(sum(line.startswith("sketch-line") for line in lines), 3)
+        self.assertEqual([re.search(r'"(\d+)', n).group(1) for n in lines if n.startswith("sketch-note")], ["1", "2", "3"])
+        land = {(x, z): 100 for x in range(0, 101, 50) for z in range(0, 101, 50)}
+        none = {p: 0 for p in land}
+        self.assertEqual(atlas.draw([0, 0, 100, 100], land, set(), none, none, none, [], [], plan).count("<circle"), 3)
+
     def test_sketch_starts_clean_and_numbers_like_the_map(self):
         lines = atlas.sketch_lines(PLAN)
         self.assertEqual(lines[0], "sketch-clear")

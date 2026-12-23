@@ -13,7 +13,7 @@ def homes(name):
     n = name.lower()
     if "commercial" in n:
         return None
-    if re.match(r"l\d.*(detached|villa)", n):
+    if re.match(r"l\d.*(detached|villa)|art deco house|college park", n):   # the last two come with content packs
         return "house"
     return "apartments" if re.match(r"h\d.*(blockhouse|tenement)", n) or "eco_residential_high" in n else None
 
@@ -33,6 +33,16 @@ def is_street(name):
 def middle(values):
     s = sorted(values)
     return s[len(s) // 2] if s else None
+
+
+def grid(streets):
+    """(share of the street length that follows one straight grid, how far that grid is turned in degrees)."""
+    turns = [(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 90, math.dist(a, b)) for _, a, b in streets]
+    off = lambda turn, k: min(abs(turn - k), 90 - abs(turn - k))
+    along = {k: sum(l for t, l in turns if off(t, k) <= 4) for k in range(90)}
+    most = max(along.values())
+    best = middle([k for k, l in along.items() if l > most * 0.999])
+    return most / (sum(l for _, l in turns) or 1), best
 
 
 def describe(buildings, roads, centre, reach):
@@ -55,6 +65,8 @@ def describe(buildings, roads, centre, reach):
            "homes: " + ", ".join(f"{100 * n // len(lived)}% {k}" for k, n in kinds.most_common()),
            "streets: " + ", ".join(f"{n} {100 * l / total:.0f}%" for n, l in length.most_common(4)),
            f"{share('Tree')}% of street length has trees, {share('Pedestrian')}% is for pedestrians"]
+    straight, turn = grid(streets)
+    out.append(f"{100 * straight:.0f}% of street length follows one straight grid, turned {turn} degrees; the rest curves or runs its own way")
     if gap:
         out.append(f"junctions typically {gap:.0f} m apart")
     for label, test in (("park or plaza", is_green), ("station", is_station)):

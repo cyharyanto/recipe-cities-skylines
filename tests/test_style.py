@@ -11,7 +11,7 @@ ROADS = [(TREES, (0, 0), (100, 0)), (TREES, (100, 0), (200, 0)), (TREES, (200, 0
          (PLAIN, (100, 0), (100, 100)), (PLAIN, (200, 0), (200, 100)), ("Bus Line", (0, 0), (900, 0)), ("Water Pipe", (0, 0), (900, 0))]
 BUILDINGS = [("L5 4x4 Villa07", (100, 20)), ("L1 3x2 Detached04", (120, 20)), ("H5_2x2_Blockhouse01", (140, 20)),
              ("H3_2x2_CommercialBlockhouse", (150, 20)), ("Regular Park", (100, 80)), ("Decoration Concrete Parking Lot 01", (101, 21)),
-             ("College Park U40", (101, 22)), ("M_Metro Bypass Station", (100, 320)), ("M_Metro Bypass Station sub1 1", (100, 30))]
+             ("Liberal Arts Path", (101, 22)), ("M_Metro Bypass Station", (100, 320)), ("M_Metro Bypass Station sub1 1", (100, 30))]
 
 
 class Style(unittest.TestCase):
@@ -27,6 +27,12 @@ class Style(unittest.TestCase):
 
     def test_block_size_comes_from_real_junctions(self):
         self.assertIn("junctions typically 100 m apart", self.said)
+
+    def test_a_turned_grid_is_found_and_a_curve_is_not_part_of_it(self):
+        turned = [("Basic Road", (0, 0), (94, 34)), ("Basic Road", (0, 0), (-34, 94)), ("Basic Road", (0, 0), (77, 64))]
+        share, turn = style.grid(turned)
+        self.assertAlmostEqual(share, 2 / 3, places=1)
+        self.assertLessEqual(abs(turn - 20), 4)
 
     def test_car_parks_and_parts_of_buildings_are_not_parks_or_stations(self):
         self.assertIn("nearest park or plaza: 63 m", self.said)

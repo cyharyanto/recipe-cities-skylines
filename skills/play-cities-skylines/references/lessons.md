@@ -96,11 +96,15 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   nearby raises births by about half. Good against an ageing city. (code)
 - A road type of the same width can be swapped later, for example a tree avenue for one with tram tracks. (code)
 - Homes come only as fast as people want to move in. In a city of 59,000, zoning for about 1,700 people took the residential
-  demand from 49 to 0 after 26 houses. Zone in portions and wait; a step is finished when it has filled. (live)
+  demand from 49 to 0 after some fifty houses and 300 people. Zone in portions and wait; a step is finished when it has filled. (live)
 - The weekly balance swings widely while a quarter is built, from +114,000 to -5,000 within weeks, and settles after about a
   month. Judge money before and after, not during. (live)
 - Test the later phases again after building the first. A health centre, a pole and two houses stood in the way of roads that had
   been free on the drawing. (live)
+- Look for the pattern of the streets, not only their type. In one city every quarter was a straight grid, each turned its own way,
+  and the curves came from the highway, the railway and the rounded roads around the edge. A suburb of curves alone looked
+  foreign; straight rows in line with the next quarter, inside curved avenues, looked right to its player. (live)
+- Players choose even the trees along a street. The game keeps that choice for each stretch of road. (code)
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
