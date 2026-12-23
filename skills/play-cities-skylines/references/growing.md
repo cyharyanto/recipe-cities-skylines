@@ -85,6 +85,18 @@ Measured in the last saves of 14 large cities, 40,000 to 94,000 people. Distance
   plazas and sports courts, beside one or more large park areas. The typical home is 200 m from a school.
 - **Not found:** more trees along highways where homes are near. Ask the player before assuming it is a habit.
 
+## The cities behind it
+
+The player's models are real cities that were planned rather than left to grow: Melbourne, Singapore and San Francisco. Ask the
+player you are with for theirs; a named city says more than a list of wishes. What these three give a plan:
+
+- **Melbourne: stages.** The planning authority of its state sets the order in which land is developed so that infrastructure keeps
+  pace, and names what each stage needs ([staging guidance](https://vpa.vic.gov.au/development-staging-guidance/)). In the game: the checks before each release.
+- **Singapore: the long view.** Its long-term plan maps land uses and infrastructure for 50 years and beyond, and is reviewed every ten
+  ([long-term planning](https://www.ura.gov.sg/Corporate/Planning/Our-Planning-Process/Long-Term-Planning)). In the game: draw the whole district and its corridors first, and look at the plan again every few stages.
+- **San Francisco: a park for everyone.** It was the first city in the United States where all residents live within a ten-minute walk, about 800 m, of a park
+  ([Trust for Public Land](https://tpl.org/media-room/san-francisco-first-us-city-where-all-residents-live-within-10-minute-walk-park)). This player's cities are far closer than that.
+
 ## Room for later
 
 - **Almost nothing is torn down.** One city went from 5,000 to 38,000 people while about 140 of its buildings disappeared. Better: a
