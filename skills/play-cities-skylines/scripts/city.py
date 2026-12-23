@@ -51,9 +51,13 @@ def bridge_root():
 
 def require_city(root):
     state = root / "state"
-    try:
-        text, age = state.read_text(), time.time() - state.stat().st_mtime
-    except FileNotFoundError:
+    for attempt in range(10):
+        try:
+            text, age = state.read_text(), time.time() - state.stat().st_mtime
+            break
+        except FileNotFoundError:
+            time.sleep(0.1)   # the mod replaces this file every second, and for a moment it is not there
+    else:
         raise Unreachable("the mod has never run; install it, enable it in Content Manager and load a city")
     if "state=ready" not in text:
         raise Unreachable("the mod says: " + text.strip().replace("\n", ", "))

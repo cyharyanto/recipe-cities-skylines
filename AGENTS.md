@@ -9,7 +9,7 @@ These rules apply to every agent that plays with this recipe or changes it, in a
 
 Files, commit messages, pull requests, issues and logs are public and permanent.
 
-- A player's own cities stay with them: briefs, proposals, pictures, saves, names. Git ignores `cities/` for that reason. Bring only the generic lesson and made-up examples here.
+- A player's own cities stay with them: briefs, proposals, pictures, saves, names. Git ignores `cities/` for that reason. Bring only the generic lesson and made-up examples here. The exception is `docs/images/`: a few screenshots for the README, each looked at for private details and shared with the player's yes.
 - The game's files and texts are not ours. Never add them, decompiled code included. Summarise in our own words.
 - No personal paths, names, credentials or tokens.
 - Credit the human author only. No "generated with" lines and no AI co-author trailers.

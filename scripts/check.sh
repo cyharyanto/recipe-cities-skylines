@@ -42,7 +42,7 @@ else missing "the recipe format" "npm install -g @introspection-ai/cli"; fi
 
 echo "== nothing private and nothing of the game's"
 tracked="$(git ls-files)"
-found="$(grep -iE '\.(dll|crp|locale|exe|png|jpe?g)$|^cities/' <<<"$tracked" || true)"
+found="$(grep -iE '\.(dll|crp|locale|exe|png|jpe?g)$|^cities/' <<<"$tracked" | grep -vE '^docs/images/[a-z-]+\.jpg$' || true)"
 [ -z "$found" ] || bad "files that do not belong in public:" "$found"
 R='/ro''ot/'; G='generated with'' \['; C='co-author''ed-by:'   # in parts, so that this file does not match itself
 found="$(git grep -nIE "(/home/[a-z][a-z0-9_-]*/|/Users/[A-Za-z][A-Za-z0-9_-]*/|$R)" || true)"

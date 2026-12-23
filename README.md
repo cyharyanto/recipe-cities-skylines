@@ -2,6 +2,10 @@
 
 *For AI assistants: open [`skills/play-cities-skylines/SKILL.md`](skills/play-cities-skylines/SKILL.md) and follow it.*
 
+![The land by a bay, seen from above in the game, with a proposal painted on it: farm road, farm valley, seaside square and meadows, each with a label](docs/images/plan-on-the-land.jpg)
+
+*The assistant's proposal, painted on the land in the game. Nothing is built until you agree.*
+
 ## What this is, in plain English
 
 You describe the city you want, in a chat box inside the game. An AI assistant such as Claude Code looks at the map, proposes a plan, builds it, and keeps the city running while you play. You never have to leave the game.
@@ -12,7 +16,11 @@ You describe the city you want, in a chat box inside the game. An AI assistant s
 - **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.
 - **It learns.** What goes wrong becomes a lesson or a tool, so the next city starts smarter.
 
-It began with one rural town that grew from empty land to 2,300 people, with farms, a seafront, schools and a balanced budget. The lessons from it, mistakes included, are in [`lessons.md`](skills/play-cities-skylines/references/lessons.md).
+It began with one rural town that grew from empty land to 2,800 people, with farms, a seafront, schools and a balanced budget. The lessons from it, mistakes included, are in [`lessons.md`](skills/play-cities-skylines/references/lessons.md).
+
+| Talk to it in the game | See the whole plan as a map |
+|---|---|
+| ![A lit village at night, with the chat box in front](docs/images/village-and-chat.jpg) | ![A map with numbered proposals and a legend, open over the running game](docs/images/map-in-the-game.jpg) |
 
 ## What you need
 

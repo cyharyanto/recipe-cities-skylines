@@ -20,6 +20,13 @@ class ClientTest(unittest.TestCase):
             (self.root / d).mkdir()
         (self.root / "state").write_text("state=ready\nbuilding=allowed\n")
 
+    def test_a_moment_without_the_state_file_is_not_a_missing_mod(self):
+        (self.root / "state").unlink()
+        back = threading.Timer(0.3, lambda: (self.root / "state").write_text("state=ready\n"))
+        back.start()
+        self.addCleanup(back.join)
+        city.require_city(self.root)
+
     def game(self, answer, requests=1):
         def serve():
             end, left = time.time() + 5, requests

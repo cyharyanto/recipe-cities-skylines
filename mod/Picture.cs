@@ -34,6 +34,7 @@ namespace ClaudeBridge
         public void OnGUI()
         {
             if (image == null) return;
+            GUI.depth = 0;   // in front of the labels on the ground, which use a higher number
             float scale = Mathf.Min(Screen.width * 0.8f / image.width, Screen.height * 0.78f / image.height);
             Rect at = new Rect(0f, 0f, image.width * scale, image.height * scale);
             at.center = new Vector2(Screen.width / 2f, Screen.height * 0.45f);

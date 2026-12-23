@@ -1,6 +1,6 @@
 # Lessons from live play
 
-From one rural town that grew from nothing to 2,300 people, December 2026, game 1.21.2-f5.
+From one rural town that grew from nothing to 2,800 people, December 2026, game 1.21.2-f5.
 
 Each entry says how we know: **live** (seen in the running game), **code** (read in the decompiled game,
 not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
@@ -22,6 +22,12 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
   people live beside it. Trees between them reduce noise (manual). (live)
 - Look at `map-buildings` around a spot before you place a public building there. The game lets it replace homes without a word,
   and neither `test-place` nor `first` says so yet. A school once took a house this way. (live, code)
+- `first` takes the first spot that fits, not the best one. For a turbine use `sites`; `first` once chose a place with 5 MW
+  where 8 were possible nearby. (live)
+- Before testing that something is refused, make sure that a success would do no harm. The player may unlock building at any
+  moment, also between two commands. (live)
+- Leave room for squares and parks before zoning a street. Once homes stand on both sides, nothing fits any more. (live)
+- Put a fire house near a remote hamlet from the start. The first farms burned because the only one was across town. (live)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
 - Turbine output moves with the weather: four turbines gave anywhere from 21,200 to 25,200. Compare use with the lowest
@@ -74,8 +80,7 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
   come through it. (live)
 
 ## Built but not yet tried live
-These commands follow the game's own tool code and pass the offline tests. Correct this list after their first live use:
-`take-loan`, `repay-loan`, `upgrade-road`, `sketch` and `picture`, which no
-live game has answered yet. (code)
+
+`take-loan` and `repay-loan` follow the game's own code and pass the offline tests, but nobody has used them in a live game yet.
 
 Still missing: transit lines, terrain shaping, closing the game's own windows, and finding split networks.

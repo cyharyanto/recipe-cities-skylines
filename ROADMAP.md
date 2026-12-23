@@ -6,7 +6,7 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 **No home disappears without the player knowing.** The game lets a public building replace houses without a word, and today the assistant finds out afterwards. *For example: the mod names what would be replaced, and refuses until the replacement is asked for.*
 
-**The first version is proven in a running city.** Proposals drawn in the game, loans, and changing an existing road have passed their tests but have not been used in a live city.
+**Loans are proven in a running city.** Taking and repaying one passes its tests but has not been used in a live game.
 
 **A fresh assistant can play from this repository alone.** So far the only assistant that has played is the one that wrote it. *For example: a few test cities described in plain words, played with and without the skill, and graded with the judges.*
 

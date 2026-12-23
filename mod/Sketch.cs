@@ -128,6 +128,7 @@ namespace ClaudeBridge
                 style.normal.textColor = Color.white;
                 style.normal.background = back;
             }
+            GUI.depth = 10;
             Sketch.DrawNotes(style);
         }
 
