@@ -85,6 +85,8 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
   warning icons can still be close to several limits; icons appear only when it is too late.
 - Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
+- Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
+  Keeping homes, jobs, services and roads together is what players of large cities find hardest.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
   matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.

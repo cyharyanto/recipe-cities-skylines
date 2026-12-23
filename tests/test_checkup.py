@@ -16,6 +16,8 @@ landfill 80 80
 jails 10 100
 name value
 population 10000
+jobs 4000
+employed 3500
 children 400
 seniors 3000
 births 10
@@ -71,6 +73,28 @@ class CheckUp(unittest.TestCase):
     def test_counts_are_compared_per_head_so_growth_alone_is_no_slip(self):
         told = checkup.read_history(history(EducatedCount=[4000, 6000, 8000, 10000], DeathRate=[4, 6, 8, 10]))
         self.assertEqual(checkup.slipped(told), [])
+
+    def step(self, **changes):
+        limits = {"water": (changes.pop("water", 500), 1000)}
+        v = checkup.read_stats(STATS)[1]
+        idle = changes.pop("idle", 0)
+        v.update({"unemployed-" + k: 0 for k in ("uneducated", "educated", "well-educated")}, **{"unemployed-highly-educated": idle}, **changes)
+        return checkup.next_step(limits, v)
+
+    def test_services_come_before_people(self):
+        self.assertTrue(self.step(water=890, jobs=9000).startswith("services first: water"))
+
+    def test_waiting_jobs_ask_for_homes_for_just_enough_people(self):
+        self.assertIn("homes for about 2,000 people", self.step(jobs=6000, employed=5000, idle=0))
+
+    def test_a_step_never_outgrows_the_services(self):
+        self.assertIn("homes for about 2,500 people", self.step(water=720, jobs=9000, employed=4000, idle=0))
+
+    def test_idle_people_ask_for_workplaces_first(self):
+        self.assertIn("workplaces for about 1,000", self.step(jobs=5000, employed=4500, idle=1500))
+
+    def test_a_balanced_city_grows_on_both_sides(self):
+        self.assertTrue(self.step(jobs=5000, employed=4900, idle=100).startswith("both together: homes for about 500 people and about 200"))
 
     def test_no_history_is_not_reported_as_no_slip(self):
         self.assertNotIn("slipped", checkup.report(STATS))

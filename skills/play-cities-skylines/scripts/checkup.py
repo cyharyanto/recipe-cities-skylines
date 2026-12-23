@@ -7,6 +7,8 @@ GROWS = {  # what each limit is called for the player; all of these rise with th
     "university": "university places"}
 FILLS = {"landfill": "landfill space", "cemeteries": "cemetery space"}   # these fill up with time, whatever the city does
 TIGHT = 0.8
+COMFORT = 0.9         # a service may be this full after a step; wind, seasons and growth need the rest
+SMALLEST_STEP = 0.02  # a step smaller than this share of the population is not worth the disruption
 
 
 def read_stats(text):
@@ -45,6 +47,31 @@ def missing(limits, people, target):
     """What the city lacks at 'target' people if newcomers use as much as today's people do: [(name, amount)]."""
     short = [(name, round(used * target / people - capacity)) for name, (used, capacity) in limits.items() if name in GROWS and used > 0]
     return [(name, n) for name, n in short if n > 0]
+
+
+def next_step(limits, v):
+    """One balanced step of growth: what to add now, and how much, so that homes, jobs and services stay together.
+
+    Services come first, because people cannot wait for them. Then whichever side is short: homes if jobs are waiting,
+    workplaces if people are. The step is small enough that the tightest service stays below COMFORT after it.
+    """
+    people, rows = v["population"], room(limits, v["population"])
+    safe = min((int(lasts * COMFORT) for _, lasts, _ in rows), default=people) - people
+    if safe < people * SMALLEST_STEP:
+        tight = [GROWS[name] for share, _, name in rows if share > COMFORT - SMALLEST_STEP]
+        return "services first: " + ", ".join(tight) + ". Add no homes until they have room"
+    idle = sum(v["unemployed-" + k] for k in ("uneducated", "educated", "well-educated", "highly-educated"))
+    waiting = v["jobs"] - v["employed"] - idle   # jobs that nobody in the city is left to take
+    workers = max(0.1, (v["employed"] + idle) / people)
+    if waiting > v["jobs"] * 0.03:
+        want = int(waiting / workers)
+        size = min(want, safe)
+        return f"homes for about {round(size, -2):,} people. {waiting:,} jobs would stay open even if everyone worked" + (
+            "" if want <= safe else f"; services allow no more than that for now")
+    if -waiting > v["jobs"] * 0.03:
+        return f"workplaces for about {round(-waiting, -2):,} people, before more homes. More people look for work than there are jobs"
+    size = min(safe, people // 20)
+    return f"both together: homes for about {round(size, -2):,} people and about {round(int(size * workers), -2):,} jobs. The city is in balance"
 
 
 def people_notes(v):
@@ -112,6 +139,7 @@ def report(stats, history="", extra=0):
         lost = slipped(read_history(history))
         out += ["", "Was better before:" if lost else "Nothing has clearly slipped since the city grew up."]
         out += [f"  ! {name}: {now:.3g} now, {best:.3g} around {day:%B %Y}" for name, best, day, now in lost]
+    out += ["", "A balanced next step: " + next_step(limits, v) + "."]
     if extra:
         short = missing(limits, people, people + extra)
         out += ["", f"Before {extra:,} more people move in" + (", add:" if short else ": nothing is missing.")]

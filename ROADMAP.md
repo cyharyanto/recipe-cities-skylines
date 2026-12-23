@@ -8,6 +8,8 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 **A fresh assistant can play from this repository alone.** So far the only assistant that has played is the one that wrote it. *For example: a few test cities described in plain words, played with and without the skill, and graded with the judges.*
 
+**A city can keep growing for decades without losing its balance.** This is the heart of the recipe: homes, jobs, services, roads and money grow together, in steps the city can carry. Players of large cities say it is the hardest part. *For example: each step is sized by the tightest limit, drawn on the map with its price, built after the player agrees, and followed by a check before the next one. The check-up already suggests the size of a step; it does not yet look at roads, money or age, or place the step on the map.*
+
 **The player knows what to add before a city outgrows it.** The check-up says what is missing for more people, but not yet which buildings would cover it, what they cost, or how a phase of offices differs from one of homes. It also has to be asked; the watcher only knows power, water, sewage and money.
 
 ## Traffic
