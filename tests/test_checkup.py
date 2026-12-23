@@ -22,7 +22,8 @@ children 400
 seniors 3000
 births 10
 deaths 30
-waiting-for-hearse 1
+waiting-for-hearse 7
+cremation-capacity 0
 unemployment 12
 unemployed-uneducated 100
 unemployed-educated 0
@@ -50,7 +51,7 @@ class CheckUp(unittest.TestCase):
         self.assertEqual(rows[1][1], 11111)
 
     def test_services_the_city_does_not_have_are_not_limits(self):
-        self.assertNotIn("heating", checkup.report(STATS))
+        self.assertNotIn("heating", checkup.report(STATS.replace("heating 0 0", "heating 5 0"), extra=9000))
 
     def test_growth_lists_only_what_would_be_short(self):
         limits, _ = checkup.read_stats(STATS)
@@ -61,7 +62,8 @@ class CheckUp(unittest.TestCase):
 
     def test_full_landfills_ageing_and_the_job_mismatch_are_named(self):
         said = checkup.report(STATS)
-        for words in ("landfill space: 100% full", "30% are seniors", "80% of them highly educated", "most of them in industry"):
+        for words in ("landfill space: 100% full", "30% are seniors", "80% of them highly educated", "most of them in industry",
+                      "7 dead are waiting for a hearse, and the city has no cemetery"):
             self.assertIn(words, said)
 
     def test_a_slip_names_the_best_time_and_ignores_the_tiny_start(self):
@@ -88,13 +90,16 @@ class CheckUp(unittest.TestCase):
         self.assertIn("homes for about 2,000 people", self.step(jobs=6000, employed=5000, idle=0))
 
     def test_a_step_never_outgrows_the_services(self):
-        self.assertIn("homes for about 2,500 people", self.step(water=720, jobs=9000, employed=4000, idle=0))
+        self.assertIn("homes for about 2,400 people", self.step(water=720, jobs=9000, employed=4000, idle=0))
+
+    def test_rounding_never_goes_past_what_the_services_allow(self):
+        self.assertIn("homes for about 250 people", self.step(water=878, jobs=9000, employed=4000, idle=0))
 
     def test_idle_people_ask_for_workplaces_first(self):
         self.assertIn("workplaces for about 1,000", self.step(jobs=5000, employed=4500, idle=1500))
 
     def test_a_balanced_city_grows_on_both_sides(self):
-        self.assertTrue(self.step(jobs=5000, employed=4900, idle=100).startswith("both together: homes for about 500 people and about 200"))
+        self.assertTrue(self.step(jobs=5000, employed=4900, idle=100).startswith("both together: homes for about 500 people and about 250 jobs"))
 
     def test_no_history_is_not_reported_as_no_slip(self):
         self.assertNotIn("slipped", checkup.report(STATS))

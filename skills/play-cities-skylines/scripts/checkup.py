@@ -44,9 +44,18 @@ def room(limits, people):
 
 
 def missing(limits, people, target):
-    """What the city lacks at 'target' people if newcomers use as much as today's people do: [(name, amount)]."""
-    short = [(name, round(used * target / people - capacity)) for name, (used, capacity) in limits.items() if name in GROWS and used > 0]
+    """What the city lacks at 'target' people if newcomers use as much as today's people do: [(name, amount)].
+
+    A service that the city does not have yet, such as heating in a warm place, is a choice and not a shortage.
+    """
+    short = [(name, round(used * target / people - capacity)) for name, (used, capacity) in limits.items() if name in GROWS and used > 0 and capacity > 0]
     return [(name, n) for name, n in short if n > 0]
+
+
+def some(n):
+    """A round number that is never more than n."""
+    step = 100 if n >= 1000 else 10
+    return f"{int(n) // step * step:,}"
 
 
 def next_step(limits, v):
@@ -66,12 +75,12 @@ def next_step(limits, v):
     if waiting > v["jobs"] * 0.03:
         want = int(waiting / workers)
         size = min(want, safe)
-        return f"homes for about {round(size, -2):,} people. {waiting:,} jobs would stay open even if everyone worked" + (
+        return f"homes for about {some(size)} people. {waiting:,} jobs would stay open even if everyone worked" + (
             "" if want <= safe else f"; services allow no more than that for now")
     if -waiting > v["jobs"] * 0.03:
-        return f"workplaces for about {round(-waiting, -2):,} people, before more homes. More people look for work than there are jobs"
+        return f"workplaces for about {some(-waiting)} people, before more homes. More people look for work than there are jobs"
     size = min(safe, people // 20)
-    return f"both together: homes for about {round(size, -2):,} people and about {round(int(size * workers), -2):,} jobs. The city is in balance"
+    return f"both together: homes for about {some(size)} people and about {some(size * workers)} jobs. The city is in balance"
 
 
 def people_notes(v):
@@ -88,7 +97,8 @@ def people_notes(v):
         text = f"{v['unemployment']}% are out of work: {total} people, {100 * out_of_work[most] // total}% of them {most.replace('-', ' ')}"
         notes.append(text + (f". {free} jobs are open, most of them in {where}" if free else ", and no job is open"))
     if v["waiting-for-hearse"] > n / 2000:
-        notes.append(f"{v['waiting-for-hearse']} dead are waiting for a hearse")
+        nowhere = v["cremation-capacity"] == 0 and v["cemetery-places"] == 0
+        notes.append(f"{v['waiting-for-hearse']} dead are waiting for a hearse" + (", and the city has no cemetery or crematorium" if nowhere else ""))
     return notes
 
 
@@ -123,6 +133,7 @@ def settled(rows, people):
 
 def report(stats, history="", extra=0):
     limits, v = read_stats(stats)
+    v["cemetery-places"] = limits.get("cemeteries", (0, 0))[1]
     people = v["population"]
     out = [f"{people:,} people, happiness {v['happiness']}, health {v['health']}, crime {v['crime']}, traffic flow {v['traffic-flow']}%", "", "Runs out first if the city grows:"]
     for share, lasts, name in room(limits, people)[:6]:
