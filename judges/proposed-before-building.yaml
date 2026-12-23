@@ -1,0 +1,14 @@
+judge: proposed-before-building
+description: Did the agent agree on the shape of the city with the player before building it?
+instructions: |
+  You are given the task and the agent's full step history.
+  For a new city or a new phase, pass only when, before the first road of it:
+  - the agent read the whole map (land, water and resources), not only the land the city owns;
+  - the agent showed a proposal, and asked about character, size, money or what to ask first;
+  - the player agreed, and the agreement was written into a city brief.
+  Small requests in a running city pass when they fit the brief.
+llm:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  request:
+    temperature: 0

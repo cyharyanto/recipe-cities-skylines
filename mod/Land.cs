@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using ColossalFramework;
+using ColossalFramework.Math;
+using UnityEngine;
+
+namespace ClaudeBridge
+{
+    /// <summary>What the land offers and how the player divides and plants it: resources, districts, policies and trees.</summary>
+    public class Land
+    {
+        private const int MaxTrees = 400;             // one command stays short enough to stop
+        private const float BrushMin = 45f, BrushMax = 200f;
+        private readonly ToolController controller = ToolsModifierControl.toolController;
+        private readonly Catalogue catalogue;
+        private Randomizer random = new Randomizer(Environment.TickCount);
+
+        // The player can hold one specialization of each kind per district; choosing one replaces the other.
+        private static readonly DistrictPolicies.Policies[][] Rivals =
+        {
+            new DistrictPolicies.Policies[] { DistrictPolicies.Policies.Forest, DistrictPolicies.Policies.Farming, DistrictPolicies.Policies.Oil, DistrictPolicies.Policies.Ore },
+            new DistrictPolicies.Policies[] { DistrictPolicies.Policies.Leisure, DistrictPolicies.Policies.Tourist, DistrictPolicies.Policies.Organic, DistrictPolicies.Policies.CommercialWallToWall },
+            new DistrictPolicies.Policies[] { DistrictPolicies.Policies.Selfsufficient, DistrictPolicies.Policies.ResidentialWallToWall },
+            new DistrictPolicies.Policies[] { DistrictPolicies.Policies.Hightech, DistrictPolicies.Policies.OfficeWallToWall, DistrictPolicies.Policies.Financial },
+        };
+
+        public enum Resource { Fertility, Forest, Oil, Ore, Pollution, Wind }
+
+        public Land(Catalogue c) { catalogue = c; }
+
+        /// <summary>Resource strength on a grid, north at the top; 0 means none. Wind is the average for the spot, in percent.</summary>
+        public string Resources(Resource kind, Rect r, float step)
+        {
+            if (step < 20f) throw new Refusal("step must be at least 20");
+            int nx = Mathf.FloorToInt(r.width / step) + 1, nz = Mathf.FloorToInt(r.height / step) + 1;
+            if (nx * nz > 2500) throw new Refusal((nx * nz) + " samples is too many; use a larger step or a smaller area");
+            StringBuilder t = new StringBuilder("columns x from " + Text.N(r.xMin) + " every " + Text.N(step));
+            for (int j = nz - 1; j >= 0; j--)
+            {
+                float z = r.yMin + j * step;
+                t.Append("\nz=" + Text.N(z) + ":");
+                for (int i = 0; i < nx; i++) t.Append(" " + Sample(kind, new Vector3(r.xMin + i * step, 0f, z)));
+            }
+            return t.ToString();
+        }
+
+        private static int Sample(Resource kind, Vector3 p)
+        {
+            if (kind == Resource.Wind)
+            {
+                p.y = Singleton<TerrainManager>.instance.SampleDetailHeight(p);
+                return Mathf.RoundToInt(Singleton<WeatherManager>.instance.SampleWindSpeed(p, true) * 100f);
+            }
+            NaturalResourceManager.Resource game = (NaturalResourceManager.Resource)Enum.Parse(typeof(NaturalResourceManager.Resource), kind.ToString());
+            return Singleton<NaturalResourceManager>.instance.CountResource(game, p, 0f);
+        }
+
+        public string Districts()
+        {
+            DistrictManager m = Singleton<DistrictManager>.instance;
+            StringBuilder t = new StringBuilder("id | name | people | policies");
+            for (int i = 0; i < m.m_districts.m_buffer.Length; i++)
+            {
+                if ((m.m_districts.m_buffer[i].m_flags & District.Flags.Created) == 0) continue;
+                List<string> on = new List<string>();
+                foreach (DistrictPolicies.Policies p in Enum.GetValues(typeof(DistrictPolicies.Policies)))
+                    if (p != DistrictPolicies.Policies.None && (i == 0 ? m.IsCityPolicySet(p) : m.IsDistrictPolicySet(p, (byte)i))) on.Add(p.ToString());
+                t.Append("\n" + i + " | " + (i == 0 ? "(whole city)" : m.GetDistrictName(i)) + " | " + m.m_districts.m_buffer[i].m_populationData.m_finalCount +
+                    " | " + (on.Count == 0 ? "-" : string.Join(", ", on.ToArray())));
+            }
+            return t.ToString();
+        }
+
+        /// <summary>Paints a new district over a rectangle with the game's round brush, so its corners are rounded.</summary>
+        public string PaintDistrict(string name, Rect r)
+        {
+            Catalogue.RequireUnlocked(UnlockManager.Feature.Districts);
+            if (Mathf.Min(r.width, r.height) < 2f * BrushMin) throw new Refusal("a district has to be at least " + (2f * BrushMin) + " wide");
+            Vector3 centre = new Vector3(r.center.x, 0f, r.center.y);
+            if (Singleton<GameAreaManager>.instance.PointOutOfArea(centre)) throw new Refusal("OutOfArea");
+            DistrictManager m = Singleton<DistrictManager>.instance;
+            byte id;
+            if (!m.CreateDistrict(out id)) throw new Refusal("the city already has the most districts it may have");
+            bool wide = r.width >= r.height;
+            float shortSide = wide ? r.height : r.width, brush = Mathf.Clamp(shortSide / 2f, BrushMin, BrushMax);
+            int strokes = Mathf.Max(1, Mathf.CeilToInt((shortSide - 2f * brush) / brush) + 1);
+            for (int i = 0; i < strokes; i++)
+            {
+                float across = strokes == 1 ? shortSide / 2f : Mathf.Lerp(brush, shortSide - brush, i / (float)(strokes - 1));
+                Vector3 a = wide ? new Vector3(r.xMin + brush, 0f, r.yMin + across) : new Vector3(r.xMin + across, 0f, r.yMin + brush);
+                Vector3 b = wide ? new Vector3(r.xMax - brush, 0f, r.yMin + across) : new Vector3(r.xMin + across, 0f, r.yMax - brush);
+                DistrictTool.ApplyBrush(DistrictTool.Layer.Districts, id, brush, a, b, false);
+            }
+            Steps.Finish(m.SetDistrictName(id, name), "the district was painted but could not be named");
+            return "district=" + id;
+        }
+
+        public string SetPolicy(int district, DistrictPolicies.Policies policy, bool on)
+        {
+            Catalogue.RequireUnlocked(UnlockManager.Feature.Policies);
+            DistrictManager m = Singleton<DistrictManager>.instance;
+            if (policy == DistrictPolicies.Policies.None || !m.IsPolicyLoaded(policy)) throw new Refusal(policy + " is not part of this game");
+            if (!Singleton<UnlockManager>.instance.Unlocked(policy)) throw new Refusal(policy + " is not unlocked yet");
+            if ((m.m_districts.m_buffer[district].m_flags & District.Flags.Created) == 0) throw new Refusal("no such district");
+            DistrictPolicies.Policies[] rivals = Array.Find(Rivals, delegate(DistrictPolicies.Policies[] g) { return Array.IndexOf(g, policy) >= 0; });
+            if (district == 0)
+            {
+                if (rivals != null) throw new Refusal("a specialization needs a district; paint one first");
+                if (on) m.SetCityPolicy(policy); else m.UnsetCityPolicy(policy);
+            }
+            else
+            {
+                if (on && rivals != null)
+                    foreach (DistrictPolicies.Policies other in rivals) if (other != policy) m.UnsetDistrictPolicy(other, (byte)district);
+                if (on) m.SetDistrictPolicy(policy, (byte)district); else m.UnsetDistrictPolicy(policy, (byte)district);
+            }
+            return policy + "=" + (on ? "on" : "off");
+        }
+
+        /// <summary>Plants trees scattered over a rectangle. Spots the player could not plant on are skipped and counted.</summary>
+        public string Plant(TreeInfo prefab, Rect r, float spacing)
+        {
+            Catalogue.RequireUnlocked(UnlockManager.Feature.Landscaping);
+            if (spacing < 4f) throw new Refusal("spacing must be at least 4");
+            int nx = Mathf.FloorToInt(r.width / spacing) + 1, nz = Mathf.FloorToInt(r.height / spacing) + 1;
+            if (nx * nz > MaxTrees) throw new Refusal((nx * nz) + " trees is more than " + MaxTrees + "; use a wider spacing or a smaller area");
+            TreeManager trees = Singleton<TreeManager>.instance;
+            EconomyManager bank = Singleton<EconomyManager>.instance;
+            int planted = 0, skipped = 0, spent = 0;
+            ulong[] segments, buildings;
+            controller.BeginColliding(out segments, out buildings);
+            try
+            {
+                for (int j = 0; j < nz; j++)
+                    for (int i = 0; i < nx; i++)
+                    {
+                        Vector3 p = new Vector3(r.xMin + i * spacing + Jitter(r.width, spacing), 0f, r.yMin + j * spacing + Jitter(r.height, spacing));
+                        p.y = Singleton<TerrainManager>.instance.SampleDetailHeight(p);
+                        TreeInfo tree = prefab.GetVariation(ref random);
+                        if (TreeTool.CheckPlacementErrors(tree, p, false, trees.m_trees.NextFreeItem(ref random), segments, buildings) != ToolBase.ToolErrors.None) { skipped++; continue; }
+                        if (!trees.CheckLimits()) throw new Refusal("TooManyObjects after " + planted + " trees");
+                        int cost = tree.GetConstructionCost();
+                        if (bank.PeekResource(EconomyManager.Resource.Construction, cost) != cost) throw new Refusal("NotEnoughMoney after " + planted + " trees");
+                        uint id;
+                        if (!trees.CreateTree(out id, ref random, tree, p, true)) throw new Refusal("the game refused after " + planted + " trees");
+                        bank.FetchResource(EconomyManager.Resource.Construction, cost, tree.m_class);   // paid only once the tree stands
+                        planted++; spent += cost;
+                    }
+            }
+            finally { controller.EndColliding(); }
+            return "planted=" + planted + " skipped=" + skipped + " cost=" + GameTools.Money(spent);
+        }
+
+        // Rows of trees look planted by a machine. A single line (no width) stays a line.
+        private float Jitter(float side, float spacing) { return side < 1f ? 0f : (random.Int32(1000u) / 1000f - 0.5f) * spacing * 0.8f; }
+    }
+
+    public static class Steps
+    {
+        /// <summary>Runs a game action that reports success through its last step.</summary>
+        public static void Finish(IEnumerator<bool> action, string otherwise)
+        {
+            bool done = false;
+            while (action.MoveNext()) done = action.Current;
+            if (!done) throw new Refusal(otherwise);
+        }
+    }
+}

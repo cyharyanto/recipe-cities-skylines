@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+build/
+node_modules/
+# Your own cities stay with you: briefs, proposals, drawings.
+cities/
+# The game's files belong to its makers, and saves to the player.
+*.dll
+*.crp
+*.locale

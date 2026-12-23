@@ -1,0 +1,87 @@
+# Play Cities: Skylines with an AI assistant
+
+*For AI assistants: open [`skills/play-cities-skylines/SKILL.md`](skills/play-cities-skylines/SKILL.md) and follow it.*
+
+## What this is, in plain English
+
+You describe the city you want, in a chat box inside the game. An AI assistant such as Claude Code looks at the map, proposes a plan, builds it, and keeps the city running while you play. You never have to leave the game.
+
+- **You hold the key.** The assistant can only look until you click a button in the game. Each click first saves your city under a new name. Click again to stop it.
+- **It proposes before it builds.** It draws a plan on your map, asks a few short questions, and starts when you agree.
+- **It plays by your rules.** Same prices, same limits, same unlocks as you.
+- **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.
+- **It learns.** What goes wrong becomes a lesson or a tool, so the next city starts smarter.
+
+It began with one rural town that grew from empty land to 2,300 people, with farms, a seafront, schools and a balanced budget. The lessons from it, mistakes included, are in [`lessons.md`](skills/play-cities-skylines/references/lessons.md).
+
+## What you need
+
+- **Cities: Skylines** (the first game, not II) on Steam, on Windows. The mod turns achievements off, as every mod does.
+- **WSL** (Linux inside Windows) with Python 3.10 or newer.
+- **An AI assistant that runs commands** and can be woken by a running program, for example Claude Code.
+
+**Tested only on** Windows with WSL2, game version 1.21.2-f5, Claude Code. Other setups are untested. It has not been tried together with other mods.
+
+## Set up
+
+1. In WSL, clone this repository and open its folder.
+2. Close the game and run `./install.sh`. It builds the mod from the source here, tests it, and copies one file into the game's own mod folder. If your game is in an unusual place, set `CITIES_DIR` to its folder first.
+3. Start the game, open **Content Manager > Mods**, and turn on **Claude Bridge**.
+4. In the repository's folder, start your assistant and say "listen to my city". Leave it running.
+5. Start a new map or load a city. In the Claude box at the top left, say what you would like. Ctrl+Enter jumps to the box.
+
+Your assistant may ask for permission to run `client/city.py`. That question appears in its own window, not in the game, so allow that one command before you play. The button in the game still decides whether anything is built.
+
+To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
+
+## Safety
+
+- Read the code before you install it, as with any mod. A mod can do whatever the game can do on your computer.
+- Your own saves are never overwritten or deleted. The game's autosave works as usual.
+- Nothing is opened to the network. The mod and the assistant exchange files in the game's data folder.
+- The button limits what comes in through those files. It cannot protect against someone changing the mod itself.
+- The assistant sees what is on the game's screen when it takes a picture.
+
+## For technical users
+
+| Folder | What it is |
+|---|---|
+| `mod/` | The mod, in C#: chat box, permission, building, info views, sketches on the ground |
+| `client/` | The command line, in Python without extra packages. Run `client/city.py` for all commands |
+| `client/town.py` | Whole jobs with their checks built in: `street`, `wire`, `sites`, `first`, `price` |
+| `client/atlas.py` | Draws the map and a proposal, and shows them in the game |
+| `skills/` | The method, as an Agent Skill. `.claude/skills` and `.agents/skills` link to it |
+| `judges/`, `agents/`, `SYSTEM.md` | Rubrics, the default agent, and the rules for every run (a Pi recipe package) |
+| `tools/` | Search the game's own help, find the game, turn a drawing into a picture |
+
+`scripts/check.sh` runs every check that works without the game, and CI runs the same. `./test.sh` also builds the mod against your installed game and tests it. The mod cannot be built in CI, because it needs the game's own files, which are not ours to publish.
+
+### Why it is built this way
+
+- **Internal game classes, not only the official API.** `ICities` has no roads, zoning, taxes or budgets, and
+  its `CreateBuilding` skips payment and every placement check.
+- **`BuildingTool` is driven through private fields.** Copying its rules would drift from the game. All private
+  names live in `Internals`; if a game update moves one, the bridge disables itself at load and says which.
+- **Files, not a socket.** WSL normally cannot reach a Windows loopback port, and files open nothing to the network.
+- **A request is deleted before it runs.** A crash can lose a plan but cannot build it twice. For the same reason,
+  requests left from before a city was loaded are discarded.
+- **The chat box uses the game's own text field.** The game mutes its camera keys and shortcuts while one has
+  focus, so typing cannot move the view or trigger a tool.
+- **Threads.** City data belongs to the simulation thread, the camera and saving to the main thread. `Commands`
+  records which one each command needs.
+
+Not covered yet: transit lines, terrain shaping, and closing the game's own windows.
+
+## Contributing
+
+Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other setups (macOS, Linux, native Windows), transit lines, and lessons from your own cities.
+
+## Thanks
+
+Two other projects showed what is possible, and their notes saved us from some mistakes: [csbridge](https://github.com/WilfredGen3e/csbridge) and [Cs1Mayor](https://github.com/MinhChien9/cities-skylines-mayor). No code was taken from them.
+
+This is an unofficial fan project. Cities: Skylines belongs to Colossal Order and Paradox Interactive, who have no part in it.
+
+## License
+
+[MIT](LICENSE).

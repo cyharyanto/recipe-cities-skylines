@@ -1,0 +1,34 @@
+"""The proposal is the same on the map and on the ground, and both can be read."""
+import re
+import sys
+import unittest
+import xml.etree.ElementTree as xml
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "client"))
+import atlas
+
+PLAN = {"title": "A < B & C", "areas": [{"name": 'The "green": quiet', "phase": 1, "kind": "park", "points": [[0, 0], [90, 0], [90, 90]]}],
+        "lanes": [{"name": "Farm Road", "phase": 2, "points": [[0, 0], [50, 50], [90, 0]]}], "spots": [{"name": "Plaza", "phase": 1, "at": [10, 10]}]}
+
+
+class AtlasTest(unittest.TestCase):
+    def test_map_is_valid_and_names_every_item(self):
+        land = {(x, z): 100 + x for x in range(0, 101, 50) for z in range(0, 101, 50)}
+        none = {p: 0 for p in land}
+        text = atlas.draw([0, 0, 100, 100], land, {(0, 0)}, none, none, none, [((0, 0), (50, 50), True)], [((0, 0, 100, 100), True)], PLAN)
+        words = " ".join(t.text or "" for t in xml.fromstring(text).iter("{http://www.w3.org/2000/svg}text"))
+        for part in ("A < B & C", "Farm Road", "Plaza", "Phase 1", "Phase 2"):
+            self.assertIn(part, words)
+
+    def test_sketch_starts_clean_and_numbers_like_the_map(self):
+        lines = atlas.sketch_lines(PLAN)
+        self.assertEqual(lines[0], "sketch-clear")
+        notes = [line for line in lines if line.startswith("sketch-note")]
+        self.assertEqual([re.search(r'"(\d+)', n).group(1) for n in notes], ["1", "2", "3"])
+        self.assertTrue(all(line.count('"') in (0, 2) for line in lines))
+        self.assertTrue(all(verb.startswith("sketch-") for verb in lines))
+
+
+if __name__ == "__main__":
+    unittest.main()

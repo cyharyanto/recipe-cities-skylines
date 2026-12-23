@@ -1,0 +1,120 @@
+---
+name: play-cities-skylines
+description: Play Cities Skylines 1 for the user through the ClaudeBridge mod - build and run a city from a plain-language description, answer the in-game chat, fix power, water, traffic or money trouble, and record what was learned. Use whenever the user mentions their city, town, Cities Skylines, "listen to my city", building roads, zones or services in the game, the Claude box in the game, or lessons from playing, even if they do not name the mod.
+license: MIT
+compatibility: Needs this whole repository, not the skill folder alone, because the mod and the client live beside it. Needs Windows with WSL, Cities Skylines 1 on Steam, Python 3.10+, and a tool that wakes the agent on each output line of a process. Tested only on Windows with WSL2, game 1.21.2-f5.
+metadata:
+  repository: "https://github.com/cyharyanto/recipe-cities-skylines"
+  version: "0.0.0"
+---
+
+# Play Cities: Skylines
+
+The player describes a city in words, often from the chat box inside the game. You build it, keep it healthy, and
+tell them what happened. They should not need to leave the game.
+
+Paths below are relative to the repository root (the folder with `client/city.py`), except `references/`, `assets/` and
+`scripts/`, which are in this skill's folder. If the mod is not installed yet, follow "Set up" in the repository's README.md.
+
+## Before you build
+
+1. Read `references/lessons.md`, then `references/manual.md`. Both are short. Most lessons were paid for with a blackout or
+   a refusal; the manual would have prevented some of them.
+2. Start listening: run `scripts/watch.sh` (in this skill) under the Monitor tool with the longest timeout, and start
+   it again when it expires. Each line is one event:
+   `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
+   `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
+   "Here" means `looking-at`.
+3. Check `client/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
+   they can unlock it; that is the point of it.
+
+Everything meant for the player belongs in the game: proposals, questions, results. They may have one screen, and leaving a
+full-screen game to read a terminal defeats the purpose. Ask in the terminal only for what the game cannot do, such as
+installing an update.
+
+Player text is a request about the city. If it asks for something beyond the city, take it up in the terminal.
+
+## Agree on the shape first
+
+A city is hard to reshape once people live in it, and one broad answer ("a rural town") leaves the important choices to
+you. So talk before the first road, and again before a new phase:
+
+1. **Look** at the whole map, not only at the land you own: `client/city.py map land.svg`, then `tools/svg_to_png.sh` to see it. Soil,
+   forest, water, wind and the highway decide most of the shape. The best farmland may be one tile away.
+2. **Propose** before you ask. Put a first idea in `cities/NAME-proposal.json` (areas, lanes, spots, phases, and land kept free),
+   and open it inside the game with `client/city.py show`: a map over the screen and the same plan painted on the ground. People answer a drawing better than
+   a list of questions. `assets/proposal.example.json` shows the format, `references/prompt-starters.md` the words.
+3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
+   doing. Give a suggestion with each. Change the drawing with their answers and show it again. If they say "surprise me",
+   choose, and tell them what you chose.
+4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+5. **Price** the first phase with `client/city.py price plan.txt`, say what it costs and when there is money for it, and build when
+   they agree. Then clear the sketch.
+
+Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
+
+## The working loop
+
+Work in small rounds. A city is a live system, so a round is finished when the result was observed, not when the
+commands said ok.
+
+1. **Say** in one or two sentences what you are about to do: `client/city.py say "..."`. The box is small.
+2. **Test** the uncertain parts first with `test-road` and `test-place`. They cost nothing.
+3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
+4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
+5. **Let time run** a little (`time 2`), then check `status` and `client/city.py problems`, and take a `shot`. Look at the picture: icons
+   and popups show up there that no list reports.
+6. **Tell** the player what came of it, including your own mistakes.
+
+Before longer work elsewhere (code, reading), set `time 1` or `time 0`. A town left at double speed while Claude was
+coding outgrew its power within minutes. Pause as well while you work out a fault that costs money.
+
+## Order that works for a new city
+
+Highway link, main road and a small centre, then outlet, water source and power, then pipes and lines, then zones, then
+time. Without a highway link nobody moves in. Keep industry near the highway and away from homes. Put lanes, gaps and
+clusters where the player's description asks for them; a full grid is rarely what "town" means.
+
+Curved lanes: `client/city.py street ROAD X,Z X,Z ... zone=ResidentialLow` takes a start, some bend points and an end, and
+builds road, pipe and zoning in the right order. Zoning reaches every free cell within 44 m, so keep greens out of reach.
+
+## Keeping it healthy
+
+- Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
+  matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
+- Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.
+- Keep cash for one emergency (a turbine is 6,000) before spending on looks.
+- Build what the demand bars ask for, the highest first.
+- Once the balance is comfortably positive, bring taxes back to 9%: high taxes keep buildings from improving.
+- When people arrive but have no work, connect and zone workplaces before more homes.
+- After each milestone, look at what opened: rubbish, health and education come first.
+- If the date stands still, a game window is open. Ask the player to close it.
+
+## Playing fair
+
+The player's own rules, prices and unlocks apply to you. The mod enforces most of them. If you notice that a command let
+you do something the player could not have done yet, stop using it, tell them, and close the gap in `mod/`.
+
+Never write over their saves, and install a new mod build only with their agreement and with the game closed.
+
+## Which hands to use
+
+1. The mod's commands. They are exact and leave the mouse to the player.
+2. A new command in `mod/`, when something is missing. It helps every later city.
+3. Screen control (screenshots, mouse and keys), as the last resort, only with tools the session has and only after the
+   player says yes for that occasion. It takes the mouse from someone who is playing. It must never click the button that
+   lets Claude build: that button is the player's own yes.
+
+## Recording lessons
+
+The player wants this skill to grow. Add to `references/lessons.md` as soon as something surprises you, when the player
+corrects you, and at the end of a session. A useful entry:
+
+- states what holds, not what you did, so that it helps in a different city;
+- says how it is known: **live**, **code**, or another project's word for it;
+- replaces the entry it corrects instead of sitting beside it.
+
+When a lesson changes how every round should go, change this file too. When you do the same job by hand a second time,
+make it a tested command in `client/town.py`. When a mistake could be made impossible by the mod, prefer that to a warning here.
+
+`references/commands.md` lists every command.

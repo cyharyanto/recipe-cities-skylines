@@ -1,0 +1,49 @@
+# Commands
+
+Coordinates are metres, x east and z north, 0,0 at the map centre. A tile is 1920 m; a zoning cell is 8 m.
+
+Always available:
+
+    status | tiles | survey X1 Z1 X2 Z2 [step=80]
+    networks [filter] | buildings [filter]              names, prices, unlocked or not
+    problems                                            every warning icon: buildings, poles, pipes, roads
+    loans                                               each bank's offer, its full cost, and what is owed
+    inspect ID | milestone                              a building's state and what it needs to improve; the next goal
+    resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind (percent)
+    districts | trees [filter]
+    sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built
+    overlay Electricity [WindPower] | overlay None                  opens or closes an info view (`city.py overlay` photographs it)
+    map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal
+    test-road ... | test-place ...                      the game's verdict and price, without building
+    look X Z [size=800] [turn=0] [tilt=60] | shot
+    say TEXT                                            a line in the chat box
+
+Only while unlocked:
+
+    road "Basic Road" X1 Z1 X2 Z2 [bend=X,Z] [h1=0] [h2=0]     also pipes, power lines, tracks
+    place "Wind Turbine" X Z [angle=0]                         roadside buildings snap and turn to the road
+    zone ResidentialLow X1 Z1 X2 Z2                            Unzoned clears; zoned cells are not repainted
+    upgrade-road ID "Gravel Road"                       changes one stretch in place
+    plant "NAME" X1 Z1 X2 Z2 [spacing=16]               trees, 10 each; an area without width is a neat row
+    district "Name" X1 Z1 X2 Z2                         paints a new district
+    policy DISTRICT Farming on|off                      district 0 is the whole city
+    remove-road ID | remove-building ID | buy-tile X Z
+    take-loan BANK | repay-loan BANK                    BANK is 1 to 3
+    tax Residential 9 | budget Electricity 100 | time 0..3 | save
+
+## Whole jobs
+
+`client/city.py` also does complete jobs, with the order and the checks built in. Prefer them to doing the steps by hand.
+
+    city.py street "Gravel Road" X,Z X,Z ... zone=ResidentialLow    tests all of it, then road, pipe, and zoning last
+    city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it
+    city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
+    city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
+    city.py price plan.txt                                          tests every road and building in a plan and adds up the cost
+    city.py wire X,Z X,Z ...                                        a power line, moving poles a little where they do not fit
+    city.py first 'place "Regular Park"' X,Z X,Z ...                builds at the first spot the game accepts
+    city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]           strongest spots that fit; builds nothing
+    city.py problems                                                every warning in the city, however large it is
+    city.py overlay Electricity X Z [size] [tilt]                   photographs an info view and closes it again
+    tools/game_text.py WORDS                                        searches the installed game's own help
+    ./install.sh                                                    builds, tests, and installs; refuses while the game runs

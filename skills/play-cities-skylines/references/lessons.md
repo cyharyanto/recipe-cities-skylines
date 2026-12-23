@@ -1,0 +1,79 @@
+# Lessons from live play
+
+From one rural town that grew from nothing to 2,300 people, December 2026, game 1.21.2-f5.
+
+Each entry says how we know: **live** (seen in the running game), **code** (read in the decompiled game,
+not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
+
+## Planning
+- Agree on the shape before the first road. We began after one broad answer, and farms, the seaside and the final size
+  only came up when roads already stood. The player asked for a conversation and a plan first. (live)
+- Show and ask inside the game. A map sent to the terminal made the player switch windows, which they had asked to avoid. (live)
+- Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
+
+## Power
+- A power line does not feed a building because it comes near it. The end pole must stand in the same 38 m grid cell
+  as the building's own conductive area, or next to it. An end pole about 50 m from the water tower fed nothing;
+  extending it to about 22 m did. (live)
+- The same mistake happened twice, the second time at a new hamlet where nothing had been built yet. A line into empty
+  land has nothing to end in, so finish it only when the first building stands, and check the pole then. (live)
+- An unconnected pole shows its warning on the network node, not on any building. `map-buildings` cannot show it. (live)
+- Keep turbines at least 100 m from homes. One at 60 m brought a noise warning. The strongest spot is not the best one if
+  people live beside it. Trees between them reduce noise (manual). (live)
+- Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
+  wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
+- Turbine output moves with the weather: four turbines gave anywhere from 21,200 to 25,200. Compare use with the lowest
+  reading, and add power at about 80% of it. Waiting until use passed capacity caused two blackouts. (live)
+- Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
+- `test-place` shows the output a turbine is expected to have at that spot. (live)
+- Cold weather raises power use, because buildings heat with electricity unless heating is provided. At 7 C use rose from
+  26,128 to 31,024 in five days while the population grew only 3%. Leave room for winter. (live + manual)
+- Short of power and cash? Raising the electricity budget to 120% took capacity from 26,480 to 30,720 within days. It
+  raises running costs, so treat it as a bridge to the next turbine. (live)
+
+## Water and sewage
+- A sewage outlet reads capacity 0 until its tank has filled once. That is a start-up state, not a fault. (live + code)
+- Pipes snap to a pump or outlet when the line ends on the building. (live)
+
+## Roads and zones
+- Two one-way highway ends can both join one two-way road; the game sorts out the lane directions. (live)
+- Smooth lanes: join curves at the midpoints between bend points. (live)
+- Zone cells appear only after the batch that built the road. Zoning in the same batch finds few or none. (live)
+- Drawing a different road type over an existing road is refused (ObjectCollision). Changing the type needs the game's
+  own upgrade path. (live + code)
+- Very short roads are allowed on open ground (16 m passed), though a 12 m power line was TooShort. (live)
+- Power line poles cannot stand on a road. A refused line usually needs its end moved a few metres. (live)
+
+## Time, money and unlocks
+- A milestone window stops time while `paused` still reads False. Read `ForcedSimulationPaused`. (live)
+- Setting the speed also unpauses. (live)
+- The game's setters do not check milestones; only the player's panels do. We raised taxes before they were
+  unlocked. Every changing command must check its own feature, and its service. (live + code)
+- Some content-pack buildings have no milestone of their own and look unlocked before their service opens. (live + code)
+
+- Loans open with the first milestone (Little Hamlet, 550 people here). Each bank makes one offer; interest is a share of
+  the whole amount, spread over the term, so a longer term does not cost more in total. A loan is the player's debt:
+  give the terms and let them choose. (live for the unlock, code for the rest)
+- Zoning shops along a finished road when shop demand stood at 50 brought it to 4 within ten days, and added people and jobs. (live)
+- Lay pipes along every road before zoning it. The first building on an unpiped stretch opens with a water warning. (live)
+- The second milestone here came between 1,073 and 1,130 people and opened the fire house, the police station, a second bank
+  and new land. Parks, the cemetery and high school stayed locked. The first fire came within days of it. (live)
+- Swapping a loan for a bigger one is the player's call. Read the weekly balance again afterwards. (live)
+
+- Farms: paint the district and switch Farming on before zoning Industrial inside it, so that ordinary factories do not come
+  first. The first district got number 127, so use the number in the reply. Some buildings
+  start as ordinary industry and may be replaced. (live)
+
+## Tools around the game
+- `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads
+  the whole city in pieces. Check the last line of any listing before drawing a conclusion from it. (live)
+- `tail -F` on the game's log re-reads the whole file on each change from WSL. Poll it. (live)
+- `awk` in a pipe can hold lines back for a long time (mawk). A silent watcher proves nothing until a fake error has
+  come through it. (live)
+
+## Built but not yet tried live
+These commands follow the game's own tool code and pass the offline tests. Correct this list after their first live use:
+`take-loan`, `repay-loan`, `upgrade-road`, `sketch` and `picture`, which no
+live game has answered yet. (code)
+
+Still missing: transit lines, terrain shaping, closing the game's own windows, and finding split networks.

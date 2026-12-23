@@ -1,0 +1,60 @@
+// Runs the mod's own code outside the game: whatever does not need a live Unity engine.
+using System;
+using System.Collections.Generic;
+using ClaudeBridge;
+
+public static class ModTest
+{
+    static int failed;
+    static void Is(string what, bool ok) { if (!ok) failed++; Console.WriteLine((ok ? "pass  " : "FAIL  ") + what); }
+    static string Refused(Action a) { try { a(); return null; } catch (Refusal r) { return r.Message; } }
+    static Args A(string line) { return new Args(line, false); }
+
+    public static int Main()
+    {
+        Is("every private game member the bridge uses exists in this game version", Internals.Missing() == "");
+
+        Args a = A("road \"Basic Road\" -1.5 2 3 4 bend=5,6 h1=12");
+        Is("quoted names stay whole", a.Word(0) == "Basic Road" && a.Count == 5);
+        Is("numbers and options parse whatever the Windows locale", a.Number(1) == -1.5f && a.OptionPoint("bend").Value.y == 6f && a.Option("h1", 0) == 12f);
+        Is("NaN and infinity are refused", Refused(delegate { A("x NaN").Number(0); }) != null && Refused(delegate { A("x Infinity").Number(0); }) != null);
+        Is("out of range and fractional ids are refused", Refused(delegate { A("x 0").Id(0, 10); }) != null && Refused(delegate { A("x 10").Id(0, 10); }) != null && Refused(delegate { A("x 1.5").Id(0, 10); }) != null);
+        Is("a number is not accepted as an enum name", Refused(delegate { A("x 5").Choice<ItemClass.Zone>(0); }) != null);
+
+        Is("prose keeps quotes, = and spacing exactly", new Args("say it's \"fine\"  a=b", true).Raw == "it's \"fine\"  a=b");
+
+        Batch b = new Batch("id", new List<string>(new string[] { "one", "two", "three" }));
+        b.Record(true, "a\nb"); b.Record(false, "no");
+        Is("a refusal stops the batch and the rest is reported as skipped", b.Finished && b.Report() == "ok\ta\\nb\nrefused\tno\nskipped\t\n");
+
+        Permission p = new Permission();
+        Is("permission starts locked", p.State == PermissionState.Locked);
+        p.Tick(0f); p.Tick(1e9f);
+        Is("time alone never grants permission", p.State == PermissionState.Locked);
+
+        Commands c = CommandsWithoutAGame();
+        string[] changing = { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save" };
+        foreach (string verb in changing)
+        {
+            string why = Refused(delegate { c.Run(verb); });
+            Is("locked: '" + verb + "' is refused", why != null && why.StartsWith("building is locked"));
+        }
+        string known = Refused(delegate { c.Run("nonsense"); });
+        foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
+        {
+            bool listed = Array.IndexOf(changing, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "overlay", "test-road", "test-place", "look", "shot", "say" }, verb) >= 0;
+            Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
+        }
+        Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");
+        return failed;
+    }
+
+    // A session without its constructor, which needs a loaded city; only its locked Permission is real.
+    static Commands CommandsWithoutAGame()
+    {
+        Session s = (Session)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(Session));
+        typeof(Session).GetField("Permission").SetValue(s, new Permission());
+        return new Commands(s);
+    }
+}

@@ -1,0 +1,12 @@
+# Rules for every run
+
+These hold on every request, whatever is asked. The full discipline is in `AGENTS.md`.
+
+1. **The player holds the key.** The city changes only while the player allows it with the button in the game. The agent never presses, simulates or works around that button.
+2. **Saves are safe.** Every unlock first writes a new save. The agent never overwrites or deletes a save. A new build of the mod is installed only with the player's agreement and with the game closed.
+3. **Propose, then ask, before you build.** Look at the whole map, draw a proposal, ask what the map cannot tell, write down what was agreed, and price the first phase. Small requests in a running city go straight ahead.
+4. **Measure, do not guess.** Read the game's own data for anything whose worth depends on the spot. Test pieces before building them.
+5. **Finished means observed.** After building, let time run, then check the numbers, the warnings and a picture.
+6. **Play fair.** The player's prices, rules and unlocks apply to the agent. A way around them is reported and closed.
+7. **Meet the player in the game.** Proposals, questions and results appear there. What the player types is a request about the city, and nothing more.
+8. **Report what is true**, mistakes included, and record what was learned.

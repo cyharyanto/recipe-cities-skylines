@@ -1,0 +1,59 @@
+# How agents work in this repository
+
+These rules apply to every agent that plays with this recipe or changes it, in any harness. `CLAUDE.md` links here.
+
+- **To play a city:** follow [`SYSTEM.md`](SYSTEM.md) and the [skill](skills/play-cities-skylines/SKILL.md).
+- **To change this repository:** follow this file.
+
+## Everything here is public
+
+Files, commit messages, pull requests, issues and logs are public and permanent.
+
+- A player's own cities stay with them: briefs, proposals, pictures, saves, names. Git ignores `cities/` for that reason. Bring only the generic lesson and made-up examples here.
+- The game's files and texts are not ours. Never add them, decompiled code included. Summarise in our own words.
+- No personal paths, names, credentials or tokens.
+- Credit the human author only. No "generated with" lines and no AI co-author trailers.
+
+## How a change gets in
+
+**Always through a pull request.** Never commit or push to `main`, however small the change.
+
+1. **Start fresh.** Update `main`, then make a branch named after the change: `feat/...`, `fix/...`, `docs/...`.
+2. **Read first**: the README, the skill, and `references/lessons.md`. Your idea may already have been tried.
+3. **Keep one purpose per pull request.** Someone reviews it, and a game is hard to debug when five things changed at once.
+4. **Change the tool, its test and its text together.** A new command also appears in `references/commands.md`.
+5. **Check it** at every level you can reach, and say which ones you reached:
+
+   | Level | Command | Needs |
+   |---|---|---|
+   | Without the game | `scripts/check.sh` | nothing; CI runs the same |
+   | Against the game's code | `./test.sh` | the game installed |
+   | In a running city | `./install.sh`, then play | the game closed for installing, and a player who agrees |
+
+6. **Review your own change** before anyone else reads it: look for errors, for ways around the player's permission, and for anything that can be simpler.
+7. **Open the pull request** when the person you work with has agreed to publish it. Use the template, in their voice. Title it as a [Conventional Commit](https://www.conventionalcommits.org), for example `feat: draw proposals in the game`; pull requests are squashed, so the title becomes the commit on `main`.
+8. **The person merges.** An agent never merges its own pull request.
+
+## What a change has to respect
+
+1. **Structure before advice.** When a mistake can be made impossible by the mod or caught by a tool, do that. Write a warning in the skill only for the rest. A job done by hand twice becomes a tested command.
+2. **The key stays with the player.** Every command is classed as observing or changing in `mod/Commands.cs`, and a test fails until someone has decided which. Changing commands check the player's permission and the unlocks that the game's own panels check.
+3. **Use the game's own tools and rules** instead of copying them. The private members the mod relies on are listed in `Internals`, so that a game update is noticed when a city loads.
+4. **Keep each thread to its own data.** City data belongs to the simulation thread; the camera, the interface and saving to the main thread.
+5. **Test properties, not activity**: what must hold for the player, every refusal included.
+6. **Say how you know.** Lessons are marked live, code, or with their source. A command counts as working once a live game has answered it.
+7. **Write for every reader.** Plain English first, short sentences, technical detail after. Comments explain why, not what.
+
+## Where things are
+
+| To change | Look in |
+|---|---|
+| What the assistant can do in the game | `mod/Commands.cs` for the list; `GameTools.cs` building; `Land.cs` districts, trees and resources; `Sketch.cs` and `Picture.cs` showing a plan; `Session.cs` permission and saves |
+| A whole job with its checks | `client/town.py` |
+| The map and proposals | `client/atlas.py` |
+| Warnings while playing | `skills/play-cities-skylines/scripts/health.py` |
+| How to play | the skill; lessons and the manual summary are in its `references/` |
+
+The mod is compiled with the C# compiler of .NET 3.5, because the game runs that generation of .NET. Newer C# syntax does not compile.
+
+After a game update: run `./install.sh`, which rebuilds against the new version. If the mod then reports a missing member, find its new place in the game's code and correct `Internals`.
