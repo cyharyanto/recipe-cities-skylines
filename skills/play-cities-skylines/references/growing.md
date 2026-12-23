@@ -63,7 +63,7 @@ cargo stations and harbours 500 m, water treatment 590 m. Fire houses, police an
 
 **How to tell:** `style X Z` gives the typical distances in a quarter; the `Entertainment`, `Education` and `Transport` overlays show who is left out.
 
-**What breaks it:** parks and stations squeezed in where a plot happened to be free; large parks that only one quarter can reach.
+**What breaks it:** parks and stations squeezed in where a plot happened to be free; plots kept free without a street beside them; large parks that only one quarter can reach.
 
 **One way that works:** more than 9 in 10 homes have a park within 300 m, and the typical home has one within 110 m in the newer cities. They have 1.8 parks
 for each 1,000 people, three times as many as the older ones: small and varied, beside one or more large park areas. The typical home is 200 m from a school.
@@ -75,7 +75,7 @@ The densest uses stand closest to a station: offices 240 m, shops 270, flats 320
 
 **How to tell:** the plan shows what is kept free and for what, and that land is not zoned. Few homes disappear when something large is added.
 
-**What breaks it:** filling every gap because it is free; streets too narrow for what they will carry.
+**What breaks it:** filling every gap because it is free; homes across the end of a street that the next quarter needs; streets too narrow for what they will carry.
 
 **One way that works:** quarters do not always touch. One release in six began more than 200 m from anything built, and 44% more than 400 m from the one
 before. By the last save, 41% of those gaps held homes or shops, and 26% a new railway or highway; 32% had one from the start. One city grew from

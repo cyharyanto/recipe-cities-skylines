@@ -40,6 +40,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Before testing that something is refused, make sure that a success would do no harm. The player may unlock building at any
   moment, also between two commands. (live)
 - Leave room for squares and parks before zoning a street. Once homes stand on both sides, nothing fits any more. (live)
+- A plot kept for a park, a school or a station needs its own street frontage. Three plots kept in the middle of blocks were useless when the parks
+  unlocked, because homes held every street around them. Short gravel lanes saved them, but only small parks fitted: the ordinary park
+  takes about 64 m. (live)
 - Put a fire house near a remote hamlet from the start. The first farms burned because the only one was across town. (live)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
