@@ -71,6 +71,11 @@ class TownTest(unittest.TestCase):
         self.assertNotEqual(built[0][2:], ["200", "0"])
         self.assertIn("cost 20", said)
 
+    def test_first_passes_over_a_spot_that_would_cost_a_home(self):
+        sent = self.play(lambda line: ("refused", "this would replace 1 building(s): a house") if " 0 0" in line else ("ok", "cost=5"))
+        town.first('place "School"', [(0, 0), (80, 0)])
+        self.assertEqual([b for b in sent if b[0].startswith("place")], [['place "School" 80 0']])
+
     def test_price_adds_up_without_building_and_lists_every_refusal(self):
         sent = self.play(lambda line: ("refused", "OutOfArea") if "9000" in line else ("ok", "cost=120 from=0,0"))
         self.assertEqual(town.price(['road "Basic Road" 0 0 50 0', "zone ResidentialLow 0 0 9 9", 'place "Water Tower" 5 5']), "2 pieces, cost 240")

@@ -21,6 +21,10 @@ public static class ModTest
         Is("out of range and fractional ids are refused", Refused(delegate { A("x 0").Id(0, 10); }) != null && Refused(delegate { A("x 10").Id(0, 10); }) != null && Refused(delegate { A("x 1.5").Id(0, 10); }) != null);
         Is("a number is not accepted as an enum name", Refused(delegate { A("x 5").Choice<ItemClass.Zone>(0); }) != null);
 
+        Is("replacing homes takes a plain yes", !A("place x 1 2").Agreed("replace") && A("place x 1 2 replace=yes").Agreed("replace")
+            && Refused(delegate { A("place x 1 2 replace=1").Agreed("replace"); }) != null);
+        Is("every marked building is found, in any word of the mask", string.Join(",", new List<int>(Bits.Set(new ulong[] { 1UL, 0UL, 1UL << 63 | 2UL })).ConvertAll<string>(delegate(int i) { return i.ToString(); }).ToArray()) == "0,129,191");
+
         Is("prose keeps quotes, = and spacing exactly", new Args("say it's \"fine\"  a=b", true).Raw == "it's \"fine\"  a=b");
 
         Batch b = new Batch("id", new List<string>(new string[] { "one", "two", "three" }));

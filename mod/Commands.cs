@@ -58,6 +58,15 @@ namespace ClaudeBridge
         public string Word(int i, string otherwise) { return i < words.Count ? words[i] : otherwise; }
         public float Number(int i) { return Parse(Word(i)); }
         public float Option(string key, float otherwise) { return options.ContainsKey(key) ? Parse(options[key]) : otherwise; }
+
+        /// <summary>True only for key=yes. Anything else that was written is a mistake worth hearing about.</summary>
+        public bool Agreed(string key)
+        {
+            if (!options.ContainsKey(key)) return false;
+            if (options[key] != "yes") throw new Refusal(key + " can only be 'yes'");
+            return true;
+        }
+
         public Vector2 Point(int i) { return new Vector2(Number(i), Number(i + 1)); }
 
         /// <summary>All remaining words as x z pairs.</summary>
@@ -159,7 +168,7 @@ namespace ClaudeBridge
             Change("road", delegate(Args a) { return Network(a, false); });
             Change("place", delegate(Args a) { return Place(a, false); });
             Change("zone", delegate(Args a) { return s.Tools.Zone(a.Choice<ItemClass.Zone>(0), a.Area(1)); });
-            Change("upgrade-road", delegate(Args a) { return s.Tools.Upgrade(a.Id(0, Singleton<NetManager>.instance.m_segments.m_buffer.Length), Catalogue.Find(s.Catalogue.Networks, a.Word(1))); });
+            Change("upgrade-road", delegate(Args a) { return s.Tools.Upgrade(a.Id(0, Singleton<NetManager>.instance.m_segments.m_buffer.Length), Catalogue.Find(s.Catalogue.Networks, a.Word(1)), a.Agreed("replace")); });
             Change("plant", delegate(Args a) { return s.Land.Plant(Catalogue.Find(s.Catalogue.Trees, a.Word(0)), a.Area(1), a.Option("spacing", 16f)); });
             Change("district", delegate(Args a) { return s.Land.PaintDistrict(a.Word(0), a.Area(1)); });
             Change("policy", delegate(Args a) { return s.Land.SetPolicy(a.Whole(0, 0, 127), a.Choice<DistrictPolicies.Policies>(1), a.Choice<Switch>(2) == Switch.On); });
@@ -206,12 +215,12 @@ namespace ClaudeBridge
         private string Network(Args a, bool test)
         {
             return session.Tools.Network(Catalogue.Find(session.Catalogue.Networks, a.Word(0)), a.Point(1), a.Point(3),
-                a.OptionPoint("bend"), a.Option("h1", 0f), a.Option("h2", 0f), test);
+                a.OptionPoint("bend"), a.Option("h1", 0f), a.Option("h2", 0f), a.Agreed("replace"), test);
         }
 
         private string Place(Args a, bool test)
         {
-            return session.Tools.Place(Catalogue.Find(session.Catalogue.Buildings, a.Word(0)), a.Number(1), a.Number(2), a.Option("angle", 0f), test);
+            return session.Tools.Place(Catalogue.Find(session.Catalogue.Buildings, a.Word(0)), a.Number(1), a.Number(2), a.Option("angle", 0f), a.Agreed("replace"), test);
         }
 
         private string Status(Args a)

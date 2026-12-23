@@ -8,6 +8,18 @@ using UnityEngine;
 
 namespace ClaudeBridge
 {
+    public static class Bits
+    {
+        /// <summary>The positions of the bits that are set, in a mask kept as 64-bit words.</summary>
+        public static IEnumerable<int> Set(ulong[] mask)
+        {
+            for (int word = 0; word < mask.Length; word++)
+                if (mask[word] != 0)
+                    for (int bit = 0; bit < 64; bit++)
+                        if ((mask[word] & (1UL << bit)) != 0) yield return (word << 6) | bit;
+        }
+    }
+
     /// <summary>Private members of the game that the bridge relies on, resolved together so a game update fails at load.</summary>
     public static class Internals
     {
@@ -17,6 +29,9 @@ namespace ClaudeBridge
             Position = Field("m_mousePosition"), Elevation = Field("m_elevation"), Rate = Field("m_productionRate");
         public static readonly MethodInfo Construct = typeof(BuildingTool).GetMethod("CreateBuilding", Any, null, Type.EmptyTypes, null);
         public static readonly MethodInfo Demolish = typeof(BulldozeTool).GetMethod("TryDeleteBuilding", Any, null, new Type[] { typeof(ushort) }, null);
+
+        /// <summary>One bit per building: those the last tested road or building overlaps. The game removes them when it builds.</summary>
+        public static readonly FieldInfo Overlapped = typeof(ToolController).GetField("m_collidingBuildings2", Any);
 
         private static FieldInfo Field(string name) { return typeof(BuildingTool).GetField(name, Any); }
 
@@ -99,13 +114,15 @@ namespace ClaudeBridge
     {
         private const float SkyHeight = 1100f, RayReach = 1300f;   // terrain tops out at 1024 m
         private const float CellsPerBlockReach = 46f;              // the game's own margin when scanning zone blocks
+        private readonly Catalogue catalogue;
         private readonly BuildingTool builder;
         private readonly BulldozeTool bulldozer;
         private readonly ToolController controller;
         private readonly FastList<NetTool.NodePosition> nodes = new FastList<NetTool.NodePosition>();
 
-        public GameTools()
+        public GameTools(Catalogue catalogue)
         {
+            this.catalogue = catalogue;
             string missing = Internals.Missing();
             if (missing != "") throw new InvalidOperationException("this game version lacks: " + missing);
             builder = ToolsModifierControl.GetTool<BuildingTool>();
@@ -121,6 +138,23 @@ namespace ClaudeBridge
             if (e != ToolBase.ToolErrors.None) throw new Refusal(e.ToString());
         }
 
+        /// <summary>
+        /// The game replaces homes, shops and workplaces without a word when a road or public building is put on them.
+        /// Here that takes an explicit wish. Call it right after the game's own test, which leaves the list behind.
+        /// </summary>
+        private string Replacing(bool agreed)
+        {
+            ulong[] overlapped = (ulong[])Internals.Overlapped.GetValue(controller);
+            Building[] all = Singleton<BuildingManager>.instance.m_buildings.m_buffer;
+            List<string> gone = new List<string>();
+            foreach (int id in Bits.Set(overlapped))
+                if ((all[id].m_flags & Building.Flags.Created) != 0) gone.Add(catalogue.NameOf(all[id].Info) + " at " + At(all[id].m_position));
+            if (gone.Count == 0) return "";
+            string what = gone.Count + " building(s): " + string.Join("; ", gone.ToArray());
+            if (!agreed) throw new Refusal("this would replace " + what + ". Choose another spot, or ask the player and add replace=yes");
+            return " replaces " + what;
+        }
+
         private static NetTool.ControlPoint PointAt(NetInfo info, float x, float z, float elevation, bool snap)
         {
             NetTool.ControlPoint p;
@@ -133,7 +167,7 @@ namespace ClaudeBridge
         }
 
         /// <summary>A road, pipe, power line or track. 'bend' is the corner control point of a curve, or null when straight.</summary>
-        public string Network(NetInfo info, Vector2 from, Vector2 to, Vector2? bend, float fromHeight, float toHeight, bool test)
+        public string Network(NetInfo info, Vector2 from, Vector2 to, Vector2? bend, float fromHeight, float toHeight, bool replace, bool test)
         {
             NetTool.ControlPoint start = PointAt(info, from.x, from.y, fromHeight, true);
             NetTool.ControlPoint end = PointAt(info, to.x, to.y, toHeight, true);
@@ -152,7 +186,7 @@ namespace ClaudeBridge
 
             ushort node, segment; int cost, rate;
             Check(NetTool.CreateNode(info, start, middle, end, nodes, 1000, true, false, true, true, false, false, 0, out node, out segment, out cost, out rate));
-            string what = "cost=" + Money(cost) + " from=" + At(start.m_position) + " to=" + At(end.m_position);
+            string what = "cost=" + Money(cost) + " from=" + At(start.m_position) + " to=" + At(end.m_position) + Replacing(replace);
             if (test) return what;
             int ignored;
             Check(NetTool.CreateNode(info, start, middle, end, nodes, 1000, false, false, true, true, false, false, 0, out node, out segment, out ignored, out rate));
@@ -162,7 +196,7 @@ namespace ClaudeBridge
         }
 
         /// <summary>Aims the player's building tool straight down at a point and reads its verdict. Roadside buildings snap and turn to the road.</summary>
-        public string Place(BuildingInfo info, float x, float z, float degrees, bool test)
+        public string Place(BuildingInfo info, float x, float z, float degrees, bool replace, bool test)
         {
             if ((object)controller.CurrentTool == (object)builder) throw new Refusal("the player is holding the building tool; it has to be put down first");
             if (!info.CanBeBuilt()) throw new Refusal("the city already has the most it may have of these");
@@ -182,6 +216,7 @@ namespace ClaudeBridge
                 string what = "cost=" + Money((int)Internals.Cost.GetValue(builder)) + " at=" + At((Vector3)Internals.Position.GetValue(builder));
                 string promise = info.m_buildingAI.GetConstructionInfo((int)Internals.Rate.GetValue(builder));   // e.g. a turbine's output here
                 if (!string.IsNullOrEmpty(promise)) what += " (" + promise.Replace('\n', ' ') + ")";
+                what += Replacing(replace);
                 if (test) return what;
                 Finish((IEnumerator)Internals.Construct.Invoke(builder, null));
                 return what;
@@ -225,7 +260,7 @@ namespace ClaudeBridge
         }
 
         /// <summary>Changes one stretch of road, pipe or line to another type of the same service, as the player's upgrade tool does.</summary>
-        public string Upgrade(ushort id, NetInfo to)
+        public string Upgrade(ushort id, NetInfo to, bool replace)
         {
             NetManager m = Singleton<NetManager>.instance;
             NetSegment s = m.m_segments.m_buffer[id];
@@ -241,7 +276,7 @@ namespace ClaudeBridge
             middle.m_elevation = Mathf.Lerp(start.m_elevation, end.m_elevation, 0.5f);
             ushort node, segment; int cost, rate;
             Check(NetTool.CreateNode(to, start, middle, end, nodes, 1000, true, false, true, true, false, false, 0, out node, out segment, out cost, out rate));
-            string what = "cost=" + Money(cost);
+            string what = "cost=" + Money(cost) + Replacing(replace);
             Check(NetTool.CreateNode(to, start, middle, end, nodes, 1000, false, false, true, true, false, false, 0, out node, out segment, out cost, out rate));
             return what + " segment=" + segment;
         }
