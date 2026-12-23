@@ -72,6 +72,10 @@ class CheckUp(unittest.TestCase):
         self.assertEqual((label, best, now), ("traffic flow", 92, 60))
         self.assertLess(abs((day - datetime.date(2022, 1, 1)).days), 5)   # third of six stretches: half of the time
 
+    def test_histories_that_end_on_other_days_are_still_compared(self):
+        text = history(EducatedCount=[4000, 6000, 8000, 9000, 10000]) + "\nCityHappiness | 2020-01-01 | 2023-12-12 | 80 82 84 70 60"
+        self.assertEqual([row[0] for row in checkup.slipped(checkup.read_history(text))], ["happiness"])
+
     def test_counts_are_compared_per_head_so_growth_alone_is_no_slip(self):
         told = checkup.read_history(history(EducatedCount=[4000, 6000, 8000, 10000], DeathRate=[4, 6, 8, 10]))
         self.assertEqual(checkup.slipped(told), [])

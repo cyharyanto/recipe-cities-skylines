@@ -62,8 +62,9 @@ def some(n):
 def next_step(limits, v):
     """One balanced step of growth: what to add now, and how much, so that homes, jobs and services stay together.
 
-    Vital services come first, because homes fail without them; schools or jails that are full are named beside the step. Then whichever side is short: homes if jobs are waiting,
-    workplaces if people are. The step is small enough that the tightest service stays below COMFORT after it.
+    Vital services come first, because homes fail without them; schools or jails that are full are named beside the step.
+    Then whichever side is short: homes if jobs are waiting, workplaces if people are. The step is small enough that the
+    tightest vital service stays below COMFORT after it.
     """
     people = v["population"]
     rows = [r for r in room(limits, people) if r[2] in VITAL]
@@ -108,7 +109,7 @@ def people_notes(v):
 
 def slipped(history, by=0.1):
     """What was clearly better once: (name, best value, its date, value now). Counts are compared per 1,000 people."""
-    people = dict(history.get("EducatedCount", []))
+    people = history.get("EducatedCount", [])
     better_high = {"CityHappiness": "happiness", "TrafficFlow": "traffic flow"}
     per_head = {"DeathRate": "deaths", "AbandonedBuildings": "abandoned buildings", "GarbagePiles": "rubbish piles", "PrisonerAmount": "prisoners"}
     found = []
@@ -120,7 +121,7 @@ def slipped(history, by=0.1):
             if best > 0 and (best - now) / best > by:
                 found.append((label, best, day, now))
     for name, label in per_head.items():
-        rows = [(d, 1000 * v / people[d]) for d, v in settled(history.get(name, []), people)]
+        rows = [(d, 1000 * v / people_at(people, d)) for d, v in settled(history.get(name, []), people)]
         if len(rows) >= 4:
             day, best = min(rows, key=lambda p: p[1])
             now = rows[-1][1]
@@ -131,8 +132,13 @@ def slipped(history, by=0.1):
 
 def settled(rows, people):
     """Leaves out the years in which the city was still tiny; everything looks extreme then."""
-    most = max(people.values(), default=0)
-    return [(d, v) for d, v in rows if people.get(d, 0) >= most / 4 and people.get(d, 0) > 0]
+    most = max((n for _, n in people), default=0)
+    return [(d, v) for d, v in rows if most and people_at(people, d) >= most / 4]
+
+
+def people_at(people, day):
+    """The population nearest to a day. The game ends its histories up to a few weeks apart, so the dates rarely match."""
+    return min(people, key=lambda p: abs((p[0] - day).days))[1]
 
 
 def report(stats, history="", extra=0):
