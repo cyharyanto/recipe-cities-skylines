@@ -89,7 +89,8 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Once the balance is comfortably positive, bring taxes back to 9%: high taxes keep buildings from improving.
 - When people arrive but have no work, connect and zone workplaces before more homes.
 - After each milestone, look at what opened: rubbish, health and education come first.
-- If the date stands still, a game window is open. Ask the player to close it.
+- If `status` says `paused=by-a-game-window`, a window holds the game. For a new milestone, tell the player in the chat what
+  opened up, then `close-milestone`. It refuses any other window, because those ask the player something.
 
 ## Playing fair
 

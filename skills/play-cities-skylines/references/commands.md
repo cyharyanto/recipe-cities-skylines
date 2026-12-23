@@ -32,6 +32,7 @@ Only while unlocked:
     remove-road ID | remove-building ID | buy-tile X Z
     take-loan BANK | repay-loan BANK                    BANK is 1 to 3
     tax Residential 9 | budget Electricity 100 | time 0..3 | save
+    close-milestone                                     only the milestone window; any other window is the player's to answer
 
 ## Whole jobs
 

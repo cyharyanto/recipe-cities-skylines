@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using ColossalFramework;
+using ColossalFramework.UI;
 using UnityEngine;
 
 namespace ClaudeBridge
@@ -181,6 +182,7 @@ namespace ClaudeBridge
             Change("repay-loan", RepayLoan);
             Change("time", TimeFlow);
             ChangeMain("save", Save);
+            ChangeMain("close-milestone", CloseMilestone);
         }
 
         private void Observe(string n, Handler h) { Add(n, Effect.Observes, false, h); }
@@ -491,6 +493,20 @@ namespace ClaudeBridge
             if (next == null) return "every milestone is reached";
             MilestoneInfo.ProgressInfo p = next.GetLocalizedProgress();
             return p.m_description + " now=" + Text.N(p.m_current) + " needed=" + Text.N(p.m_max);
+        }
+
+        /// <summary>
+        /// Presses the milestone window's own close, which also lets time run again. Only that window: any other one, such as
+        /// a save dialog or a bailout offer, asks the player something, so the answer is theirs.
+        /// </summary>
+        private string CloseMilestone(Args a)
+        {
+            UIComponent open = UIView.GetModalComponent();
+            if (open == null) throw new Refusal("no window is holding the game");
+            UnlockingPanel milestones = ToolsModifierControl.unlockingPanel;
+            if (milestones == null || open != milestones.component) throw new Refusal("another window is open (" + open.name + "); only the player can answer it");
+            milestones.OnClosed();
+            return "closed; time runs at normal speed unless the player had paused";
         }
 
         private string Save(Args a)

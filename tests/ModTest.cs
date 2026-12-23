@@ -37,7 +37,7 @@ public static class ModTest
         Is("time alone never grants permission", p.State == PermissionState.Locked);
 
         Commands c = CommandsWithoutAGame();
-        string[] changing = { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save" };
+        string[] changing = { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" };
         foreach (string verb in changing)
         {
             string why = Refused(delegate { c.Run(verb); });
