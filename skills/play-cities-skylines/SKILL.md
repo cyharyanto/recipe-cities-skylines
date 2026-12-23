@@ -91,8 +91,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Build a new quarter in this order: roads and pipes; power; the strips kept free (a corridor for metro, train or tram with a plot for a
   station, room for an interchange, trees against noise), cleared of zoning; school, health and parks; and homes last. Draw what
   is kept free on the proposal, with its purpose, so that the player sees the city of later too.
-- Grow the way good players do: one whole small quarter of about 1 km of streets, with its water, power, services and green, then
-  let it fill before the next. `references/growing.md` says what comes at which size, and what to do earlier than they did. If the
+- Grow the way real cities release land: plan the area, keep the corridors, bring in roads, water, power, services and green, then
+  open one stage of about 1 km of streets. The next stage waits until this one has filled. `references/growing.md` has the checks
+  before each release, what comes at which size, and what to do earlier than they did. If the
   player has several saves of a city, `scripts/growth.py NAME` shows how they build themselves; follow that.
 - Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
   Keeping homes, jobs, services and roads together is what players of large cities find hardest.

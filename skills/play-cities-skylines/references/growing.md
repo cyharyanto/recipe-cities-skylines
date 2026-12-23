@@ -5,10 +5,11 @@ the middle value of all saves at that size. How a step was built comes from 18 c
 The numbers describe what worked for one good player; they are a starting point, not a law. `scripts/growth.py NAME`
 reads the same from the saves of the player you are with. Their own habits come first.
 
-## The rhythm
+## The rhythm: release land in stages
 
-**Build a whole small quarter, let it fill, look, build the next.** A city is a row of finished quarters, not one that is
-always half built.
+The player compares opening a new block to the way real cities release land. The authority plans the whole area, keeps the
+corridors, brings in the main roads and pipes, and only then releases one stage of plots. The next stage waits until the last one
+has been taken up. So a city is a row of finished quarters, not one that is always half built. The saves show the same:
 
 1. **Lay it out in one sitting**: about 1 km of streets, a grid of its own that joins the roads already there. The highway
    ramp, main road or rail that the quarter needs comes in the same sitting or before it.
@@ -18,6 +19,16 @@ always half built.
 4. **Zone only what will fill.** About 99% of zoned land was in use in the typical save, once a city had 5,000 people.
 5. **Wait and watch.** Small repairs and single services in between. Then the next quarter: about half of it within 200 m of
    what stands, almost never beyond 800 m.
+
+**Before releasing the next stage**, check all of these. The saves support the first; the rest is our advice, drawn from what slipped:
+
+- the last stage is nearly full, and nothing in it has a warning;
+- the demand bars ask for what the stage offers;
+- water, sewage and power stay under about 80% with the new people counted in (`checkup MORE_PEOPLE`), and schools and jails have room;
+- the roads that lead there still flow, and the corridors for later are drawn and unzoned;
+- the bank can pay for the whole stage, services included, and keep a reserve.
+
+If one fails, fix that first. In a proposal, call the phases stages and say what opens the next one, so the player sees why it waits.
 
 Growth slows as the city ages: roughly 30% more people a year at 5,000 to 12,000, 17% at 12,000 to 25,000, 8% at 25,000 to
 45,000, and 3% after that. A big city that grows slowly is not failing.
