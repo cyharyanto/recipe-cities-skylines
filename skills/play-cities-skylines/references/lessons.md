@@ -114,7 +114,7 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 ## Tools around the game
 - A player's old saves are the best teacher of their style. They can be read without the game, by running the game's own loading
-  code on them (`growth.py`), and that takes seconds for a dozen cities. How players grow cities: `growing.md`. (saves)
+  code on them (`growth.py`), and that takes seconds for a dozen cities. What a growing city must keep true, and how one player does it: `growing.md`. (saves)
 - Compare a finding with random spots before believing it. Many stations stood on free land, but so does part of any quarter; only the
   difference says something. (saves)
 - `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads

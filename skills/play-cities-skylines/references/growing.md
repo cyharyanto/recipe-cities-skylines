@@ -1,127 +1,144 @@
-# How an experienced player grows a city
+# Growing a city that stays good to live in
 
-Measured in 202 saves of one player, 2018 to 2026: some sixty cities, from the first road to 94,000 people. Shares and totals are
-the middle value of all saves at that size. How a step was built comes from 18 cities with a row of saves, 106 steps in all.
-The numbers describe what worked for one good player; they are a starting point, not a law. `scripts/growth.py NAME`
-reads most of this from the saves of the player you are with, but not the pauses and gaps. Their own habits come first.
+**The objective:** a city can keep growing for decades, and at every size it is stable, pleasant and recognisably itself.
 
-## The rhythm: release land in stages
+Seven outcomes make that true. Judge a plan by them, not by whether it copies the habits below. For each outcome this page says what
+must hold, how to tell, and how one experienced player gets there. Their way is an example that works, and its numbers are evidence, not
+targets. If the land, the player or the city asks for another way, take it, as long as the outcome holds.
 
-The player compares opening a new block to the way real cities release land. The authority plans the whole area, keeps the
-corridors, brings in the main roads and pipes, and only then releases one stage of plots. The next stage waits until the city has
-taken the last one in. So a city is a row of finished quarters, not one that is always half built. The saves show the same:
+The evidence is 202 saves of that player, 2018 to 2026: some sixty cities, from the first road to 94,000 people. `scripts/growth.py NAME`
+reads the saves of the player you are with. Their own habits come before these.
 
-1. **Lay it out in one sitting**: about 1 km of streets, a grid of its own that joins the roads already there. The highway
-   ramp, main road or rail that the quarter needs comes in the same sitting or before it.
-2. **Water before homes.** 97 of 100 buildings on fresh land had a pipe within 100 m before they came. This held in cities of every size.
-3. **Services and green before people.** From 5,000 to 45,000 people, about 7 in 10 new buildings on fresh land had a park
-   within 300 m before they came, and about 8 in 10 a school within 800 m and a fire house and a police station within 1 km.
-4. **Zone only what will fill.** About 99% of zoned land was in use in the typical save, once a city had 5,000 people.
-5. **Let it run, and see that it is stable.** The player says this is deliberate. The typical pause between rounds is 9 weeks of
-   the game, half of them between 5 and 15, and it is longer after a large round (11) than after a small one (8).
-6. **Then release again, large or small.** A round has 1 to 3 km of streets in half of the cases, but one in ten has less than 0.6
-   and one in ten more than 4.4. The next is typically twice as large or half as large as the last. So size it to the need, not to a habit.
-7. **Not always next door.** 38% of releases begin within 100 m of the one before, and 44% more than 400 m away. One in six starts more
-   than 200 m from anything built, to leave room for the district and for a corridor. By the last save, 41% of those gaps had homes or
-   shops in them and 26% a new railway or highway; 32% had one from the start.
+## 1. People move into a quarter that already works
 
-**Before releasing the next stage**, let time run and check all of these. The saves support the first; the rest is our advice, drawn
-from what slipped. Do not wait for the last house: in the saves the last round was typically half filled when the next one opened.
+**Must hold:** from the first day, whoever moves in has water, power, a way to the rest of the city, and the services the city has unlocked.
 
-- the city is stable: happiness is back to where it was (in the saves it hardly moved), people still arrive, no new warnings;
-- the demand bars ask for what the stage offers;
-- water, sewage and power stay under about 80% with the new people counted in (`checkup MORE_PEOPLE`), and schools and jails have room;
-- the roads that lead there still flow, and the corridors for later are drawn and unzoned;
-- the bank can pay for the whole stage, services included, and keep a reserve.
+**How to tell:** `problems` lists nothing in the new quarter while it fills. The `Water` and `Electricity` overlays reach every street before it is zoned.
 
-If one fails, fix that first. In a proposal, call the phases stages and say what opens the next one, so the player sees why it waits.
+**What breaks it:** zoning first and connecting later; services that follow only after complaints.
 
-Growth slows as the city ages: roughly 30% more people a year at 5,000 to 12,000, 17% at 12,000 to 25,000, 8% at 25,000 to
-45,000, and 3% after that. A big city that grows slowly is not failing.
+**One way that works:** streets, pipes and the link to the main road are laid in one sitting, about 1 km of streets. 97 of 100 buildings on
+fresh land had a pipe within 100 m before they came. From 5,000 to 45,000 people, about 7 in 10 had a park within 300 m, and about 8 in 10 a
+school within 800 m and a fire house and a police station within 1 km.
 
-## What comes when
+## 2. The city absorbs each step before it takes the next
 
-| People | Homes: houses / flats | Shops | Factories | Offices | What is new |
-|---|---|---|---|---|---|
-| under 5,000 | 61 / 0 | 16 | 22 | 0 | power, water and pipes first; school, clinic and rubbish at about 90 buildings, fire and police at about 160, parks at about 230 |
-| 5,000 to 12,000 | 59 / 0 | 16 | 21 | 0 | first flats and first offices, near the end of this stage; first real parks |
-| 12,000 to 25,000 | 45 / 14 | 17 | 15 | 5 | the first train, tram or metro line; loans paid off |
-| 25,000 to 45,000 | 39 / 15 | 18 | 10 | 18 | offices take the growth in jobs; streets get trees |
-| over 45,000 | 22 / 25 | 20 | 8 | 18 | five lines and more; two streets in five have trees |
+**Must hold:** growth never pushes a service, a road or the budget past what it can carry, and the city is stable before more is added.
 
-The shares are percentages of zoned land, each the middle value of its stage, so a row need not add up to 100. Services
-unlock with milestones, which sets the earliest moment for most of them.
+**How to tell**, before opening the next quarter, after letting time run:
 
-- **Offices take over from industry at about 10,000 people.** In six recent cities the factories
-  were then replaced (two), halved (one) or left as they were (three). In some older ones they kept growing.
-- **Land is bought late**: about 2,900 people per tile at 5,000 to 12,000, and 7,000 or more past 25,000.
-- **For each 1,000 new people**: 1 to 1.5 km of small streets, about 0.4 km of wider ones, 0.8 km of pipe, 1 to 2 parks, and a school for
-  every 3,000.
-- **Money**: one or two early loans, cash close to zero in the first weeks, all loans repaid by about 10,000 to 20,000 people. Taxes stay at 9%
-  for homes, and 9 to 11% for work. After that the city saves more than it spends.
+- happiness is back where it was, people still arrive, and there are no new warnings;
+- people want what the next step offers: the demand bars ask for it;
+- `checkup MORE_PEOPLE` shows water, sewage and power under about 80%, and room in schools and jails;
+- the roads that lead there still flow;
+- the bank can pay for the whole step, services included, and keep a reserve.
 
-## Where things go
+If one fails, that comes first. Tell the player what the next step is waiting for.
 
-Measured in the last saves of 14 large cities, 40,000 to 94,000 people. Distances are typical ones, in a straight line.
+**What breaks it:** steps sized by habit, limits noticed when they are reached, and looking only at warning icons.
 
-- **Nobody lives beside a nuisance.** In 10 of the 13 cities with factories, no home in a sample of 500 stood within 150 m of one, and in the
-  other three 5% at most. The typical house is 900 m away. What does stand beside factories is almost always shops, then offices.
+**One way that works:** a pause between rounds of building, typically 9 weeks of the game and mostly between 5 and 15, longer after a large round. The
+pause ends when the city is stable, not when the last house stands: the last round was typically half filled by then. Rounds
+differ a lot in size, and the next is typically twice as large or half as large. Only land that will fill is zoned: about 99% of it was in use.
 
-  | From this to the nearest home | Typical distance |
-  |---|---|
-  | rubbish plant or landfill | 430 m; 210 m in the city where it was closest |
-  | coal, oil or nuclear power | 540 m; 280 m in the city where it was closest |
-  | water treatment and outlets | 590 m |
-  | cargo station or harbour | 500 m |
-  | fire house, police, cemetery, crematory | 60 to 100 m: these belong in the quarter |
+**Do better than the evidence here.** Water and sewage were extended at about 95% in use, power at 86%. Jails were over their limit in 49 of 120
+saves, schools in 34. The size of each addition was sound, a third to a half more; the moment was late.
 
-- **Highways pass shops and offices, not houses.** Hardly any house stands within 80 m of one, while in some cities a fifth of the shops and offices do.
-  The edge of a quarter along a highway or an industrial area is therefore a place for shops and offices.
-- **One kind of zone per block.** Of the ten nearest neighbours of a house, 9 to 10 are houses; among shops and offices 8 are the same kind.
-- **Houses on small streets, work on wide ones.** 8% of houses stand on a wide road, against 26% of flats, 32% of offices and 41% of shops.
-- **Dense near the station.** Offices are typically 240 m from one, shops 270, flats 320, houses 540.
-- **A park for every block.** The typical home has one within 110 m in the newer cities and 160 m in the older ones, and in both more than 9 in 10
-  homes have one within 300 m. The newer cities have three times as many, 1.8 for each 1,000 people: small and varied ones, such as playgrounds, flower and fountain
-  plazas and sports courts, beside one or more large park areas. The typical home is 200 m from a school.
-- **Not found:** more trees along highways where homes are near. Ask the player before assuming it is a habit.
+## 3. Nobody lives beside a nuisance
 
-## The cities behind it
+**Must hold:** homes are out of reach of noise, dirt and heavy traffic, and stay so when either side grows.
 
-The player's models are real cities that were planned rather than left to grow: Melbourne, Singapore and San Francisco. Ask the
-player you are with for theirs; a named city says more than a list of wishes. What these three give a plan:
+**How to tell:** the `NoisePollution` and `Pollution` overlays are clear where people live. The `siting` line of `growth.py` shows the same for a saved city.
 
-- **Melbourne: stages.** The planning authority of its state sets the order in which land is developed so that infrastructure keeps
-  pace, and names what each stage needs ([staging guidance](https://vpa.vic.gov.au/development-staging-guidance/)). In the game: the checks before each release.
-- **Singapore: the long view.** Its long-term plan maps land uses and infrastructure for 50 years and beyond, and is reviewed every ten
-  ([long-term planning](https://www.ura.gov.sg/Corporate/Planning/Our-Planning-Process/Long-Term-Planning)). In the game: draw the whole district and its corridors first, and look at the plan again every few stages.
-- **San Francisco: a park for everyone.** It was the first city in the United States where all residents live within a ten-minute walk, about 800 m, of a park
-  ([Trust for Public Land](https://tpl.org/media-room/san-francisco-first-us-city-where-all-residents-live-within-10-minute-walk-park)). This player's cities are far closer than that.
+**What breaks it:** a factory or a highway that is fine today, with homes zoned towards it tomorrow.
 
-## Room for later
+**One way that works:** shops and offices take the edge towards factories and highways. In 10 of 13 large cities with factories, no home in a sample of
+500 stood within 150 m of one; in the others 5% at most. Typical distances to the nearest home: rubbish plants 430 m, power stations 540 m,
+cargo stations and harbours 500 m, water treatment 590 m. Fire houses, police and cemeteries are not kept away; they stand 60 to 100 m from homes.
 
-- **Almost nothing is torn down.** One city went from 5,000 to 38,000 people while about 140 of its buildings disappeared. Better: a
-  quarter that is right the first time costs less than one that is rebuilt.
-- **Stations fit because there was space.** Of 74 stations placed inside grown quarters, 54% stood on a spot that was still free, against
-  20% of random spots beside a street there. The player says this space is left on purpose. The numbers support it but cannot prove it.
-- **Streets change in place.** About 3 in 100 stretches changed between two saves: most often trees were added, then came wider roads and tram tracks.
-  So choose a width that can carry trees or a tram later.
+## 4. Daily life is close to every home
 
-## Where to do better than the saves
+**Must hold:** a park, a school and, once the city has them, a station are near enough for everyone, not only on average.
 
-The same saves show what slips, also with a careful player. An assistant can watch these all the time.
+**How to tell:** `style X Z` gives the typical distances in a quarter; the `Entertainment`, `Education` and `Transport` overlays show who is left out.
 
-- **Water and sewage were extended at the last moment**, at about 94 and 97% in use, and power at 86%. Each step then left them about 65% used.
-  Copy the size of the step, a third to a half more, but take it at about 80%.
-- **Jails and schools were often over their limit**: jails in 49 of 120 saves, schools in 34. `checkup` shows both.
-- **Traffic flow fell from 94% to 79%** between the smallest and the largest cities. Lines came late; plan the corridor early and build
-  the first line when the flow starts to fall.
-- **Cities age.** From about 20,000 people, about a quarter were seniors. Add low homes and child care in every stage, not only at the start.
+**What breaks it:** parks and stations squeezed in where a plot happened to be free; large parks that only one quarter can reach.
+
+**One way that works:** more than 9 in 10 homes have a park within 300 m, and the typical home has one within 110 m in the newer cities. They have 1.8 parks
+for each 1,000 people, three times as many as the older ones: small and varied, beside one or more large park areas. The typical home is 200 m from a school.
+The densest uses stand closest to a station: offices 240 m, shops 270, flats 320, houses 540. Houses stand on small streets; shops, offices and flats more often on wide ones.
+
+## 5. The city of later still fits
+
+**Must hold:** a railway, an interchange, a larger centre or a tree-lined avenue can come without tearing down what people live in.
+
+**How to tell:** the plan shows what is kept free and for what, and that land is not zoned. Few homes disappear when something large is added.
+
+**What breaks it:** filling every gap because it is free; streets too narrow for what they will carry.
+
+**One way that works:** quarters do not always touch. One release in six began more than 200 m from anything built, and 44% more than 400 m from the one
+before. By the last save, 41% of those gaps held homes or shops, and 26% a new railway or highway; 32% had one from the start. One city grew from
+5,000 to 38,000 people while about 140 of its buildings disappeared. Streets are improved where they are: trees first, then more lanes and tram tracks.
+
+## 6. Homes, work, ages and money stay in balance
+
+**Must hold:** people find work and work finds people, some of the residents are always young families, and the city earns more than it spends.
+
+**How to tell:** `checkup` names the side that is short, the ages, and what has slipped over the years. The weekly balance stays above zero outside building rounds.
+
+**What breaks it:** one kind of zone at a time; loans that outlast their purpose; an ageing city that looks healthy.
+
+**One way that works:** the mix shifts as the city grows. Shares of zoned land in percent, the middle value at each size:
+
+| People | Houses / flats | Shops | Factories | Offices |
+|---|---|---|---|---|
+| under 5,000 | 61 / 0 | 16 | 22 | 0 |
+| 5,000 to 12,000 | 59 / 0 | 16 | 21 | 0 |
+| 12,000 to 25,000 | 45 / 14 | 17 | 15 | 5 |
+| 25,000 to 45,000 | 39 / 15 | 18 | 10 | 18 |
+| over 45,000 | 22 / 25 | 20 | 8 | 18 |
+
+Offices take over the growth in work at about 10,000 people. One or two early loans are repaid by about 10,000 to 20,000. The first transit line comes
+between 12,000 and 25,000 people. Growth slows with size, from about 30% more people a year below 12,000 to 3% above 45,000, and that is no failure.
+
+**Do better than the evidence here.** From about 20,000 people, about a quarter were seniors. Traffic flow fell from 94% to 79% between the smallest and the
+largest cities, and lines came late.
+
+## 7. The new belongs to the old
+
+**Must hold:** a new quarter looks as if it had always been part of this city, and the city keeps what makes it itself.
+
+**How to tell:** `style X Z` in the new quarter and in the one it should resemble gives similar figures: streets and their trees, block size, straight or
+curved, kinds of homes. The player recognises their city in the pictures.
+
+**What breaks it:** the same layout for every city; copying the streets but not the way they are arranged.
+
+**One way that works:** each quarter is a straight grid turned its own way, held by curved avenues, highways and railways. In one city junctions were
+80 m apart in every quarter, and half of the streets had trees. A first suburb of curves alone looked foreign there; straight rows did not.
+
+## One mechanism that serves all seven: releasing land in stages
+
+The player compares opening a new quarter to the way real cities release land. The whole district is planned and its corridors are kept (5), away from
+nuisances (3) with parks and schools in it (4) and streets like the rest of the city (7). Roads, water, power and services come in (1). Then one stage opens, in the mix the city needs (6), and
+the next waits until the city is stable (2). In a proposal, call the phases stages and say what opens the next one.
+
+It is one mechanism, not the only one. A dense city that rebuilds its own centre has no new land to release, and still needs all seven outcomes.
+
+The player's models are real cities that were planned rather than left to grow. Ask the player you are with for theirs.
+
+- **Melbourne:** its state planning authority sets the order of development so that infrastructure keeps pace
+  ([staging guidance](https://vpa.vic.gov.au/development-staging-guidance/)). Outcomes 1 and 2.
+- **Singapore:** its long-term plan looks 50 years and more ahead, and is reviewed every ten
+  ([long-term planning](https://www.ura.gov.sg/Corporate/Planning/Our-Planning-Process/Long-Term-Planning)). Outcome 5.
+- **San Francisco:** the first city in the United States where everyone lives within a ten-minute walk of a park
+  ([Trust for Public Land](https://tpl.org/media-room/san-francisco-first-us-city-where-all-residents-live-within-10-minute-walk-park)). Outcome 4.
 
 ## How sure this is
 
-- Order is certain: the game numbers everything it builds, and the numbers only rise. Buildings removed before a save leave no trace.
-- The share in use at the moment a service grew is an estimate, from capacity in the game's history and use per person at the saves around it.
-- Pauses come from 267 rounds in 23 cities, in the years for which the game keeps the history by the week or two. Building that went
-  on within two weeks counts as one round. The dates are estimates from how fast the built area grew.
-- These cities did well (happiness 80 to 86 in the middle of each stage), but no two were built differently to compare. So this shows
-  how a good player builds, not that each habit is the cause.
+- The order in which things were built is certain: the game numbers everything it builds, and the numbers only rise. What was removed before a save leaves no trace.
+- How a step was built comes from 106 steps in 18 cities; pauses from 267 rounds in 23 cities; distances from 14 cities of 40,000 to 94,000 people. How full a
+  service was, and when a round began, are estimates.
+- Free land alone does not prove a plan. 54% of the later stations stood on a spot that was still free, against 20% of random spots nearby. That the space is left on purpose is the player's word.
+- These cities did well (happiness 80 to 86 in the middle of each size), but no two were built differently to compare. The evidence shows that
+  this way reaches the outcomes, not that it is the only way or that each habit is needed.
+- The 80% limit and the reserve are our advice, drawn from what slipped.

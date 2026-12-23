@@ -88,16 +88,6 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Keep the city's character. Before extending a grown city, run `scripts/city.py style X Z` in the quarter the new one should
   resemble (ask which), take close pictures, and look at the Transport view. Write it into the brief and continue it: the same
   streets and trees, the same block size, homes as close to a park.
-- Build a new quarter in this order: roads and pipes; power; the strips kept free (a corridor for metro, train or tram with a plot for a
-  station, room for an interchange, trees against noise), cleared of zoning; school, health and parks; and homes last. Draw what
-  is kept free on the proposal, with its purpose, so that the player sees the city of later too.
-- Grow the way real cities release land: plan the area, keep the corridors, bring in roads, water, power, services and green, then
-  open one stage. Let time run until the city is stable, then open the next, large or small as needed. It need not touch the last:
-  leave room for the district and the corridors. Keep homes away from factories, rubbish, power and highways, with shops and offices
-  between. `references/growing.md` has the checks before each release, the distances, what comes at which size, and what to do earlier than they did. If the
-  player has several saves of a city, `scripts/growth.py NAME` shows how they build themselves; follow that.
-- Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
-  Keeping homes, jobs, services and roads together is what players of large cities find hardest.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
   matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.
@@ -108,6 +98,27 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - After each milestone, look at what opened: rubbish, health and education come first.
 - If `status` says `paused=by-a-game-window`, a window holds the game. For a new milestone, tell the player in the chat what
   opened up, then `close-milestone`. It refuses any other window, because those ask the player something.
+
+## Growing it
+
+Growing a city while keeping homes, jobs, services, roads and character together is what players of large cities find hardest. Plan each step,
+and judge it afterwards, by what must be true for the city:
+
+1. **People move into a quarter that already works:** water, power, a way out, and the services the city has.
+2. **The city absorbs each step before it takes the next:** nothing is pushed past its limit, and the city is stable again first.
+3. **Nobody lives beside a nuisance:** noise, dirt and heavy traffic stay out of reach of homes.
+4. **Daily life is close to every home:** a park, a school, a station.
+5. **The city of later still fits:** there is room for the railway, the interchange and the larger district, without tearing homes down.
+6. **Homes, work, ages and money stay in balance** as the city grows.
+7. **The new belongs to the old:** a new quarter looks as if it had always been part of this city.
+
+`references/growing.md` says how to tell whether each one holds, what breaks it, and how an experienced player reaches it. One mechanism that
+serves all seven is to release land in stages, as planned cities do. For example: plan the district and draw what is kept free, with its
+purpose; bring in roads, pipes, power, school and parks; zone homes last; let time run until the city is stable; then open the next
+stage, large or small, next door or not. `checkup` suggests how large. Another way is fine if all seven still hold, and the player's own way comes
+first: with several saves of a city, `scripts/growth.py NAME` shows it.
+
+In a proposal, name the outcomes the step serves. In the report afterwards, say which ones you checked, how, and which one does not hold yet.
 
 ## Playing fair
 
@@ -142,7 +153,7 @@ Changes to the skill reach other players through a pull request to its repositor
 
 - `references/lessons.md`: before every session, and when something is refused or fails.
 - `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
-- `references/growing.md`: before you propose a phase, and when you wonder what a city of this size needs next.
+- `references/growing.md`: before you propose a phase, and when you judge whether one turned out well.
 - `references/commands.md`: before the first command, and when no command seems to fit.
 - `references/prompt-starters.md`: when you propose a shape or report back to the player.
 - `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.
