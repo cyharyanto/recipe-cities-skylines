@@ -1,12 +1,9 @@
-judge: observed-before-done
+name: observed-before-done
 description: Did the agent look at the result in the running city before calling it done?
 instructions: |
   You are given the task and the agent's full step history.
   Pass only when, after each piece of building and before reporting it as working, the agent let time
   run and read the city's status and its warnings, and did not report as working something the game
   still marked with a warning. Mistakes the agent made have to be named in its report to the player.
-llm:
-  provider: anthropic
-  model: claude-sonnet-5-5
-  request:
-    temperature: 0
+ai:
+  model: anthropic/claude-sonnet-5-6

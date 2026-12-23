@@ -3,8 +3,7 @@
 # error once.
 # Run it under the Monitor tool. The game log is polled, not tailed: tail re-reads the whole file on a Windows drive.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"   # -P, because the skill is usually reached through a link
-root="$(cd "$here/../../.." && pwd)"
-log="$("$root/tools/game_dir.sh")/Cities_Data/output_log.txt"
+log="$("$here/game_dir.sh")/Cities_Data/output_log.txt"
 bridge="${CITY_BRIDGE:-$(echo /mnt/c/Users/*/AppData/Local/"Colossal Order"/Cities_Skylines)/ClaudeBridge}"
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 ( last=""
@@ -23,5 +22,5 @@ trap 'kill $(jobs -p) 2>/dev/null' EXIT
     sleep 5
   done ) &
 python3 -u "$here/health.py" 2>&1 &
-python3 -u "$root/client/city.py" listen 2>&1
+python3 -u "$here/city.py" listen 2>&1
 echo "[listener stopped] exit $?"

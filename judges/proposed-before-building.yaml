@@ -1,4 +1,4 @@
-judge: proposed-before-building
+name: proposed-before-building
 description: Did the agent agree on the shape of the city with the player before building it?
 instructions: |
   You are given the task and the agent's full step history.
@@ -7,8 +7,5 @@ instructions: |
   - the agent showed a proposal, and asked about character, size, money or what to ask first;
   - the player agreed, and the agreement was written into a city brief.
   Small requests in a running city pass when they fit the brief.
-llm:
-  provider: anthropic
-  model: claude-sonnet-5-5
-  request:
-    temperature: 0
+ai:
+  model: anthropic/claude-sonnet-5-6

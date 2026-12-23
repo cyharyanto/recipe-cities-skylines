@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 ./build.sh || exit 1
-GAME="$(tools/game_dir.sh)" || exit 1
+GAME="$(skills/play-cities-skylines/scripts/game_dir.sh)" || exit 1
 { python3 tests/test_client.py && python3 tests/test_health.py && python3 tests/test_town.py && python3 tests/test_atlas.py; } & client=$!
 (
   set -e

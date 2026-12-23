@@ -5,7 +5,7 @@ import unittest
 import xml.etree.ElementTree as xml
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "client"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
 import atlas
 
 PLAN = {"title": "A < B & C", "areas": [{"name": 'The "green": quiet', "phase": 1, "kind": "park", "points": [[0, 0], [90, 0], [90, 90]]}],

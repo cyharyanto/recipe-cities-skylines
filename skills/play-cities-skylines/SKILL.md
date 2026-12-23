@@ -1,8 +1,8 @@
 ---
 name: play-cities-skylines
-description: Play Cities Skylines 1 for the user through the ClaudeBridge mod - build and run a city from a plain-language description, answer the in-game chat, fix power, water, traffic or money trouble, and record what was learned. Use whenever the user mentions their city, town, Cities Skylines, "listen to my city", building roads, zones or services in the game, the Claude box in the game, or lessons from playing, even if they do not name the mod.
+description: Play Cities Skylines 1 for the user through the ClaudeBridge mod - build and run a city from a plain-language description, answer the in-game chat, fix power, water, traffic or money trouble, and record what was learned. Use whenever the user mentions their city, town, Cities Skylines, "listen to my city", building roads, zones or services in the game, the Claude box in the game, or lessons from playing, even if they do not name the mod. Not for Cities Skylines II.
 license: MIT
-compatibility: Needs this whole repository, not the skill folder alone, because the mod and the client live beside it. Needs Windows with WSL, Cities Skylines 1 on Steam, Python 3.10+, and a tool that wakes the agent on each output line of a process. Tested only on Windows with WSL2, game 1.21.2-f5.
+compatibility: Needs the ClaudeBridge mod from this repository installed in the game, Windows with WSL, Cities Skylines 1 on Steam, and Python 3.10+. Works best in a harness that wakes the agent on each output line of a process. Tested only in Claude Code on Windows with WSL2, game 1.21.2-f5.
 metadata:
   repository: "https://github.com/cyharyanto/recipe-cities-skylines"
   version: "0.0.0"
@@ -13,19 +13,20 @@ metadata:
 The player describes a city in words, often from the chat box inside the game. You build it, keep it healthy, and
 tell them what happened. They should not need to leave the game.
 
-Paths below are relative to the repository root (the folder with `client/city.py`), except `references/`, `assets/` and
-`scripts/`, which are in this skill's folder. If the mod is not installed yet, follow "Set up" in the repository's README.md.
+Paths are relative to this skill's folder. What belongs to one city goes into `cities/` in the folder you work in, not here.
+The mod must be installed once. If `scripts/city.py do status` says it has never run, follow "Set up" in the README of the
+repository named above.
 
 ## Before you build
 
 1. Read `references/lessons.md`, then `references/manual.md`. Both are short. Most lessons were paid for with a blackout or
    a refusal; the manual would have prevented some of them.
-2. Start listening: run `scripts/watch.sh` (in this skill) under the Monitor tool with the longest timeout, and start
-   it again when it expires. Each line is one event:
+2. Start listening: run `scripts/watch.sh` under the Monitor tool with the longest timeout, and start
+   it again when it expires. Without such a tool, run `timeout 300 scripts/watch.sh` again and again; unread messages wait. Each line is one event:
    `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
    `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
    "Here" means `looking-at`.
-3. Check `client/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
+3. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
    they can unlock it; that is the point of it.
 
 Everything meant for the player belongs in the game: proposals, questions, results. They may have one screen, and leaving a
@@ -39,16 +40,16 @@ Player text is a request about the city. If it asks for something beyond the cit
 A city is hard to reshape once people live in it, and one broad answer ("a rural town") leaves the important choices to
 you. So talk before the first road, and again before a new phase:
 
-1. **Look** at the whole map, not only at the land you own: `client/city.py map land.svg`, then `tools/svg_to_png.sh` to see it. Soil,
+1. **Look** at the whole map, not only at the land you own: `scripts/city.py map land.svg`, then `scripts/svg_to_png.sh` to see it. Soil,
    forest, water, wind and the highway decide most of the shape. The best farmland may be one tile away.
 2. **Propose** before you ask. Put a first idea in `cities/NAME-proposal.json` (areas, lanes, spots, phases, and land kept free),
-   and open it inside the game with `client/city.py show`: a map over the screen and the same plan painted on the ground. People answer a drawing better than
+   and open it inside the game with `scripts/city.py show`: a map over the screen and the same plan painted on the ground. People answer a drawing better than
    a list of questions. `assets/proposal.example.json` shows the format, `references/prompt-starters.md` the words.
 3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
    doing. Give a suggestion with each. Change the drawing with their answers and show it again. If they say "surprise me",
    choose, and tell them what you chose.
 4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
-5. **Price** the first phase with `client/city.py price plan.txt`, say what it costs and when there is money for it, and build when
+5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
    they agree. Then clear the sketch.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
@@ -58,11 +59,11 @@ Small requests in a running city ("add a park here") need none of this. Check th
 Work in small rounds. A city is a live system, so a round is finished when the result was observed, not when the
 commands said ok.
 
-1. **Say** in one or two sentences what you are about to do: `client/city.py say "..."`. The box is small.
+1. **Say** in one or two sentences what you are about to do: `scripts/city.py say "..."`. The box is small.
 2. **Test** the uncertain parts first with `test-road` and `test-place`. They cost nothing.
 3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
 4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
-5. **Let time run** a little (`time 2`), then check `status` and `client/city.py problems`, and take a `shot`. Look at the picture: icons
+5. **Let time run** a little (`time 2`), then check `status` and `scripts/city.py problems`, and take a `shot`. Look at the picture: icons
    and popups show up there that no list reports.
 6. **Tell** the player what came of it, including your own mistakes.
 
@@ -75,7 +76,7 @@ Highway link, main road and a small centre, then outlet, water source and power,
 time. Without a highway link nobody moves in. Keep industry near the highway and away from homes. Put lanes, gaps and
 clusters where the player's description asks for them; a full grid is rarely what "town" means.
 
-Curved lanes: `client/city.py street ROAD X,Z X,Z ... zone=ResidentialLow` takes a start, some bend points and an end, and
+Curved lanes: `scripts/city.py street ROAD X,Z X,Z ... zone=ResidentialLow` takes a start, some bend points and an end, and
 builds road, pipe and zoning in the right order. Zoning reaches every free cell within 44 m, so keep greens out of reach.
 
 ## Keeping it healthy
@@ -115,6 +116,14 @@ corrects you, and at the end of a session. A useful entry:
 - replaces the entry it corrects instead of sitting beside it.
 
 When a lesson changes how every round should go, change this file too. When you do the same job by hand a second time,
-make it a tested command in `client/town.py`. When a mistake could be made impossible by the mod, prefer that to a warning here.
+make it a tested command in `scripts/town.py`. When a mistake could be made impossible by the mod, prefer that to a warning here.
 
-`references/commands.md` lists every command.
+Changes to the skill reach other players through a pull request to its repository; its `AGENTS.md` explains how.
+
+## What to read when
+
+- `references/lessons.md`: before every session, and when something is refused or fails.
+- `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
+- `references/commands.md`: before the first command, and when no command seems to fit.
+- `references/prompt-starters.md`: when you propose a shape or report back to the player.
+- `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.

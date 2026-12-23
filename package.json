@@ -10,6 +10,7 @@
   },
   "pi": {
     "agents": ["agents/*.yaml"],
-    "skills": ["skills/**/SKILL.md"]
+    "skills": ["skills/**/SKILL.md"],
+    "prompts": ["prompts/*.md"]
   }
 }

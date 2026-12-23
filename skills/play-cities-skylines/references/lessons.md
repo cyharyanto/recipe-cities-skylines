@@ -20,6 +20,8 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
 - An unconnected pole shows its warning on the network node, not on any building. `map-buildings` cannot show it. (live)
 - Keep turbines at least 100 m from homes. One at 60 m brought a noise warning. The strongest spot is not the best one if
   people live beside it. Trees between them reduce noise (manual). (live)
+- Look at `map-buildings` around a spot before you place a public building there. The game lets it replace homes without a word,
+  and neither `test-place` nor `first` says so yet. A school once took a house this way. (live, code)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
 - Turbine output moves with the weather: four turbines gave anywhere from 21,200 to 25,200. Compare use with the lowest

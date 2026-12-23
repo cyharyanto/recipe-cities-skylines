@@ -188,7 +188,7 @@ def show(plan):
     with tempfile.TemporaryDirectory() as work:
         drawing, picture = Path(work) / "map.svg", Path(work) / "map.png"
         make(drawing, plan)
-        done = subprocess.run([Path(__file__).parent.parent / "tools/svg_to_png.sh", drawing, picture], capture_output=True, text=True)
+        done = subprocess.run([Path(__file__).with_name("svg_to_png.sh"), drawing, picture], capture_output=True, text=True)
         if done.returncode:
             raise town.Stopped(done.stderr.strip())
         folder = city.bridge_root() / "pictures"

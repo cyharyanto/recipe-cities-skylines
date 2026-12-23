@@ -30,7 +30,7 @@ It began with one rural town that grew from empty land to 2,300 people, with far
 4. In the repository's folder, start your assistant and say "listen to my city". Leave it running.
 5. Start a new map or load a city. In the Claude box at the top left, say what you would like. Ctrl+Enter jumps to the box.
 
-Your assistant may ask for permission to run `client/city.py`. That question appears in its own window, not in the game, so allow that one command before you play. The button in the game still decides whether anything is built.
+Your assistant may ask for permission to run `skills/play-cities-skylines/scripts/city.py`. That question appears in its own window, not in the game, so allow that one command before you play. The button in the game still decides whether anything is built.
 
 To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
 
@@ -47,12 +47,10 @@ To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` 
 | Folder | What it is |
 |---|---|
 | `mod/` | The mod, in C#: chat box, permission, building, info views, sketches on the ground |
-| `client/` | The command line, in Python without extra packages. Run `client/city.py` for all commands |
-| `client/town.py` | Whole jobs with their checks built in: `street`, `wire`, `sites`, `first`, `price` |
-| `client/atlas.py` | Draws the map and a proposal, and shows them in the game |
-| `skills/` | The method, as an Agent Skill. `.claude/skills` and `.agents/skills` link to it |
-| `judges/`, `agents/`, `SYSTEM.md` | Rubrics, the default agent, and the rules for every run (a Pi recipe package) |
-| `tools/` | Search the game's own help, find the game, turn a drawing into a picture |
+| `skills/play-cities-skylines/` | The method, as an [Agent Skill](https://agentskills.io) with its lessons. `.claude/skills` and `.agents/skills` link to it |
+| its `scripts/city.py` | The command line, in Python without extra packages. Run it with `--help` for all commands |
+| its `scripts/town.py`, `atlas.py` | Whole jobs with their checks built in (`street`, `wire`, `sites`, `first`, `price`), and the map with proposals |
+| `prompts/`, `agents/`, `judges/`, `SYSTEM.md` | Starting points, the default agent, rubrics, and the rules for every run, as a [Pi recipe](https://pi.recipes) |
 
 `scripts/check.sh` runs every check that works without the game, and CI runs the same. `./test.sh` also builds the mod against your installed game and tests it. The mod cannot be built in CI, because it needs the game's own files, which are not ours to publish.
 
@@ -73,6 +71,8 @@ To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` 
 Not covered yet: transit lines, terrain shaping, and closing the game's own windows.
 
 ## Contributing
+
+[ROADMAP.md](ROADMAP.md) shows where this goes next: traffic, better planning, other mods, more setups, and Cities: Skylines II.
 
 Pull requests are welcome, from people and their agents alike. [AGENTS.md](AGENTS.md) explains how. Especially useful: other setups (macOS, Linux, native Windows), transit lines, and lessons from your own cities.
 

@@ -33,7 +33,7 @@ Only while unlocked:
 
 ## Whole jobs
 
-`client/city.py` also does complete jobs, with the order and the checks built in. Prefer them to doing the steps by hand.
+`scripts/city.py` also does complete jobs, with the order and the checks built in. Prefer them to doing the steps by hand.
 
     city.py street "Gravel Road" X,Z X,Z ... zone=ResidentialLow    tests all of it, then road, pipe, and zoning last
     city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it
@@ -45,5 +45,5 @@ Only while unlocked:
     city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]           strongest spots that fit; builds nothing
     city.py problems                                                every warning in the city, however large it is
     city.py overlay Electricity X Z [size] [tilt]                   photographs an info view and closes it again
-    tools/game_text.py WORDS                                        searches the installed game's own help
+    scripts/game_text.py WORDS                                        searches the installed game's own help
     ./install.sh                                                    builds, tests, and installs; refuses while the game runs

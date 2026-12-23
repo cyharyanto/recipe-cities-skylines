@@ -19,7 +19,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 **Always through a pull request.** Never commit or push to `main`, however small the change.
 
 1. **Start fresh.** Update `main`, then make a branch named after the change: `feat/...`, `fix/...`, `docs/...`.
-2. **Read first**: the README, the skill, and `references/lessons.md`. Your idea may already have been tried.
+2. **Read first**: the README, the skill, and `references/lessons.md`. Your idea may already have been tried. [ROADMAP.md](ROADMAP.md) lists what is wanted; when you finish an entry, remove it there.
 3. **Keep one purpose per pull request.** Someone reviews it, and a game is hard to debug when five things changed at once.
 4. **Change the tool, its test and its text together.** A new command also appears in `references/commands.md`.
 5. **Check it** at every level you can reach, and say which ones you reached:
@@ -44,14 +44,21 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 6. **Say how you know.** Lessons are marked live, code, or with their source. A command counts as working once a live game has answered it.
 7. **Write for every reader.** Plain English first, short sentences, technical detail after. Comments explain why, not what.
 
+## Standards this repository follows
+
+- **[Agent Skills](https://agentskills.io/specification)** for `skills/`: the name matches its folder, the description says when to use it, `SKILL.md` stays under 500 lines, details go in `references/`, and everything the skill runs is inside its folder.
+- **[Pi recipe format](https://github.com/introspection-org/recipes/blob/main/docs/recipe-format.md)** for the whole repository: `package.json`, `SYSTEM.md`, `agents/`, `prompts/`, `judges/`. Judges use `name` and `ai`; `judge` and `llm` are old spellings.
+
+Read the current standard before you change the parts it covers. `scripts/check.sh` runs both official validators when they are installed, and CI always does.
+
 ## Where things are
 
 | To change | Look in |
 |---|---|
 | What the assistant can do in the game | `mod/Commands.cs` for the list; `GameTools.cs` building; `Land.cs` districts, trees and resources; `Sketch.cs` and `Picture.cs` showing a plan; `Session.cs` permission and saves |
-| A whole job with its checks | `client/town.py` |
-| The map and proposals | `client/atlas.py` |
-| Warnings while playing | `skills/play-cities-skylines/scripts/health.py` |
+| A whole job with its checks | `town.py` in the skill's `scripts/` |
+| The map and proposals | `atlas.py` in the skill's `scripts/` |
+| Warnings while playing | `health.py` in the skill's `scripts/` |
 | How to play | the skill; lessons and the manual summary are in its `references/` |
 
 The mod is compiled with the C# compiler of .NET 3.5, because the game runs that generation of .NET. Newer C# syntax does not compile.
