@@ -3,7 +3,7 @@
 From one rural town that grew from nothing to 2,800 people, December 2026, game 1.21.2-f5.
 
 Each entry says how we know: **live** (seen in the running game), **code** (read in the decompiled game,
-not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
+not yet tried), **saves** (measured in a player's saved cities) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
 
 ## Planning
 - Agree on the shape before the first road. We began after one broad answer, and farms, the seaside and the final size
@@ -113,6 +113,10 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
+- A player's old saves are the best teacher of their style. They can be read without the game, by running the game's own loading
+  code on them (`growth.py`), and that takes seconds for a dozen cities. What a growing city must keep true, and how one player does it: `growing.md`. (saves)
+- Compare a finding with random spots before believing it. Many stations stood on free land, but so does part of any quarter; only the
+  difference says something. (saves)
 - `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads
   the whole city in pieces. Check the last line of any listing before drawing a conclusion from it. (live)
 - `tail -F` on the game's log re-reads the whole file on each change from WSL. Poll it. (live)

@@ -22,7 +22,8 @@ class ClientTest(unittest.TestCase):
 
     def test_a_moment_without_the_state_file_is_not_a_missing_mod(self):
         (self.root / "state").unlink()
-        back = threading.Timer(0.3, lambda: (self.root / "state").write_text("state=ready\n"))
+        (self.root / "new").write_text("state=ready\n")   # the mod, too, puts a finished file in place, never half of one
+        back = threading.Timer(0.3, lambda: (self.root / "new").rename(self.root / "state"))
         back.start()
         self.addCleanup(back.join)
         city.require_city(self.root)

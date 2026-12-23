@@ -60,9 +60,10 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | The map and proposals | `atlas.py` in the skill's `scripts/` |
 | The check-up of a grown city | `mod/Vitals.cs` reads; `checkup.py` in the skill's `scripts/` judges |
 | The style of a quarter | `style.py` in the skill's `scripts/` |
+| Learning from a player's saves | `growth.py` in the skill's `scripts/` judges; `saves/` beside it reads the files with the game's own code |
 | Warnings while playing | `health.py` in the skill's `scripts/` |
 | How to play | the skill; lessons and the manual summary are in its `references/` |
 
 The mod is compiled with the C# compiler of .NET 3.5, because the game runs that generation of .NET. Newer C# syntax does not compile.
 
-After a game update: run `./install.sh`, which rebuilds against the new version. If the mod then reports a missing member, find its new place in the game's code and correct `Internals`.
+After a game update: run `./install.sh`, which rebuilds against the new version. If the mod then reports a missing member, find its new place in the game's code and correct `Internals`. `./test.sh` also reads the newest save; if that fails, the message names the section, and the sizes at the top of `SaveReader.cs` are the first thing to check.
