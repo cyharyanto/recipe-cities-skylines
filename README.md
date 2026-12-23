@@ -41,6 +41,11 @@ Growing a city is easy. Growing it for years without losing its balance or its c
 
 For the suburb above it found that the city had more jobs than people to fill them, few children and many seniors. It chose a field where three of the city's own avenues end, close to a railway station.
 
+![The first phase at night: lit tree-lined avenues lead from the city into the new quarter, with a school, a playground and the first houses](docs/images/suburb-built.jpg)
+
+*The first phase, about six weeks later in the game. The player's advice on the way became part of the recipe: infrastructure before homes, and space kept for public transport and a future interchange.*
+
+
 ## What you need
 
 - **Cities: Skylines** (the first game, not II) on Steam, on Windows. The mod turns achievements off, as every mod does.
