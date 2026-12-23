@@ -54,7 +54,7 @@ namespace ClaudeBridge
         private UIPanel window, body;
         private UILabel title, transcript, note;
         private UITextField entry;
-        private UIButton permission;
+        private UIButton permission, plan;
         private int shownVersion = -1;
         private bool claudeListening;
         private float nextPresence;
@@ -115,8 +115,15 @@ namespace ClaudeBridge
 
             permission = Button(body, Pad, y + Row, Width - 2 * Pad, "");
             permission.eventClick += delegate { PermissionClicked(); };
-            note = Label(body, Pad, y + 2 * Row + 6f, Width - 2 * Pad);
+            const float planWidth = 92f;
+            note = Label(body, Pad, y + 2 * Row + 6f, Width - 3 * Pad - planWidth);
             note.textScale = 0.7f;
+            plan = Button(body, Width - Pad - planWidth, y + 2 * Row, planWidth, "");
+            plan.eventClick += delegate
+            {
+                Session s = SessionLoader.Current;
+                if (s != null) s.Sketch.Hidden = !s.Sketch.Hidden;
+            };
         }
 
         private void Send()
@@ -150,6 +157,8 @@ namespace ClaudeBridge
             }
             title.text = claudeListening ? "Claude" : "Claude (away: messages wait until it is back)";
             note.text = s.Permission.Note ?? "";
+            plan.isVisible = !s.Sketch.Empty;
+            plan.text = s.Sketch.Hidden ? "Show plan" : "Hide plan";
             permission.isEnabled = s.Permission.State != PermissionState.SavingCheckpoint;
             permission.text = s.Permission.State == PermissionState.Allowed ? "Claude can build. Click to stop"
                 : s.Permission.State == PermissionState.Locked ? "Claude can only look. Click to save and let it build"

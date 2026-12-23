@@ -50,7 +50,7 @@ you. So talk before the first road, and again before a new phase:
    choose, and tell them what you chose.
 4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
 5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
-   they agree. Then clear the sketch.
+   they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
 

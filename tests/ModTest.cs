@@ -25,6 +25,13 @@ public static class ModTest
             && Refused(delegate { A("place x 1 2 replace=1").Agreed("replace"); }) != null);
         Is("every marked building is found, in any word of the mask", string.Join(",", new List<int>(Bits.Set(new ulong[] { 1UL, 0UL, 1UL << 63 | 2UL })).ConvertAll<string>(delegate(int i) { return i.ToString(); }).ToArray()) == "0,129,191");
 
+        Sketch sketch = new Sketch();
+        sketch.AddNote(UnityEngine.Vector2.zero, "a");
+        sketch.Hidden = true;
+        bool kept = !sketch.Empty;
+        sketch.Clear();
+        Is("hiding a plan keeps it, and a new plan is visible", kept && sketch.Empty && !sketch.Hidden);
+
         Is("prose keeps quotes, = and spacing exactly", new Args("say it's \"fine\"  a=b", true).Raw == "it's \"fine\"  a=b");
 
         Batch b = new Batch("id", new List<string>(new string[] { "one", "two", "three" }));
