@@ -58,6 +58,14 @@ class Growth(unittest.TestCase):
                            ("Fire Station", "fire house"), ("College Park U1", "grown")):
             self.assertEqual(growth.kind(name), kind, name)
 
+    def test_homes_beside_a_factory_are_seen(self):
+        far = save(10, 1, 9, OLD + [["H1 2x2 Bigfactory01", 13, 900, 20, 0], ["Combustion Plant", 14, 0, 420, 0], ["Waste Transfer Facility 01", 15, 0, 440, 0], ["Waste Transfer Facility 01", 16, 0, 20, 0]], [])
+        near = save(10, 1, 9, OLD + [["H1 2x2 Bigfactory01", 13, 140, 20, 0]], [])
+        typical, beside = growth.siting(far)
+        self.assertEqual((dict(typical)["rubbish plant to home"], beside), (400, 0))   # a transfer facility is no factory
+        self.assertEqual(growth.siting(near)[1], 1)
+        self.assertEqual(growth.siting(save(1, 1, 9, [], [])), ([], None))
+
     def test_one_save_makes_no_claims_and_two_make_a_report_and_a_picture(self):
         a, b = save(10, 1, 20, OLD, [PIPE]), save(20, 5, 40, OLD + [[HOME, 22, 2010, 20, 0]], [PIPE, FAR_PIPE], loans=1)
         self.assertIn("at least two", growth.report([a]))

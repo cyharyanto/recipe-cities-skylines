@@ -92,8 +92,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
   station, room for an interchange, trees against noise), cleared of zoning; school, health and parks; and homes last. Draw what
   is kept free on the proposal, with its purpose, so that the player sees the city of later too.
 - Grow the way real cities release land: plan the area, keep the corridors, bring in roads, water, power, services and green, then
-  open one stage of about 1 km of streets. The next stage waits until this one has filled. `references/growing.md` has the checks
-  before each release, what comes at which size, and what to do earlier than they did. If the
+  open one stage. Let time run until the city is stable, then open the next, large or small as needed. It need not touch the last:
+  leave room for the district and the corridors. Keep homes away from factories, rubbish, power and highways, with shops and offices
+  between. `references/growing.md` has the checks before each release, the distances, what comes at which size, and what to do earlier than they did. If the
   player has several saves of a city, `scripts/growth.py NAME` shows how they build themselves; follow that.
 - Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
   Keeping homes, jobs, services and roads together is what players of large cities find hardest.

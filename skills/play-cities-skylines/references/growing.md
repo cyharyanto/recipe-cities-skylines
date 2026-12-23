@@ -3,13 +3,13 @@
 Measured in 202 saves of one player, 2018 to 2026: some sixty cities, from the first road to 94,000 people. Shares and totals are
 the middle value of all saves at that size. How a step was built comes from 18 cities with a row of saves, 106 steps in all.
 The numbers describe what worked for one good player; they are a starting point, not a law. `scripts/growth.py NAME`
-reads the same from the saves of the player you are with. Their own habits come first.
+reads most of this from the saves of the player you are with, but not the pauses and gaps. Their own habits come first.
 
 ## The rhythm: release land in stages
 
 The player compares opening a new block to the way real cities release land. The authority plans the whole area, keeps the
-corridors, brings in the main roads and pipes, and only then releases one stage of plots. The next stage waits until the last one
-has been taken up. So a city is a row of finished quarters, not one that is always half built. The saves show the same:
+corridors, brings in the main roads and pipes, and only then releases one stage of plots. The next stage waits until the city has
+taken the last one in. So a city is a row of finished quarters, not one that is always half built. The saves show the same:
 
 1. **Lay it out in one sitting**: about 1 km of streets, a grid of its own that joins the roads already there. The highway
    ramp, main road or rail that the quarter needs comes in the same sitting or before it.
@@ -17,12 +17,18 @@ has been taken up. So a city is a row of finished quarters, not one that is alwa
 3. **Services and green before people.** From 5,000 to 45,000 people, about 7 in 10 new buildings on fresh land had a park
    within 300 m before they came, and about 8 in 10 a school within 800 m and a fire house and a police station within 1 km.
 4. **Zone only what will fill.** About 99% of zoned land was in use in the typical save, once a city had 5,000 people.
-5. **Wait and watch.** Small repairs and single services in between. Then the next quarter: about half of it within 200 m of
-   what stands, almost never beyond 800 m.
+5. **Let it run, and see that it is stable.** The player says this is deliberate. The typical pause between rounds is 9 weeks of
+   the game, half of them between 5 and 15, and it is longer after a large round (11) than after a small one (8).
+6. **Then release again, large or small.** A round has 1 to 3 km of streets in half of the cases, but one in ten has less than 0.6
+   and one in ten more than 4.4. The next is typically twice as large or half as large as the last. So size it to the need, not to a habit.
+7. **Not always next door.** 38% of releases begin within 100 m of the one before, and 44% more than 400 m away. One in six starts more
+   than 200 m from anything built, to leave room for the district and for a corridor. By the last save, 41% of those gaps had homes or
+   shops in them and 26% a new railway or highway; 32% had one from the start.
 
-**Before releasing the next stage**, check all of these. The saves support the first; the rest is our advice, drawn from what slipped:
+**Before releasing the next stage**, let time run and check all of these. The saves support the first; the rest is our advice, drawn
+from what slipped. Do not wait for the last house: in the saves the last round was typically half filled when the next one opened.
 
-- the last stage is nearly full, and nothing in it has a warning;
+- the city is stable: happiness is back to where it was (in the saves it hardly moved), people still arrive, no new warnings;
 - the demand bars ask for what the stage offers;
 - water, sewage and power stay under about 80% with the new people counted in (`checkup MORE_PEOPLE`), and schools and jails have room;
 - the roads that lead there still flow, and the corridors for later are drawn and unzoned;
@@ -54,6 +60,31 @@ unlock with milestones, which sets the earliest moment for most of them.
 - **Money**: one or two early loans, cash close to zero in the first weeks, all loans repaid by about 10,000 to 20,000 people. Taxes stay at 9%
   for homes, and 9 to 11% for work. After that the city saves more than it spends.
 
+## Where things go
+
+Measured in the last saves of 14 large cities, 40,000 to 94,000 people. Distances are typical ones, in a straight line.
+
+- **Nobody lives beside a nuisance.** In 10 of the 13 cities with factories, no home in a sample of 500 stood within 150 m of one, and in the
+  other three 5% at most. The typical house is 900 m away. What does stand beside factories is almost always shops, then offices.
+
+  | From this to the nearest home | Typical distance |
+  |---|---|
+  | rubbish plant or landfill | 430 m; 210 m in the city where it was closest |
+  | coal, oil or nuclear power | 540 m; 280 m in the city where it was closest |
+  | water treatment and outlets | 590 m |
+  | cargo station or harbour | 500 m |
+  | fire house, police, cemetery, crematory | 60 to 100 m: these belong in the quarter |
+
+- **Highways pass shops and offices, not houses.** Hardly any house stands within 80 m of one, while in some cities a fifth of the shops and offices do.
+  The edge of a quarter along a highway or an industrial area is therefore a place for shops and offices.
+- **One kind of zone per block.** Of the ten nearest neighbours of a house, 9 to 10 are houses; among shops and offices 8 are the same kind.
+- **Houses on small streets, work on wide ones.** 8% of houses stand on a wide road, against 26% of flats, 32% of offices and 41% of shops.
+- **Dense near the station.** Offices are typically 240 m from one, shops 270, flats 320, houses 540.
+- **A park for every block.** The typical home has one within 110 m in the newer cities and 160 m in the older ones, and in both more than 9 in 10
+  homes have one within 300 m. The newer cities have three times as many, 1.8 for each 1,000 people: small and varied ones, such as playgrounds, flower and fountain
+  plazas and sports courts, beside one or more large park areas. The typical home is 200 m from a school.
+- **Not found:** more trees along highways where homes are near. Ask the player before assuming it is a habit.
+
 ## Room for later
 
 - **Almost nothing is torn down.** One city went from 5,000 to 38,000 people while about 140 of its buildings disappeared. Better: a
@@ -78,5 +109,7 @@ The same saves show what slips, also with a careful player. An assistant can wat
 
 - Order is certain: the game numbers everything it builds, and the numbers only rise. Buildings removed before a save leave no trace.
 - The share in use at the moment a service grew is an estimate, from capacity in the game's history and use per person at the saves around it.
+- Pauses come from 267 rounds in 23 cities, in the years for which the game keeps the history by the week or two. Building that went
+  on within two weeks counts as one round. The dates are estimates from how fast the built area grew.
 - These cities did well (happiness 80 to 86 in the middle of each stage), but no two were built differently to compare. So this shows
   how a good player builds, not that each habit is the cause.

@@ -12,6 +12,8 @@ from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 from statistics import median
 
+from style import homes
+
 HERE = Path(__file__).parent
 FOLDERS = ("/mnt/?/Users/*/AppData/Local/Colossal Order/Cities_Skylines/Saves", "/mnt/?/Program Files*/Steam/userdata/*/255710/remote",
            "/mnt/?/Steam*/userdata/*/255710/remote")
@@ -27,6 +29,7 @@ SERVICES = OrderedDict((k, re.compile(p, re.I)) for k, p in (
     ("school", r"elementary|high.?school|community school|^university( of|_eu|$)|library"),
     ("station", r"(metro|train|monorail|bus|tram).*(station|hub)|(station|hub).*(metro|train|monorail|bus|tram)"),
     ("park", r"park(?!ing)|plaza|playground|garden")))
+FACTORY = re.compile(r"factory|sweatshop|(?<!transfer )facility", re.I)   # a waste transfer facility is a service
 CAPACITY = {"electricity": "ElectricityCapacity", "water": "WaterCapacity", "sewage": "SewageCapacity"}
 
 
@@ -136,6 +139,35 @@ def capacity_steps(saves):
     return steps
 
 
+def siting(save):
+    """Where homes stand in relation to what nobody wants, or everybody wants, beside them: [(what, typical distance in m)] and
+    the share of homes within 150 m of a factory (None without factories)."""
+    placed = [(name, x, z) for name, _, x, z, given in save["buildings"] if not given]
+    lived = [(x, z) for name, x, z in placed if homes(name)]
+    if not lived:
+        return [], None
+    sample = lived[::len(lived) // 500 + 1]
+
+    def nearest(spots, others):
+        index = Near(others)
+        for p in spots:
+            for reach in (150, 500, 1500, 5000, 20000):
+                found = index(*p, reach)
+                if found:
+                    yield min(math.dist(q, p) for q in found)
+                    break
+
+    factories = [(x, z) for name, x, z in placed if FACTORY.search(name)]
+    far = [("home to park", list(nearest(sample, [(x, z) for name, x, z in placed if kind(name) == "park"])))]
+    for what in ("rubbish", "power"):   # from the plant's side: one plant near homes matters, however far the other homes are
+        far.append((f"{what} plant to home", list(nearest([(x, z) for name, x, z in placed if kind(name) == what], lived))))
+    beside = None
+    if factories:
+        index = Near(factories)
+        beside = sum(bool(index(*p, 150)) for p in sample) / len(sample)
+    return [(what, median(d)) for what, d in far if d], beside
+
+
 def shares(save):
     total = sum(cells for _, cells in save["zones"].values()) or 1
     of = lambda *names: round(100 * sum(save["zones"].get(n, (0, 0))[1] for n in names) / total)
@@ -163,6 +195,10 @@ def report(saves):
     out.append(f"  taken down or replaced between saves: {sum(down)} buildings in all, {median(down):g} in the typical step; the last save has {len(grown(saves[-1]))}")
     for name, steps in capacity_steps(saves).items():
         out.append(f"  {name}: added at about {median(b for b, _ in steps):.0%} in use, down to about {median(a for _, a in steps):.0%} after ({len(steps)} times)")
+    typical, beside = siting(saves[-1])
+    if typical:
+        out.append("  siting in the last save: " + ", ".join(f"{what} {d:.0f} m" for what, d in typical)
+                   + ("" if beside is None else f"; {beside:.0%} of homes stand within 150 m of a factory"))
     for label, there in (("first flats", lambda s: shares(s)["flats"] >= 3), ("first offices", lambda s: shares(s)["offices"] >= 2),
                          ("first line", lambda s: s["lines"]), ("no loans left", lambda s: not s["loans"])):
         at = next((i for i, s in enumerate(saves) if there(s)), None)
