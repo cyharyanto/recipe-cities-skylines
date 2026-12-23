@@ -51,5 +51,6 @@ Only while unlocked:
     city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]           strongest spots that fit; builds nothing
     city.py problems                                                every warning in the city, however large it is
     city.py overlay Electricity X Z [size] [tilt]                   photographs an info view and closes it again
+    scripts/growth.py [NAME] [OUT.svg]                               how the player grew a city, from their saves; without a name, lists them
     scripts/game_text.py WORDS                                        searches the installed game's own help
     ./install.sh                                                    builds, tests, and installs; refuses while the game runs

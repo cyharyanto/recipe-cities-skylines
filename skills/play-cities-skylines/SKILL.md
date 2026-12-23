@@ -91,6 +91,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Build a new quarter in this order: roads and pipes; power; the strips kept free (a corridor for metro, train or tram with a plot for a
   station, room for an interchange, trees against noise), cleared of zoning; school, health and parks; and homes last. Draw what
   is kept free on the proposal, with its purpose, so that the player sees the city of later too.
+- Grow the way good players do: one whole small quarter of about 1 km of streets, with its water, power, services and green, then
+  let it fill before the next. `references/growing.md` says what comes at which size, and what to do earlier than they did. If the
+  player has several saves of a city, `scripts/growth.py NAME` shows how they build themselves; follow that.
 - Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
   Keeping homes, jobs, services and roads together is what players of large cities find hardest.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
@@ -137,6 +140,7 @@ Changes to the skill reach other players through a pull request to its repositor
 
 - `references/lessons.md`: before every session, and when something is refused or fails.
 - `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
+- `references/growing.md`: before you propose a phase, and when you wonder what a city of this size needs next.
 - `references/commands.md`: before the first command, and when no command seems to fit.
 - `references/prompt-starters.md`: when you propose a shape or report back to the player.
 - `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.

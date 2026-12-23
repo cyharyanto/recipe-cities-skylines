@@ -45,6 +45,12 @@ For the suburb above it found that the city had more jobs than people to fill th
 
 *The first phase, about six weeks later in the game: 300 people, no warnings, and blocks of the same size as in the rest of the city. It was built twice. The player's advice on the first try became part of the recipe: infrastructure before homes, the city's mix of grid and curves, and space kept for public transport and a future interchange.*
 
+## It can learn from your old cities
+
+If you keep several saves of a city, the assistant can read how you built it: what came first, how much at a time, how full each service was when you added more, and what you never had to tear down. It reads the files without starting the game and changes nothing. Ask it "how did I build this city?", or run `skills/play-cities-skylines/scripts/growth.py`.
+
+What one player's saves taught it is in [How an experienced player grows a city](skills/play-cities-skylines/references/growing.md).
+
 ## What you need
 
 - **Cities: Skylines** (the first game, not II) on Steam, on Windows. The mod turns achievements off, as every mod does.
