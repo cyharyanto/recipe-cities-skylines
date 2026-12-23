@@ -92,6 +92,13 @@ class CheckUp(unittest.TestCase):
     def test_a_step_never_outgrows_the_services(self):
         self.assertIn("homes for about 2,400 people", self.step(water=720, jobs=9000, employed=4000, idle=0))
 
+    def test_a_full_jail_does_not_forbid_homes_but_is_named(self):
+        v = checkup.read_stats(STATS)[1]
+        v.update({"unemployed-" + k: 0 for k in ("uneducated", "educated", "well-educated", "highly-educated")}, jobs=6000, employed=5000)
+        said = checkup.next_step({"water": (500, 1000), "jails": (101, 100)}, v)
+        self.assertIn("homes for about 2,000 people", said)
+        self.assertIn("Add jail places along with it", said)
+
     def test_rounding_never_goes_past_what_the_services_allow(self):
         self.assertIn("homes for about 250 people", self.step(water=878, jobs=9000, employed=4000, idle=0))
 

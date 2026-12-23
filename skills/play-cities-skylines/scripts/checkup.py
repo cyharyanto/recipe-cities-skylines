@@ -5,6 +5,7 @@ GROWS = {  # what each limit is called for the player; all of these rise with th
     "electricity": "electricity", "water": "water", "sewage": "sewage", "heating": "heating", "garbage-processing": "rubbish processing",
     "jails": "jail places", "hospital-beds": "hospital beds", "elementary": "primary school places", "high-school": "high school places",
     "university": "university places"}
+VITAL = ("electricity", "water", "sewage", "heating", "garbage-processing")   # homes fail without these; the rest can follow the people
 FILLS = {"landfill": "landfill space", "cemeteries": "cemetery space"}   # these fill up with time, whatever the city does
 TIGHT = 0.8
 COMFORT = 0.9         # a service may be this full after a step; wind, seasons and growth need the rest
@@ -61,10 +62,13 @@ def some(n):
 def next_step(limits, v):
     """One balanced step of growth: what to add now, and how much, so that homes, jobs and services stay together.
 
-    Services come first, because people cannot wait for them. Then whichever side is short: homes if jobs are waiting,
+    Vital services come first, because homes fail without them; schools or jails that are full are named beside the step. Then whichever side is short: homes if jobs are waiting,
     workplaces if people are. The step is small enough that the tightest service stays below COMFORT after it.
     """
-    people, rows = v["population"], room(limits, v["population"])
+    people = v["population"]
+    rows = [r for r in room(limits, people) if r[2] in VITAL]
+    beside = [GROWS[name] for share, _, name in room(limits, people) if name not in VITAL and share > COMFORT]
+    along = f". Add {' and '.join(beside)} along with it" if beside else ""
     safe = min((int(lasts * COMFORT) for _, lasts, _ in rows), default=people) - people
     if safe < people * SMALLEST_STEP:
         tight = [GROWS[name] for share, _, name in rows if share > COMFORT - SMALLEST_STEP]
@@ -76,11 +80,11 @@ def next_step(limits, v):
         want = int(waiting / workers)
         size = min(want, safe)
         return f"homes for about {some(size)} people. {waiting:,} jobs would stay open even if everyone worked" + (
-            "" if want <= safe else f"; services allow no more than that for now")
+            "" if want <= safe else "; services allow no more than that for now") + along
     if -waiting > v["jobs"] * 0.03:
-        return f"workplaces for about {some(-waiting)} people, before more homes. More people look for work than there are jobs"
+        return f"workplaces for about {some(-waiting)} people, before more homes. More people look for work than there are jobs" + along
     size = min(safe, people // 20)
-    return f"both together: homes for about {some(size)} people and about {some(size * workers)} jobs. The city is in balance"
+    return f"both together: homes for about {some(size)} people and about {some(size * workers)} jobs. The city is in balance" + along
 
 
 def people_notes(v):

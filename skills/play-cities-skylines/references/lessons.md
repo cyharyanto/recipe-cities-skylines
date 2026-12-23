@@ -86,6 +86,15 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 - A player who has built a city for years wants growth that keeps its architecture, not only its balance. One such city had trees
   on half of its streets, junctions 80 m apart, and a park within about 100 m of most homes; numbers like these can be
   read from the city and kept in a new quarter. (live)
+- Plan like a city planner, in the words of a player who has done it for years: build the infrastructure before the homes; leave
+  space for expansion, such as a future interchange; and leave space for public transport, so that it fits in nicely later. The
+  first suburb built here had homes before power, and every one of them complained. (live)
+- Zoning reaches 44 m to both sides of a road and fills what you meant to keep. Clear it (`zone Unzoned`) in every reserved strip
+  before time runs. (live)
+- A power line costs little and joins a new quarter to the grid at once; houses alone conduct only when they stand close. (live)
+- Low density brings families: nine in ten households that move in, against one in ten in high density. A child health centre
+  nearby raises births by about half. Good against an ageing city. (code)
+- A road type of the same width can be swapped later, for example a tree avenue for one with tram tracks. (code)
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game

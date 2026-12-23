@@ -34,7 +34,7 @@ Growing a city is easy. Growing it for years without losing its balance or its c
 
 1. **It checks what the city can carry.** Which service runs out first, and at how many people? Are homes, jobs and ages in balance?
 2. **It learns the city's style.** Which streets, how many trees, what kind of buildings, how far to the next park?
-3. **It proposes one step.** Drawn on the land and as a map, in phases, with the price of its roads and pipes, and with land kept free.
+3. **It proposes one step.** Drawn on the land and as a map, in phases, with the price of its roads and pipes, and with space kept for later: a transit corridor, an interchange, green.
 4. **You decide.** Change the drawing by talking about it. It builds after you agree, then looks at the result before the next step.
 
 ![The same proposal as a map with numbers and a legend, open over the running game](docs/images/suburb-map.jpg)
