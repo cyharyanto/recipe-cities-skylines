@@ -56,6 +56,36 @@ namespace ClaudeBridge
             return Singleton<NaturalResourceManager>.instance.CountResource(game, p, 0f);
         }
 
+        /// <summary>Which way the water near a spot runs, so that people drink upstream of what they drain. It averages the flow,
+        /// because single cells swirl along the banks.</summary>
+        public string Current(Vector2 at, float reach)
+        {
+            if (reach < 16f || reach > 1000f) throw new Refusal("reach must be from 16 to 1000");
+            TerrainManager terrain = Singleton<TerrainManager>.instance;
+            Vector2 sum = Vector2.zero;
+            int wet = 0;
+            for (float x = -reach; x <= reach; x += 16f)
+                for (float z = -reach; z <= reach; z += 16f)
+                {
+                    if (x * x + z * z > reach * reach) continue;
+                    float ground, surface; Vector3 speed, normal;
+                    if (!terrain.HasWater(at + new Vector2(x, z)) || !terrain.SampleWaterData(at + new Vector2(x, z), out ground, out surface, out speed, out normal)) continue;
+                    wet++;
+                    sum += new Vector2(speed.x, speed.z);
+                }
+            if (wet == 0) throw new Refusal("no water within " + Text.N(reach) + " m of there");
+            sum /= wet;
+            return Heading(sum) + " speed=" + sum.magnitude.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " samples=" + wet;
+        }
+
+        /// <summary>The compass direction something moves in; x is east and y is north.</summary>
+        public static string Heading(Vector2 v)
+        {
+            if (v.magnitude < 0.01f) return "runs nowhere, the water stands still";
+            string[] names = { "east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east" };
+            return "runs " + names[((int)Math.Round(Math.Atan2(v.y, v.x) / (Math.PI / 4)) + 8) % 8];
+        }
+
         public string Districts()
         {
             DistrictManager m = Singleton<DistrictManager>.instance;

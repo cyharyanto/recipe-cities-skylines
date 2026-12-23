@@ -66,6 +66,12 @@ class Growth(unittest.TestCase):
         self.assertEqual(growth.siting(near)[1], 1)
         self.assertEqual(growth.siting(save(1, 1, 9, [], [])), ([], None))
 
+    def test_streets_along_the_slope_are_told_from_those_straight_up(self):
+        level, up, flat = ["Basic Road", 1, 0, 0, 100, 0, 0], ["Basic Road", 2, 0, 0, 0, 300, 0], ["Basic Road", 3, 0, 0, 0, 900, 0]
+        s = save(10, 1, 20, [], [level, up, flat, PIPE], slopes=[[0, 100], [0, 100], [0, 10], [0, 100]])
+        self.assertEqual(growth.with_the_land(s), (0.4, 0.25))
+        self.assertEqual(growth.with_the_land(save(10, 1, 20, [], [level])), (0, None), "a reading without the land makes no claim")
+
     def test_one_save_makes_no_claims_and_two_make_a_report_and_a_picture(self):
         a, b = save(10, 1, 20, OLD, [PIPE]), save(20, 5, 40, OLD + [[HOME, 22, 2010, 20, 0]], [PIPE, FAR_PIPE], loans=1)
         self.assertIn("at least two", growth.report([a]))

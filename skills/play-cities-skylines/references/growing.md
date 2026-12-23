@@ -33,7 +33,8 @@ school within 800 m and a fire house and a police station within 1 km.
 - the roads that lead there still flow;
 - the bank can pay for the whole step, services included, and keep a reserve.
 
-If one fails, that comes first. Tell the player what the next step is waiting for.
+If one fails, that comes first. Tell the player what the next step is waiting for. `settle` lets time run until the city is stable or something
+new goes wrong, pauses it, and compares before and after.
 
 **What breaks it:** steps sized by habit, limits noticed when they are reached, and looking only at warning icons.
 
@@ -111,10 +112,14 @@ largest cities, and lines came late.
 **How to tell:** `style X Z` in the new quarter and in the one it should resemble gives similar figures: streets and their trees, block size, straight or
 curved, kinds of homes. The player recognises their city in the pictures.
 
-**What breaks it:** the same layout for every city; copying the streets but not the way they are arranged.
+**What breaks it:** the same layout for every city; copying the streets but not the way they are arranged; a grid laid across a slope as if the land were flat.
 
 **One way that works:** each quarter is a straight grid turned its own way, held by curved avenues, highways and railways. In one city junctions were
 80 m apart in every quarter, and half of the streets had trees. A first suburb of curves alone looked foreign there; straight rows did not.
+
+The land shapes the quarter as well. The player builds "following the terrain", and nine of their cities with more than 20,000 people show it: where the land slopes, 42% of
+the street length runs along the slope, against 33% if nobody had looked, and 50% on the steepest land. On flat land they build straight. So keep the grid
+for the flat parts, let lanes follow the riverbank and the foot of a hill, and give a flat hilltop its own quarter. `level X Z` traces a lane that stays at one height.
 
 ## One mechanism that serves all seven: releasing land in stages
 
@@ -136,6 +141,7 @@ The player's models are real cities that were planned rather than left to grow. 
 ## How sure this is
 
 - The order in which things were built is certain: the game numbers everything it builds, and the numbers only rise. What was removed before a save leaves no trace.
+- How streets lie on the land comes from 490 km of street on slopes above 4% in nine cities. It is a tendency, not a rule: 27% ran straight up.
 - How a step was built comes from 106 steps in 18 cities; pauses from 267 rounds in 23 cities; distances from 14 cities of 40,000 to 94,000 people. How full a
   service was, and when a round began, are estimates.
 - Free land alone does not prove a plan. 54% of the later stations stood on a spot that was still free, against 20% of random spots nearby. That the space is left on purpose is the player's word.

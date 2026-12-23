@@ -63,8 +63,9 @@ commands said ok.
 2. **Test** the uncertain parts first with `test-road` and `test-place`. They cost nothing.
 3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
 4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
-5. **Let time run** a little (`time 2`), then check `status` and `scripts/city.py problems`, and take a `shot`. Look at the picture: icons
-   and popups show up there that no list reports.
+5. **Let time run** with `scripts/city.py settle`, in the background, so that messages and alarms still reach you. It stops at new trouble, at a
+   milestone or when the city is stable, and pauses. Then run `scripts/city.py problems` and take a `shot`. Look at the picture: icons and popups
+   show up there that no list reports.
 6. **Tell** the player what came of it, including your own mistakes.
 
 Before longer work elsewhere (code, reading), set `time 1` or `time 0`. A town left at double speed while Claude was
@@ -72,9 +73,10 @@ coding outgrew its power within minutes. Pause as well while you work out a faul
 
 ## Order that works for a new city
 
-Highway link, main road and a small centre, then outlet, water source and power, then pipes and lines, then zones, then
-time. Without a highway link nobody moves in. Keep industry near the highway and away from homes. Put lanes, gaps and
-clusters where the player's description asks for them; a full grid is rarely what "town" means.
+Highway link and main road first, because water and power open only with them. Then a small centre, water source, outlet and power, then pipes and
+lines, then zones, then time. Ask `current X Z` which way the river runs: people drink upstream of what they drain. Without a highway link nobody moves in. Keep industry near the highway and away from homes. Put lanes, gaps and
+clusters where the player's description asks for them; a full grid is rarely what "town" means. Let the land decide where a grid stops: along a river or a
+hill, `scripts/city.py level X Z` gives a lane that stays at one height.
 
 Curved lanes: `scripts/city.py street ROAD X,Z X,Z ... zone=ResidentialLow` takes a start, some bend points and an end, and
 builds road, pipe and zoning in the right order. Zoning reaches every free cell within 44 m, so keep greens out of reach.

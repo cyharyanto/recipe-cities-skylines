@@ -52,6 +52,14 @@ namespace ClaudeBridge
         public readonly SortedDictionary<string, TreeInfo> Trees = new SortedDictionary<string, TreeInfo>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<PrefabInfo, string> names = new Dictionary<PrefabInfo, string>();
 
+        /// <summary>Whether a network is the bridge, elevated, slope or tunnel form of another one. The road tool picks those by height.</summary>
+        public static bool IsForm(string name)
+        {
+            foreach (string word in name.Split(' '))
+                if (word == "Bridge" || word == "Elevated" || word == "Slope" || word == "Tunnel") return true;
+            return false;
+        }
+
         public Catalogue()
         {
             for (uint i = 0; i < PrefabCollection<NetInfo>.LoadedCount(); i++)
