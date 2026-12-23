@@ -24,6 +24,10 @@ class HealthTest(unittest.TestCase):
         self.assertIn("warning Fire", troubles(ROOM, ["Fire"], {}))
         self.assertIn("warning Electricity", troubles(ROOM, ["Electricity"] * 3, {}))
 
+    def test_every_service_that_grows_with_the_city_is_watched(self):
+        stats = "name used capacity\njails 90 100\nlandfill 99 100\nheating 5 0\nwater 99 100"
+        self.assertEqual(list(troubles(ROOM, [], {}, stats)), ["jails"])   # water comes from the status; landfill only fills up
+
     def test_a_start_up_outlet_and_debt_are_told_apart(self):
         self.assertEqual(troubles(ROOM.replace("sewage=10/100", "sewage=10/0"), [], {}), {})
         self.assertIn("money", troubles(ROOM.replace("9000", "-200"), [], {}))

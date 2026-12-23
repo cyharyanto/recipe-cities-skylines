@@ -59,6 +59,7 @@ Read the current standard before you change the parts it covers. `scripts/check.
 | A whole job with its checks | `town.py` in the skill's `scripts/` |
 | The map and proposals | `atlas.py` in the skill's `scripts/` |
 | The check-up of a grown city | `mod/Vitals.cs` reads; `checkup.py` in the skill's `scripts/` judges |
+| The style of a quarter | `style.py` in the skill's `scripts/` |
 | Warnings while playing | `health.py` in the skill's `scripts/` |
 | How to play | the skill; lessons and the manual summary are in its `references/` |
 

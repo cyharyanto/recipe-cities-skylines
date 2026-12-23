@@ -44,6 +44,7 @@ Only while unlocked:
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
     city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
+    city.py style X Z [reach]                                       what gives a quarter its character, to continue it in a new one
     city.py price plan.txt                                          tests every road and building in a plan and adds up the cost
     city.py wire X,Z X,Z ...                                        a power line, moving poles a little where they do not fit
     city.py first 'place "Regular Park"' X,Z X,Z ...                builds at the first spot the game accepts
