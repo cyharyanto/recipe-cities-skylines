@@ -143,6 +143,8 @@ namespace ClaudeBridge
             Observe("map-buildings", MapBuildings);
             Observe("problems", Problems);
             Observe("loans", Loans);
+            Observe("stats", delegate(Args a) { return Vitals.Now(); });
+            Observe("history", delegate(Args a) { return Vitals.History(); });
             Observe("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
             Observe("resources", delegate(Args a) { return s.Land.Resources(a.Choice<Land.Resource>(0), a.Area(1), a.Option("step", 120f)); });
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });

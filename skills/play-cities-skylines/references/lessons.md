@@ -72,6 +72,19 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
   first. The first district got number 127, so use the number in the reply. Some buildings
   start as ordinary industry and may be replaced. (live)
 
+## Looking after a grown city
+
+From a look at three large cities, 47,000 to 93,000 people, that their player had built over years.
+
+- "What breaks first if it grows?" says more than "what is wrong now?". A city with two warnings had room for only 6,000 more
+  people before water ran out, and its next milestone was 18,000 away. (live)
+- Look at ages. Two of them had 26 and 30% seniors and 4% children, with far more deaths than births. (live)
+- High unemployment and open jobs go together. More jobs alone may not help; compare who is out of work with where the jobs
+  are. (live)
+- The worst jams were where many ways meet in one: a single bridge, a tunnel that ends at a corner, a wide road that becomes a
+  street, several ramps at one junction. Follow the red back to where it starts. (live)
+- The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
+
 ## Tools around the game
 - `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads
   the whole city in pieces. Check the last line of any listing before drawing a conclusion from it. (live)

@@ -8,6 +8,8 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 **A fresh assistant can play from this repository alone.** So far the only assistant that has played is the one that wrote it. *For example: a few test cities described in plain words, played with and without the skill, and graded with the judges.*
 
+**The player knows what to add before a city outgrows it.** The check-up says what is missing for more people, but not yet which buildings would cover it, what they cost, or how a phase of offices differs from one of homes. It also has to be asked; the watcher only knows power, water, sewage and money.
+
 ## Traffic
 
 **People and goods keep moving as the city grows, and the assistant sees a jam before the player does.** Today it can open the traffic view, but it has no numbers for it.

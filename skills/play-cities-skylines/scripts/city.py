@@ -12,6 +12,7 @@
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
+  city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
   city.py first 'place "Regular Park"' X,Z X,Z ...          build at the first spot the game accepts
@@ -157,6 +158,13 @@ def job(verb, rest):
             print("cleared" if rest[0] == "clear" else "drawn on the ground")
         elif verb == "wire":
             print(town.wire([point(w) for w in rest]))
+        elif verb == "checkup":
+            import checkup
+            (known, stats), = send(["stats"])
+            if known != "ok":
+                raise town.Stopped(stats)
+            (known, history), = send(["history"])
+            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
         elif verb == "price":
             print(town.price(plan_lines(Path(rest[0]).read_text())))
         elif verb == "first":
@@ -226,7 +234,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
 
 
 def main(argv):
@@ -247,7 +255,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             listen(bridge_root())
