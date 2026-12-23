@@ -22,6 +22,12 @@ It began with one rural town that grew from empty land to 2,800 people, with far
 |---|---|
 | ![A lit village at night, with the chat box in front](docs/images/village-and-chat.jpg) | ![A map with numbered proposals and a legend, open over the running game](docs/images/map-in-the-game.jpg) |
 
+It can also look at a city you built long ago. In this one, with 92,000 people, it marked four traffic jams and named a likely cause for each. The city stayed locked, so nothing in it could change.
+
+| Its marks on the city | The game's traffic view, with the same marks |
+|---|---|
+| ![A large city on both sides of a river, with four numbered marks on traffic jams](docs/images/big-city-jams.jpg) | ![The same city in the traffic view, where the marked roads are red](docs/images/big-city-traffic.jpg) |
+
 ## What you need
 
 - **Cities: Skylines** (the first game, not II) on Steam, on Windows. The mod turns achievements off, as every mod does.
