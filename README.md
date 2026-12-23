@@ -4,7 +4,7 @@
 
 ![A large city seen from above. Beside it stands the first part of a new suburb, and the rest is painted on the land: straight rows of streets inside curved avenues, a green heart, a transit corridor and room for an interchange](docs/images/suburb-plan.jpg)
 
-*"The plan is to have some expanded suburbia, lower density, to ensure birth rate and family friendly." The answer, on the player's own city: the first part is built, the rest is a proposal painted on the land. When the player said that their city combines grid and curves, the assistant measured it and redrew the streets.*
+*"The plan is to have some expanded suburbia, lower density, to ensure birth rate and family friendly." The answer, on the player's own city: the first part is built, the rest is a proposal painted on the land. The streets follow the city's own pattern, straight rows inside curved avenues, turned the same way as the quarter next door.*
 
 ## What this is, in plain English
 
@@ -41,10 +41,9 @@ Growing a city is easy. Growing it for years without losing its balance or its c
 
 For the suburb above it found that the city had more jobs than people to fill them, few children and many seniors. It chose a field where three of the city's own avenues end, close to a railway station.
 
-![The first phase at night: lit tree-lined avenues lead from the city into the new quarter, with a school, a playground and the first houses](docs/images/suburb-built.jpg)
+![The new suburb from close by: houses with gardens along tree-lined straight streets, held by a curved avenue, with the older city behind](docs/images/suburb-built.jpg)
 
-*The first phase, about six weeks later in the game. The player's advice on the way became part of the recipe: infrastructure before homes, and space kept for public transport and a future interchange.*
-
+*The first phase, about six weeks later in the game: 300 people, no warnings, and blocks of the same size as in the rest of the city. It was built twice. The player's advice on the first try became part of the recipe: infrastructure before homes, the city's mix of grid and curves, and space kept for public transport and a future interchange.*
 
 ## What you need
 

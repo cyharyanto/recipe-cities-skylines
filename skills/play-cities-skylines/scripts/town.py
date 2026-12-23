@@ -148,13 +148,23 @@ def around(point, reach=32, step=8):
     return sorted((p for p in near if math.dist(p, point) <= reach), key=lambda p: math.dist(p, point))
 
 
+def poles_at(point, net, reach=16):
+    """The nearest existing pole of this net, as a list of one, or an empty list."""
+    x, z = point
+    rows = city.listing("map-roads", (x - reach, z - reach, x + reach, z + reach))
+    ends = [tuple(map(float, end.split(","))) for _, name, a, b in rows if name == net for end in (a, b)]
+    near = [p for p in ends if math.dist(p, point) <= reach]
+    return [min(near, key=lambda p: math.dist(p, point))] if near else []
+
+
 def wire(points, net="Power Line"):
     """A power line through the points. Poles may not stand on roads, so each point may move a little until its leg is accepted.
 
-    Every leg starts where the last one ended, so the line is never split. Both ends have to stand beside something that
+    Every leg starts where the last one ended, so the line is never split. A pole of the same net that stands at the first
+    point is used as it is: a new one beside it would look joined and carry nothing. Both ends have to stand beside something that
     has, or needs, power; the result says where they came to stand.
     """
-    starts, stood, cost = around(points[0], 16), [], 0
+    starts, stood, cost = poles_at(points[0], net) or around(points[0], 16), [], 0
     for goal in points[1:]:
         for start, to in ((s, t) for t in around(goal) for s in starts):
             if math.dist(start, to) < 24:

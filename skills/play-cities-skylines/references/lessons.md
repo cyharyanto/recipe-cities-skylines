@@ -91,7 +91,12 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   first suburb built here had homes before power, and every one of them complained. (live)
 - Zoning reaches 44 m to both sides of a road and fills what you meant to keep. Clear it (`zone Unzoned`) in every reserved strip
   before time runs. (live)
-- A power line costs little and joins a new quarter to the grid at once; houses alone conduct only when they stand close. (live)
+- A power line at the edge of a new quarter is not enough at first. Young houses stand too far apart to pass power on; 19
+  buildings went without for weeks until the gaps had filled. Better: a line through the middle of the blocks before zoning
+  (not tried yet). Join it to a pole that stands: one a few metres beside it carries nothing. (live)
+- A street cannot be drawn across another one in one piece (`ObjectCollision`). Build it in two parts that meet there. Test a
+  layout again street by street while building, because each new one changes what the next may touch. (live)
+- A straight row needs about 80 m to the next road for houses back to back; beside a curve it soon runs too close. (live)
 - Low density brings families: nine in ten households that move in, against one in ten in high density. A child health centre
   nearby raises births by about half. Good against an ageing city. (code)
 - A road type of the same width can be swapped later, for example a tree avenue for one with tram tracks. (code)
