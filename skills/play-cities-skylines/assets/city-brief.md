@@ -18,3 +18,14 @@ Each phase ends in a town that works by itself. For each: what the player will s
 
 ## Kept free for later
 Land and routes that no phase may fill by accident.
+
+## Style of the city (for a city that already stands)
+
+One line per quarter, read from the city and confirmed by the player:
+
+- **Quarter, and what makes it itself:**
+- **Buildings:** kind, height, roofs, European or other district style
+- **Streets:** types, trees, pedestrian streets, distance between junctions
+- **Green:** kind of parks, distance from most homes
+- **Transport:** what people use, distance to a station
+- **Never do here:**

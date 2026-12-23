@@ -10,6 +10,8 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 **A city can keep growing for decades without losing its balance.** This is the heart of the recipe: homes, jobs, services, roads and money grow together, in steps the city can carry. Players of large cities say it is the hardest part. *For example: each step is sized by the tightest limit, drawn on the map with its price, built after the player agrees, and followed by a check before the next one. The check-up already suggests the size of a step; it does not yet look at roads, money or age, or place the step on the map.*
 
+**A new quarter looks as if it had always belonged to the city.** Growth keeps the architecture: the block size, the street types and their trees, the kind and height of the buildings, how close homes are to a park and a station. *For example: a tool that reads these from the quarter the player points at, and a proposal that continues them. Today the assistant does this by eye and with one-off counts.*
+
 **The player knows what to add before a city outgrows it.** The check-up says what is missing for more people, but not yet which buildings would cover it, what they cost, or how a phase of offices differs from one of homes. It also has to be asked; the watcher only knows power, water, sewage and money.
 
 ## Traffic

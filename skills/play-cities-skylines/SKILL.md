@@ -85,6 +85,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
   warning icons can still be close to several limits; icons appear only when it is too late.
 - Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
+- Keep the city's character. Before extending a grown city, learn its style: take close pictures of each quarter, look at the
+  Transport view, and read `map-roads` and `map-buildings` for street types, block size, trees, building kinds, and how far
+  homes are from a park and a station. Write it into the brief, ask which quarter the new one should resemble, and continue it.
 - Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
   Keeping homes, jobs, services and roads together is what players of large cities find hardest.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the

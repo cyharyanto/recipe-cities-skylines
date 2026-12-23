@@ -83,6 +83,9 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   are. (live)
 - The worst jams were where many ways meet in one: a single bridge, a tunnel that ends at a corner, a wide road that becomes a
   street, several ramps at one junction. Follow the red back to where it starts. (live)
+- A player who has built a city for years wants growth that keeps its architecture, not only its balance. One such city had trees
+  on half of its streets, junctions 80 m apart, and a park within about 100 m of most homes; numbers like these can be
+  read from the city and kept in a new quarter. (live)
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
