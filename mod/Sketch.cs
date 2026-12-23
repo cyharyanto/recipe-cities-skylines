@@ -34,7 +34,11 @@ namespace ClaudeBridge
             return only;
         }
 
-        public void Clear() { marks.Clear(); notes.Clear(); points = 0; }
+        /// <summary>The player's own switch. It only hides: a cleared or freshly drawn sketch is visible again.</summary>
+        public bool Hidden;
+        public bool Empty { get { return marks.Count == 0 && notes.Count == 0; } }
+
+        public void Clear() { marks.Clear(); notes.Clear(); points = 0; Hidden = false; }
 
         public string Add(string colour, float width, Vector2[] line, bool closed)
         {
@@ -62,7 +66,7 @@ namespace ClaudeBridge
 
         public void EndOverlay(RenderManager.CameraInfo camera)
         {
-            if (marks.Count == 0) return;
+            if (Hidden || marks.Count == 0) return;
             OverlayEffect paint = RenderManager.instance.OverlayEffect;
             foreach (Mark m in marks)
             {
@@ -79,7 +83,7 @@ namespace ClaudeBridge
         public void DrawNotes(GUIStyle style)
         {
             Camera camera = Camera.main;
-            if (camera == null) return;
+            if (Hidden || camera == null) return;
             foreach (Note n in notes)
             {
                 Vector3 p = Flat(n.At);

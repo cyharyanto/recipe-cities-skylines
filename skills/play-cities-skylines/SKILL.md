@@ -50,7 +50,7 @@ you. So talk before the first road, and again before a new phase:
    choose, and tell them what you chose.
 4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
 5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
-   they agree. Then clear the sketch.
+   they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
 
@@ -81,6 +81,18 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 
 ## Keeping it healthy
 
+- Run `scripts/city.py checkup` when you open a city, after each phase, and at least every few game months. A city with no
+  warning icons can still be close to several limits; icons appear only when it is too late.
+- Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
+  game, in this order: what gives way first, what has slipped, what you would do.
+- Keep the city's character. Before extending a grown city, run `scripts/city.py style X Z` in the quarter the new one should
+  resemble (ask which), take close pictures, and look at the Transport view. Write it into the brief and continue it: the same
+  streets and trees, the same block size, homes as close to a park.
+- Build a new quarter in this order: roads and pipes; power; the strips kept free (a corridor for metro, train or tram with a plot for a
+  station, room for an interchange, trees against noise), cleared of zoning; school, health and parks; and homes last. Draw what
+  is kept free on the proposal, with its purpose, so that the player sees the city of later too.
+- Grow in steps the city can carry: one balanced step, let it fill, check up again, then the next. `checkup` suggests the size.
+  Keeping homes, jobs, services and roads together is what players of large cities find hardest.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
   matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.

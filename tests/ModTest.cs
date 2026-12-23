@@ -25,6 +25,21 @@ public static class ModTest
             && Refused(delegate { A("place x 1 2 replace=1").Agreed("replace"); }) != null);
         Is("every marked building is found, in any word of the mask", string.Join(",", new List<int>(Bits.Set(new ulong[] { 1UL, 0UL, 1UL << 63 | 2UL })).ConvertAll<string>(delegate(int i) { return i.ToString(); }).ToArray()) == "0,129,191");
 
+        double[] many = new double[256];
+        for (int i = 0; i < 100; i++) many[i] = i;
+        double[] few = Vitals.Condense(many, 100, 48);
+        double sum = 0;
+        foreach (double x in few) sum += x;
+        Is("a long history is shortened in order, without inventing values", few.Length == 48 && few[0] < few[47] && few[47] <= 99 && Math.Abs(sum / 48 - 49.5) < 1.5);
+        Is("a short history stays as it is", Vitals.Condense(many, 3, 48).Length == 3 && Vitals.Condense(many, 3, 48)[2] == 2);
+
+        Sketch sketch = new Sketch();
+        sketch.AddNote(UnityEngine.Vector2.zero, "a");
+        sketch.Hidden = true;
+        bool kept = !sketch.Empty;
+        sketch.Clear();
+        Is("hiding a plan keeps it, and a new plan is visible", kept && sketch.Empty && !sketch.Hidden);
+
         Is("prose keeps quotes, = and spacing exactly", new Args("say it's \"fine\"  a=b", true).Raw == "it's \"fine\"  a=b");
 
         Batch b = new Batch("id", new List<string>(new string[] { "one", "two", "three" }));
@@ -47,7 +62,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "overlay", "test-road", "test-place", "look", "shot", "say" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

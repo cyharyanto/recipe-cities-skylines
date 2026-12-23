@@ -2,9 +2,9 @@
 
 *For AI assistants: open [`skills/play-cities-skylines/SKILL.md`](skills/play-cities-skylines/SKILL.md) and follow it.*
 
-![The land by a bay, seen from above in the game, with a proposal painted on it: farm road, farm valley, seaside square and meadows, each with a label](docs/images/plan-on-the-land.jpg)
+![A large city seen from above. Beside it stands the first part of a new suburb, and the rest is painted on the land: straight rows of streets inside curved avenues, a green heart, a transit corridor and room for an interchange](docs/images/suburb-plan.jpg)
 
-*The assistant's proposal, painted on the land in the game. Nothing is built until you agree.*
+*"The plan is to have some expanded suburbia, lower density, to ensure birth rate and family friendly." The answer, on the player's own city: the first part is built, the rest is a proposal painted on the land. The streets follow the city's own pattern, straight rows inside curved avenues, turned the same way as the quarter next door.*
 
 ## What this is, in plain English
 
@@ -27,6 +27,23 @@ It can also look at a city you built long ago. In this one, with 92,000 people, 
 | Its marks on the city | The game's traffic view, with the same marks |
 |---|---|
 | ![A large city on both sides of a river, with four numbered marks on traffic jams](docs/images/big-city-jams.jpg) | ![The same city in the traffic view, where the marked roads are red](docs/images/big-city-traffic.jpg) |
+
+## How it plans
+
+Growing a city is easy. Growing it for years without losing its balance or its character is the hard part, so that is what the assistant works on.
+
+1. **It checks what the city can carry.** Which service runs out first, and at how many people? Are homes, jobs and ages in balance?
+2. **It learns the city's style.** Which streets, straight or curved, how many trees, what kind of buildings, how far to the next park?
+3. **It proposes one step.** Drawn on the land and as a map, in phases, with the price of its roads and pipes, and with space kept for later: a transit corridor, an interchange, green.
+4. **You decide.** Change the drawing by talking about it. It builds after you agree, then looks at the result before the next step.
+
+![The same proposal as a map with numbers and a legend, open over the running game](docs/images/suburb-map.jpg)
+
+For the suburb above it found that the city had more jobs than people to fill them, few children and many seniors. It chose a field where three of the city's own avenues end, close to a railway station.
+
+![The new suburb from close by: houses with gardens along tree-lined straight streets, held by a curved avenue, with the older city behind](docs/images/suburb-built.jpg)
+
+*The first phase, about six weeks later in the game: 300 people, no warnings, and blocks of the same size as in the rest of the city. It was built twice. The player's advice on the first try became part of the recipe: infrastructure before homes, the city's mix of grid and curves, and space kept for public transport and a future interchange.*
 
 ## What you need
 

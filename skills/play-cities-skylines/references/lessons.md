@@ -72,6 +72,46 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
   first. The first district got number 127, so use the number in the reply. Some buildings
   start as ordinary industry and may be replaced. (live)
 
+## Looking after a grown city
+
+From a look at three large cities, 47,000 to 93,000 people, that their player had built over years.
+
+- "What breaks first if it grows?" says more than "what is wrong now?". A city with two warnings had room for only 6,000 more
+  people before water ran out, and its next milestone was 18,000 away. (live)
+- Look at ages. Two of them had 26 and 30% seniors and 4% children, with far more deaths than births. (live)
+- High unemployment and open jobs go together. More jobs alone may not help; compare who is out of work with where the jobs
+  are. (live)
+- The worst jams were where many ways meet in one: a single bridge, a tunnel that ends at a corner, a wide road that becomes a
+  street, several ramps at one junction. Follow the red back to where it starts. (live)
+- A player who has built a city for years wants growth that keeps its architecture, not only its balance. One such city had trees
+  on half of its streets, junctions 80 m apart, and a park within about 100 m of most homes; numbers like these can be
+  read from the city and kept in a new quarter. (live)
+- Plan like a city planner, in the words of a player who has done it for years: build the infrastructure before the homes; leave
+  space for expansion, such as a future interchange; and leave space for public transport, so that it fits in nicely later. The
+  first suburb built here had homes before power, and every one of them complained. (live)
+- Zoning reaches 44 m to both sides of a road and fills what you meant to keep. Clear it (`zone Unzoned`) in every reserved strip
+  before time runs. (live)
+- A power line at the edge of a new quarter is not enough at first. Young houses stand too far apart to pass power on; 19
+  buildings went without for weeks until the gaps had filled. Better: a line through the middle of the blocks before zoning
+  (not tried yet). Join it to a pole that stands: one a few metres beside it carries nothing. (live)
+- A street cannot be drawn across another one in one piece (`ObjectCollision`). Build it in two parts that meet there. Test a
+  layout again street by street while building, because each new one changes what the next may touch. (live)
+- A straight row needs about 80 m to the next road for houses back to back; beside a curve it soon runs too close. (live)
+- Low density brings families: nine in ten households that move in, against one in ten in high density. A child health centre
+  nearby raises births by about half. Good against an ageing city. (code)
+- A road type of the same width can be swapped later, for example a tree avenue for one with tram tracks. (code)
+- Homes come only as fast as people want to move in. In a city of 59,000, zoning for about 1,700 people took the residential
+  demand from 49 to 0 after some fifty houses and 300 people. Zone in portions and wait; a step is finished when it has filled. (live)
+- The weekly balance swings widely while a quarter is built, from +114,000 to -5,000 within weeks, and settles after about a
+  month. Judge money before and after, not during. (live)
+- Test the later phases again after building the first. A health centre, a pole and two houses stood in the way of roads that had
+  been free on the drawing. (live)
+- Look for the pattern of the streets, not only their type. In one city every quarter was a straight grid, each turned its own way,
+  and the curves came from the highway, the railway and the rounded roads around the edge. A suburb of curves alone looked
+  foreign; straight rows in line with the next quarter, inside curved avenues, looked right to its player. (live)
+- Players choose even the trees along a street. The game keeps that choice for each stretch of road. (code)
+- The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
+
 ## Tools around the game
 - `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads
   the whole city in pieces. Check the last line of any listing before drawing a conclusion from it. (live)

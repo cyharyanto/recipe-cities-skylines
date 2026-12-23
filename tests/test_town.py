@@ -60,16 +60,31 @@ class TownTest(unittest.TestCase):
         self.assertEqual([row.split()[0] for row in found.splitlines()], ["100,0", "200,0"])
         self.assertTrue(all(b[0].startswith(("resources", "test-")) for b in sent))
 
+    @staticmethod
+    def land(standing=""):
+        """A game in which no pole may stand at 200,0, with the given network already there."""
+        def answer(line):
+            if line.startswith("map-roads"):
+                return "ok", "id | name | x1,z1 | x2,z2" + standing
+            blocked = line.split('" ')[1].split()[2:] == ["200", "0"]
+            return ("refused", "ObjectCollision") if blocked else ("ok", "cost=10")
+        return answer
+
+    def built(self, batches):
+        return [b[0].split('" ')[1].split() for b in batches if b[0].startswith("road")]
+
     def test_wire_moves_a_pole_but_never_splits_the_line(self):
-        self.play(lambda line: ("refused", "ObjectCollision") if line.split('" ')[1].split()[2:] == ["200", "0"] else ("ok", "cost=10"))
+        sent = self.play(self.land())
         said = town.wire([(0, 0), (200, 0), (400, 0)])
-        built = []
-        sent = self.play(lambda line: ("refused", "ObjectCollision") if line.split('" ')[1].split()[2:] == ["200", "0"] else ("ok", "cost=10"))
-        town.wire([(0, 0), (200, 0), (400, 0)])
-        built = [b[0].split('" ')[1].split() for b in sent if b[0].startswith("road")]
-        self.assertEqual(built[0][2:], built[1][:2])
-        self.assertNotEqual(built[0][2:], ["200", "0"])
+        first, second = self.built(sent)
+        self.assertEqual(first[2:], second[:2])
+        self.assertNotEqual(first[2:], ["200", "0"])
         self.assertIn("cost 20", said)
+
+    def test_wire_starts_at_the_pole_that_stands_there_and_not_beside_it(self):
+        sent = self.play(self.land("\n7 | Power Line | -90,0 | 5,-9\n8 | Water Pipe | 0,0 | 0,50"))
+        town.wire([(0, 0), (150, 0)])
+        self.assertEqual(self.built(sent)[0][:2], ["5", "-9"])
 
     def test_first_passes_over_a_spot_that_would_cost_a_home(self):
         sent = self.play(lambda line: ("refused", "this would replace 1 building(s): a house") if " 0 0" in line else ("ok", "cost=5"))
