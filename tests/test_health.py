@@ -1,0 +1,33 @@
+"""The city's alarms: they come before a blackout, once, and end only when there is room again."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
+from health import troubles
+
+ROOM = "x money=9000\nelectricity used/capacity=50/100 water=10/100 sewage=10/100"
+
+
+class HealthTest(unittest.TestCase):
+    def test_a_healthy_city_is_quiet(self):
+        self.assertEqual(troubles(ROOM, ["None"], {}), {})
+
+    def test_power_alarm_comes_before_the_limit_and_does_not_flap(self):
+        self.assertIn("electricity", troubles(ROOM.replace("50/100", "86/100"), [], {}))
+        at80 = ROOM.replace("50/100", "80/100")
+        self.assertNotIn("electricity", troubles(at80, [], {}))
+        self.assertIn("electricity", troubles(at80, [], {"electricity": ""}))
+
+    def test_one_passing_warning_is_ignored_but_a_fire_is_not(self):
+        self.assertEqual(troubles(ROOM, ["NoWorkers"], {}), {})
+        self.assertIn("warning Fire", troubles(ROOM, ["Fire"], {}))
+        self.assertIn("warning Electricity", troubles(ROOM, ["Electricity"] * 3, {}))
+
+    def test_a_start_up_outlet_and_debt_are_told_apart(self):
+        self.assertEqual(troubles(ROOM.replace("sewage=10/100", "sewage=10/0"), [], {}), {})
+        self.assertIn("money", troubles(ROOM.replace("9000", "-200"), [], {}))
+
+
+if __name__ == "__main__":
+    unittest.main()

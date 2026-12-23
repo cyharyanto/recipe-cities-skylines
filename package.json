@@ -1,0 +1,16 @@
+{
+  "name": "cities-skylines",
+  "version": "0.0.0",
+  "description": "Describe a city in the game's own chat box and have an agent propose it, build it and keep it running, with your permission.",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cyharyanto/recipe-cities-skylines.git"
+  },
+  "pi": {
+    "agents": ["agents/*.yaml"],
+    "skills": ["skills/**/SKILL.md"],
+    "prompts": ["prompts/*.md"]
+  }
+}

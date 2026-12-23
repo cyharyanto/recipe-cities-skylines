@@ -1,0 +1,7 @@
+name: agent
+description: Play Cities Skylines 1 for someone who describes the city they want, through a mod inside their game, with their permission and from an agreed proposal.
+ai:
+  model: anthropic/claude-sonnet-5-6
+  thinking_level: high
+tools: [read, write, bash]
+skills: [play-cities-skylines]

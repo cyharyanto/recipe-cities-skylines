@@ -1,0 +1,8 @@
+{"title": "Example: a small town by a lake",
+ "view": [-960, -960, 960, 960],
+ "areas": [
+  {"name": "Village centre: shops around a green", "phase": 1, "kind": "shop", "points": [[-120, -100], [120, -100], [120, 100], [-120, 100]]},
+  {"name": "Farms on the fertile land", "phase": 2, "kind": "farm", "points": [[-900, 300], [-400, 300], [-400, 800], [-900, 800]]},
+  {"name": "Lake meadow: stays open", "phase": 0, "kind": "keep", "points": [[300, 200], [700, 200], [700, 600], [300, 600]]}],
+ "lanes": [{"name": "Farm Road", "phase": 2, "points": [[-120, 100], [-250, 250], [-400, 500]]}],
+ "spots": [{"name": "Plaza by the water", "phase": 1, "at": [250, 0]}]}

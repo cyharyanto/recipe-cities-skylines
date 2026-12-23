@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Talk to a running Cities: Skylines city through the ClaudeBridge mod.
+
+  city.py do 'status' 'tiles'          run commands given as arguments
+  city.py run plan.txt                 run a plan (one command per line, # comments); - reads stdin
+  city.py shot X Z [size] [tilt]       aim the camera, take a screenshot, print its path
+  city.py overlay VIEW X Z [size] [tilt]  the same with an info view open, e.g. Electricity; closes it after
+  city.py problems                     every building with a warning, however large the city
+  city.py listen                       print what the player types in the game, one line each, forever
+  city.py say "text"                   answer in the game's chat box
+  city.py street ROAD X,Z X,Z ... [zone=ResidentialLow]     a smooth lane with its pipe, then zoned on both sides
+  city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
+  city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
+  city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
+  city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
+  city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
+  city.py first 'place "Regular Park"' X,Z X,Z ...          build at the first spot the game accepts
+  city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]     the best spots for it; builds nothing
+  city.py grid ROAD X Z COLS ROWS W H  print a street grid as plan lines (no game needed)
+
+A plan stops at its first refusal. Exit codes: 0 all done, 1 something refused,
+2 the game cannot be reached, 3 the outcome is unknown.
+"""
+import glob
+import os
+import sys
+import time
+import uuid
+from pathlib import Path
+
+STATE_STALE_AFTER = 30   # the mod writes every second; a save can freeze the game for a while
+REPLY_TIMEOUT = 300
+
+
+class Unreachable(Exception):
+    """Nothing was run."""
+
+
+class OutcomeUnknown(Exception):
+    """The game accepted the plan but never reported back."""
+
+
+def bridge_root():
+    if "CITY_BRIDGE" in os.environ:
+        return Path(os.environ["CITY_BRIDGE"])
+    found = glob.glob("/mnt/c/Users/*/AppData/Local/Colossal Order/Cities_Skylines")
+    if len(found) != 1:
+        raise Unreachable(f"found {len(found)} game data folders; set CITY_BRIDGE to the right ClaudeBridge folder")
+    return Path(found[0]) / "ClaudeBridge"
+
+
+def require_city(root):
+    state = root / "state"
+    for attempt in range(10):
+        try:
+            text, age = state.read_text(), time.time() - state.stat().st_mtime
+            break
+        except FileNotFoundError:
+            time.sleep(0.1)   # the mod replaces this file every second, and for a moment it is not there
+    else:
+        raise Unreachable("the mod has never run; install it, enable it in Content Manager and load a city")
+    if "state=ready" not in text:
+        raise Unreachable("the mod says: " + text.strip().replace("\n", ", "))
+    if age > STATE_STALE_AFTER:
+        raise Unreachable("no sign of life from the game; load a city first")
+
+
+def send(lines, root=None, timeout=REPLY_TIMEOUT):
+    """Runs commands in order. Returns [(outcome, text)], outcome being ok, refused or skipped."""
+    root = root or bridge_root()
+    require_city(root)
+    name = f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}"
+    request, reply = root / "in" / f"{name}.req", root / "out" / f"{name}.res"
+    draft = request.with_suffix(".tmp")
+    draft.write_text("\n".join(lines) + "\n")
+    draft.rename(request)
+    deadline = time.time() + timeout
+    while not reply.exists():
+        if time.time() > deadline:
+            try:
+                request.unlink()   # still queued, so withdrawing it guarantees that it never runs later
+            except FileNotFoundError:
+                raise OutcomeUnknown("the game took the plan but did not answer; inspect the city before retrying")
+            raise Unreachable("the game did not pick the plan up; it was withdrawn and nothing ran")
+        time.sleep(0.05)
+    results = [tuple(row.split("\t", 1)) for row in reply.read_text().splitlines()]
+    reply.unlink()
+    if len(results) != len(lines):
+        raise OutcomeUnknown(f"{len(lines)} commands sent but {len(results)} results came back")
+    return [(outcome, text.replace("\\n", "\n")) for outcome, text in results]
+
+
+def listen(root, out=print, rounds=None):
+    """Hands on the player's messages in order. A message is deleted only after it was printed."""
+    inbox = root / "messages"
+    beat = 0
+    while rounds is None or rounds > 0:
+        if root.exists() and time.time() - beat > 5:
+            (root / "listening").touch()   # shown to the player as "Claude" rather than "Claude (away)"
+            beat = time.time()
+        for message in sorted(inbox.glob("*.msg")):
+            try:
+                text = message.read_text(encoding="utf-8").strip()
+                out(text, flush=True)
+                message.unlink()
+            except FileNotFoundError:
+                pass   # the game discards old messages when a city is loaded
+        if rounds is not None:
+            rounds -= 1
+        time.sleep(0.25)
+
+
+def buildings(root=None):
+    """Every building as (id, name, "x,z", problems)."""
+    return listing("map-buildings", root=root)
+
+
+def listing(command, area=(-4800, -4800, 4800, 4800), root=None):
+    """All rows of map-buildings or map-roads in an area. The mod caps one listing, so a full area is split until all of it fits."""
+    (outcome, text), = send([command + " {:g} {:g} {:g} {:g}".format(*area)], root)
+    if outcome != "ok":
+        raise Unreachable(text)
+    lines = text.splitlines()[1:]
+    if lines and lines[-1].startswith("("):   # "(N more not shown; ...)"
+        x1, z1, x2, z2 = area
+        x, z = (x1 + x2) / 2, (z1 + z2) / 2
+        quarters = (x1, z1, x, z), (x, z1, x2, z), (x1, z, x, z2), (x, z, x2, z2)
+        return sorted({row for q in quarters for row in listing(command, q, root)}, key=lambda row: int(row[0]))
+    return [tuple(line.split(" | ")) for line in lines]
+
+
+def warnings(root=None):
+    """Everything that carries a warning, as rows that end in the problems. Poles, pipes and roads need a mod that lists them."""
+    (outcome, text), = send(["problems"], root)
+    if outcome == "ok":
+        return text.splitlines()[1:]
+    return [" | ".join(row) for row in buildings(root) if row[3] != "None"]
+
+
+def job(verb, rest):
+    import town
+    point = lambda text: tuple(map(float, text.split(",")))
+    try:
+        if verb == "street":
+            zone = [w[5:] for w in rest if w.startswith("zone=")]
+            print(town.street(rest[0], [point(w) for w in rest[1:] if not w.startswith("zone=")], *zone))
+        elif verb == "map":
+            import atlas
+            print(atlas.make(rest[0], atlas.load(rest[1]) if len(rest) > 1 else {}))
+        elif verb == "show":
+            import atlas
+            atlas.show(atlas.load(rest[0]))
+            print("shown in the game")
+        elif verb == "sketch":
+            import atlas
+            town.run(["sketch-clear"] if rest[0] == "clear" else atlas.sketch_lines(atlas.load(rest[0])))
+            print("cleared" if rest[0] == "clear" else "drawn on the ground")
+        elif verb == "wire":
+            print(town.wire([point(w) for w in rest]))
+        elif verb == "price":
+            print(town.price(plan_lines(Path(rest[0]).read_text())))
+        elif verb == "first":
+            print(town.first(rest[0], [point(w) for w in rest[1:]]))
+        else:
+            print(town.best_sites(rest[0], rest[1], tuple(map(float, rest[2:6])), *map(int, rest[6:7])))
+        return 0
+    except town.Stopped as e:
+        print(e, file=sys.stderr)
+        return 1
+
+
+def say(text, root=None):
+    return send(["say " + text.strip().replace("\r", "").replace("\n", "\\n")], root)
+
+
+def plan_lines(text):
+    lines = (line.strip() for line in text.splitlines())
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def grid(road, x, z, cols, rows, w, h):
+    """Streets of a cols x rows grid of blocks from the corner (x, z), one road per block side.
+
+    Each side ends on a crossing, so the next one snaps to that junction rather than running over it.
+    """
+    out = []
+    for j in range(rows + 1):
+        for i in range(cols + 1):
+            here = (x + i * w, z + j * h)
+            if i < cols:
+                out.append(f'road "{road}" {here[0]:g} {here[1]:g} {here[0] + w:g} {here[1]:g}')
+            if j < rows:
+                out.append(f'road "{road}" {here[0]:g} {here[1]:g} {here[0]:g} {here[1] + h:g}')
+    return out
+
+
+def overlay(view, x, z, size=800, tilt=60, root=None):
+    """A shot with an info view open. The view is closed again whatever happens to the shot."""
+    root = root or bridge_root()
+    (outcome, text), = send([f"overlay {view}"], root)
+    if outcome != "ok":
+        raise Unreachable(text)
+    try:
+        return shot(x, z, size, tilt, root)
+    finally:
+        send(["overlay None"], root)
+
+
+def shot(x, z, size=800, tilt=60, root=None):
+    root = root or bridge_root()
+    for outcome, text in send([f"look {x} {z} size={size} tilt={tilt}"], root):
+        if outcome != "ok":
+            raise Unreachable(text)
+    time.sleep(2)   # lets the game stream in detail at the new position
+    (outcome, text), = send(["shot"], root)
+    if outcome != "ok":
+        raise Unreachable(text)
+    path = root / "shots" / text.split("=", 1)[1]
+    size_seen, deadline = -1, time.time() + 20
+    while time.time() < deadline:
+        now = path.stat().st_size if path.exists() else -1
+        if now > 0 and now == size_seen:
+            return path
+        size_seen = now
+        time.sleep(0.3)
+    raise OutcomeUnknown("the screenshot never appeared")
+
+
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+
+
+def main(argv):
+    if not argv or argv[0] not in VERBS or len(argv) - 1 < VERBS[argv[0]]:
+        print(__doc__)
+        return 1
+    verb, rest = argv[0], argv[1:]
+    try:
+        if verb == "grid":
+            print("\n".join(grid(rest[0], *map(float, rest[1:3]), int(rest[3]), int(rest[4]), *map(float, rest[5:7]))))
+            return 0
+        if verb == "shot":
+            print(shot(*map(float, rest)))
+            return 0
+        if verb == "overlay":
+            print(overlay(rest[0], *map(float, rest[1:])))
+            return 0
+        if verb == "problems":
+            print("\n".join(warnings()) or "no warnings anywhere in the city")
+            return 0
+        if verb in ("street", "wire", "first", "sites", "price", "map", "sketch", "show"):
+            return job(verb, rest)
+        if verb == "listen":
+            listen(bridge_root())
+        if verb == "say":
+            (outcome, reply), = say(" ".join(rest))
+            print(reply)
+            return 0 if outcome == "ok" else 1
+        text = "\n".join(rest) if verb == "do" else sys.stdin.read() if rest[0] == "-" else Path(rest[0]).read_text()
+        lines = plan_lines(text)
+        if not lines:
+            print("nothing to run")
+            return 1
+        results = send(lines)
+    except Unreachable as e:
+        print(f"unreachable: {e}", file=sys.stderr)
+        return 2
+    except OutcomeUnknown as e:
+        print(f"outcome unknown: {e}", file=sys.stderr)
+        return 3
+    for line, (outcome, reply) in zip(lines, results):
+        if outcome != "skipped":
+            print(f"[{outcome}] {line}\n{reply}")
+    done = sum(outcome == "ok" for outcome, _ in results)
+    print(f"{done} of {len(lines)} done")
+    return 0 if done == len(lines) else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)
