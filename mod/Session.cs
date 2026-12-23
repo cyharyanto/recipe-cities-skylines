@@ -80,7 +80,7 @@ namespace ClaudeBridge
 
         public readonly Permission Permission = new Permission();
         public readonly Catalogue Catalogue = new Catalogue();
-        public readonly GameTools Tools = new GameTools();
+        public readonly GameTools Tools;
         public readonly Land Land;
         public readonly Sketch Sketch = Sketch.Open();
         public Picture Picture;   // a Unity component, so the loader attaches it
@@ -95,6 +95,7 @@ namespace ClaudeBridge
 
         public Session()
         {
+            Tools = new GameTools(Catalogue);
             Land = new Land(Catalogue);
             Chat = new Chat(mailbox);
             commands = new Commands(this);

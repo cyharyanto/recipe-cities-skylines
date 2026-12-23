@@ -22,6 +22,8 @@ Only while unlocked:
 
     road "Basic Road" X1 Z1 X2 Z2 [bend=X,Z] [h1=0] [h2=0]     also pipes, power lines, tracks
     place "Wind Turbine" X Z [angle=0]                         roadside buildings snap and turn to the road
+    ... replace=yes                                     for road, place and upgrade-road (and their tests), after the player agreed to lose
+                                                        the buildings that the refusal named
     zone ResidentialLow X1 Z1 X2 Z2                            Unzoned clears; zoned cells are not repainted
     upgrade-road ID "Gravel Road"                       changes one stretch in place
     plant "NAME" X1 Z1 X2 Z2 [spacing=16]               trees, 10 each; an area without width is a neat row

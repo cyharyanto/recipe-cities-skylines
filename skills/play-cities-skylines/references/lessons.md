@@ -20,8 +20,8 @@ not yet tried) or **csbridge** (that project's `docs/LESSONS.md`, not checked by
 - An unconnected pole shows its warning on the network node, not on any building. `map-buildings` cannot show it. (live)
 - Keep turbines at least 100 m from homes. One at 60 m brought a noise warning. The strongest spot is not the best one if
   people live beside it. Trees between them reduce noise (manual). (live)
-- Look at `map-buildings` around a spot before you place a public building there. The game lets it replace homes without a word,
-  and neither `test-place` nor `first` says so yet. A school once took a house this way. (live, code)
+- The game lets a road or public building replace homes without a word. A school once took a house this way. The mod now refuses
+  and names what would go. Look for another spot first; add `replace=yes` only when the player agreed. (live)
 - `first` takes the first spot that fits, not the best one. For a turbine use `sites`; `first` once chose a place with 5 MW
   where 8 were possible nearby. (live)
 - Before testing that something is refused, make sure that a success would do no harm. The player may unlock building at any
