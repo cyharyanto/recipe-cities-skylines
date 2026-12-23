@@ -16,7 +16,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 
 ## How a change gets in
 
-**Always through a pull request.** Never commit or push to `main`, however small the change.
+**Always through a pull request.** Never commit or push to `main`, however small the change; GitHub refuses it for everyone.
 
 1. **Start fresh.** Update `main`, then make a branch named after the change: `feat/...`, `fix/...`, `docs/...`.
 2. **Read first**: the README, the skill, and `references/lessons.md`. Your idea may already have been tried. [ROADMAP.md](ROADMAP.md) lists what is wanted; when you finish an entry, remove it there.
@@ -31,7 +31,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
    | In a running city | `./install.sh`, then play | the game closed for installing, and a player who agrees |
 
 6. **Review your own change** before anyone else reads it: look for errors, for ways around the player's permission, and for anything that can be simpler.
-7. **Open the pull request** when the person you work with has agreed to publish it. Use the template, in their voice. Title it as a [Conventional Commit](https://www.conventionalcommits.org), for example `feat: draw proposals in the game`; pull requests are squashed, so the title becomes the commit on `main`.
+7. **Open the pull request** when the person you work with has agreed to publish it. Use the template, in their voice. Title it as a [Conventional Commit](https://www.conventionalcommits.org), for example `feat: draw proposals in the game`; every pull request is squashed into one commit on `main`, with its title as the subject and its text as the message. So write the text for someone reading `git log` in a year: plain paragraphs and lists, no tables, pictures, HTML or leftover template comments. Keep it true until the merge; when the change changes, update the text.
 8. **The person merges.** An agent never merges its own pull request.
 
 ## What a change has to respect

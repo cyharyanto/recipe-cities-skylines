@@ -1,12 +1,16 @@
-<!-- Title: a Conventional Commit, for example "feat: draw proposals in the game" or "fix: ...". It becomes the commit on main. -->
+<!-- The title and this text become the commit on main, for good. Title: a Conventional Commit, for example
+     "feat: draw proposals in the game". Write plain text that reads well in `git log`: short paragraphs and lists, no
+     tables, pictures or HTML. Delete these comments. Notes for reviewers only go in a comment on the pull request. -->
 
-## Summary
+<!-- Plain English, 2 to 5 sentences: what this changes and why it matters. -->
 
-<!-- Plain English, 2 to 5 sentences: what this changes, why it matters, what a reviewer should do. -->
+What changes:
 
-## What changes
+-
 
-## Verification
+How it was checked:
 
-<!-- What was checked and how, separately: without the game (scripts/check.sh), against the installed game (./test.sh),
-     and in a running city. Say plainly what has not been tried live. -->
+<!-- Separately: without the game (scripts/check.sh), against the installed game (./test.sh), and in a running city.
+     Say plainly what has not been tried live. -->
+
+-
