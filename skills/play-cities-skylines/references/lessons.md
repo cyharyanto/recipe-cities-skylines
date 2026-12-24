@@ -24,6 +24,12 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Every map has its own milestones. The game scales the population each one needs by the buildable land of the whole map, meaning flat and
   dry, counted by distance from the starting tile. It is worked out when the city begins, so buying tiles does not move it. A map with little
   buildable land reaches its milestones with fewer people, and also has less room to grow. A mod or a scenario can change the targets. (the player's hint, code)
+- "Enough power for 6,200 people" was true at 22 degrees. Ten days later it was 14, and use had jumped from 77 to 91%: about 3 MW for each degree in a town of 4,800. Note use and temperature twice, some degrees apart, and
+  work out the coldest day of the climate (`stats` has it) before new homes open in autumn. (live)
+- Fire budget from 100 to 85%: cover grew weaker by about 27% everywhere, but no street that had cover lost it. Small stations at 400 a week each had eaten the surplus of a town with nine of them. (live, measured on 157 spots)
+- After a new landfill or recycling centre, the landfills first fill faster: 10,000 a day instead of 6,150, because more trucks clear what stood at the buildings. Six weeks later it was 5,300, with a fifth more people. Judge such a
+  change only after the backlog is gone. (live)
+- Open homes, shops and work side by side. Works alone, 600 jobs at once for 220 people without work, stood half empty and pulled happiness from 85 to 79 for four weeks; all three together did not. (live)
 - Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
 - One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
   outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
