@@ -117,11 +117,25 @@ class TownTest(unittest.TestCase):
         self.assertEqual([b for b in sent if b[0].startswith("place")], [['place "School" 80 0']])
 
     def test_price_adds_up_without_building_and_lists_every_refusal(self):
-        sent = self.play(lambda line: ("refused", "OutOfArea") if "9000" in line else ("ok", "cost=120 from=0,0"))
-        self.assertEqual(town.price(['road "Basic Road" 0 0 50 0', "zone ResidentialLow 0 0 9 9", 'place "Water Tower" 5 5']), "2 pieces, cost 240")
+        sent = self.play(lambda line: ("refused", "OutOfArea") if "9000" in line else ("ok", STATUS.format(paused="True", used=1)) if line == "status"
+                         else ("ok", "cost=120 upkeep=0.5 from=0,0"))
+        said = town.price(['road "Basic Road" 0 0 50 0', "zone ResidentialLow 0 0 9 9", 'place "Water Tower" 5 5'])
+        self.assertIn("2 pieces, cost 240, upkeep 1 a week", said)
+        self.assertIn("bank: 49972 -> 49732", said)
+        self.assertIn("nothing", town.price(["zone ResidentialLow 0 0 9 9"]))
         with self.assertRaisesRegex(town.Stopped, "(?s)2 of 3 .*cost 120.*9000 1.*9000 2"):
             town.price(["place A 9000 1", "place B 1 1", "place C 9000 2"])
-        self.assertTrue(all(batch[0].startswith("test-") for batch in sent))
+        self.assertTrue(all(batch[0].startswith("test-") or batch == ["status"] for batch in sent))
+
+    def test_a_price_says_what_it_does_to_the_weeks_after_it(self):
+        for money, income, weekly, expected in ((20000, 1000, 100, "a week: 1000 -> 900\nthe bank is back at 20000 in about 6 weeks"),
+                                                (20000, 1000, None, "upkeep is not known"),
+                                                (20000, 50, 150, "empty in about 150 weeks"),
+                                                (20000, 100, 100, "would not recover"),
+                                                (2000, 1000, 100, "3000 is missing; saved in about 3 weeks"),
+                                                (2000, -10, 0, "3000 is missing, if nothing")):
+            with self.subTest(expected):
+                self.assertIn(expected, town.afterwards({"money": money, "weekly-balance": income}, 5000, weekly))
 
 
 class LandTest(unittest.TestCase):

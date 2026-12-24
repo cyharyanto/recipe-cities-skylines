@@ -68,6 +68,26 @@ public static class ModTest
         Is("who writes sees the end again", r.Position(0f, 100f, 600f) == 500f);
         Is("resizing keeps the newest line in view", r.Position(500f, 250f, 600f) == 350f);
 
+        Question one = Question.Parse("one\tBuild it?\\nIt costs 5,040.\tYes, build\tWait"), several = Question.Parse("many\tWhat first?\tParks\tSchool\tBus");
+        Is("a question keeps its lines and its answers", one.Text == "Build it?\nIt costs 5,040." && one.Options.Length == 2 && !one.Several && several.Several && several.Options[2] == "Bus");
+        one.Tick(0); one.Tick(1);
+        Is("one answer replaces the other", one.Answer == "Wait");
+        Is("nothing ticked is no answer", several.Answer == null);
+        several.Tick(2); several.Tick(0); several.Tick(1); several.Tick(1);
+        Is("several answers go together, in the order asked", several.Answer == "Parks; Bus");
+        Is("a question without a choice is refused", Refused(delegate { Question.Parse("one\tBuild it?\tYes"); }) != null && Refused(delegate { Question.Parse("Build it?"); }) != null
+            && Refused(delegate { Question.Parse("one\tBuild it?\tYes\tYes"); }) != null && Refused(delegate { Question.Parse("one\tQ?\t1\t2\t3\t4\t5\t6\t7"); }) != null);
+        Chat chat = new Chat(null);
+        chat.ClaudeAsks(one);
+        chat.ClaudeSays("Meanwhile the city runs.");
+        Is("a question waits while the talk goes on", one.Open);
+        chat.ClaudeAsks(several);
+        Is("a newer question closes the older", !one.Open && several.Open && chat.Messages.Count == 3 && chat.Messages[0].Who == Speaker.Claude);
+        for (int i = 0; i < 100; i++) chat.ClaudeSays("line " + i);
+        Is("the newest messages are kept", chat.Messages.Count == 60 && chat.Messages[59].Text == "line 99");
+        Is("a long answer gets a second line", Card.Lines(10, 300f) == 1 && Card.Lines(80, 250f) > 1);
+        Is("upkeep reads as the game shows it", GameTools.Weekly(20000) == "32" && GameTools.Weekly(200) == "0.32");
+
         Activity act = new Activity();
         Is("with nothing said it waits for the player", act.Line(0f, true) == "Waiting for you.");
         act.Doing("Planning Hill Lane", 100f);
@@ -112,7 +132,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "current", "doing" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

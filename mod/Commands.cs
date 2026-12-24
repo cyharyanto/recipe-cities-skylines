@@ -168,6 +168,8 @@ namespace ClaudeBridge
                 return "said";
             });
             table["say"].Prose = true;
+            ObserveMain("ask", delegate(Args a) { s.Chat.ClaudeAsks(Question.Parse(a.Raw)); return "asked"; });
+            table["ask"].Prose = true;
             ObserveMain("doing", delegate(Args a) { s.Activity.Doing(a.Raw, Time.realtimeSinceStartup); return a.Raw == "" ? "waiting for the player" : "shown"; });
             table["doing"].Prose = true;
 

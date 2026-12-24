@@ -34,6 +34,17 @@ Each entry says what should be true for the player. The ways to get there are ex
 - Terrain can be shaped, and shores and hills are used rather than avoided.
 - The plan and the city are compared from time to time, and differences are shown to the player.
 
+**The player can ask "what if", and sees the consequences of the consequences before anything is built.** Today a plan knows its price, its upkeep and the next limit. That is the first order. What surprises players comes later: in one city new homes brought tax and workers (first), the newcomers had little schooling because their houses were simple (second), and shops that had improved meanwhile found no staff and closed (third).
+
+- A question compares at least two choices, one of them "leave it as it is", over the coming months and years.
+- Each effect is followed to what it causes next, to the second order at least and the third where it matters: people and their ages, schooling and jobs, traffic, land value, money, happiness. Loops that strengthen or calm themselves are named.
+- Every link says where it comes from (the game's code, measured in saves, or a guess) and when it would show. A chain is only as sure as its weakest link.
+- The answer names the choice that goes wrong most gently, and the first sign to watch for if the forecast is wrong.
+- Forecasts are kept and compared with what the city really did. One that is no better than "it goes on as before" is not shown.
+- *For example: a helper that simulates the city as a society, beside the planner and the city doctor. A player's sequence of saves shows whether it would have predicted what happened. Or the game itself answers: a copy of the save runs ahead with each choice.*
+
+The [game mechanics page of Cs1Mayor](https://github.com/MinhChien9/cities-skylines-mayor/blob/main/docs/game-mechanics.md) inspired this entry. It collects the rules of the game, number by number; this entry asks what follows when those rules act on each other. Nothing is copied from it.
+
 ## Working beside other mods
 
 **The assistant works in the game that players really have, with their mods and expansions.** So far it has only been tried alone.

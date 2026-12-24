@@ -13,12 +13,14 @@ Always available:
     resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind; 0 to 255, wind in percent
     districts | trees [filter]
     stats | history                                     every vital sign today; and over the life of the city, from its save
-    sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built
+    sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built;
+                                                        green, blue, yellow, pine, brown, teal, white or pink
     overlay Electricity [WindPower] | overlay None                  opens or closes an info view (`city.py overlay` photographs it)
     map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal; one-way roads and highways are listed the way their traffic runs
-    test-road ... | test-place ...                      the game's verdict and price, without building
+    test-road ... | test-place ...                      the game's verdict, price and weekly upkeep, without building
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
+    ask one|many QUESTION ANSWER ANSWER ...             a question with 2 to 6 answers to click; tabs between them, so use `city.py ask`
     doing [TEXT]                                        the status line above it; without text, that you wait for the player
 
 Only while unlocked:
@@ -53,7 +55,9 @@ Only while unlocked:
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
     city.py style X Z [reach]                                       what gives a quarter its character, to continue it in a new one
-    city.py price plan.txt                                          tests every road and building in a plan and adds up the cost
+    city.py price plan.txt                                          tests every road and building in a plan and adds up the cost and the upkeep;
+                                                                    says what the bank and the weekly balance become, and when the money is back
+    city.py ask "Question" "Answer" "Answer" ... [many=yes]         a question with answers to click in the game; many=yes lets the player tick several
     city.py wire X,Z X,Z ...                                        a power line, moving poles a little where they do not fit
     city.py first 'place "Regular Park"' X,Z X,Z ...                builds at the first spot the game accepts
     city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]           strongest spots that fit; builds nothing

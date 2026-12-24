@@ -121,6 +121,17 @@ class ClientTest(unittest.TestCase):
         city.say("Coal or wind?", self.root)
         self.assertEqual(seen, ["say Done.", "say Coal or wind?", "doing Waiting for your answer"])
 
+    def test_a_question_travels_with_its_answers_on_one_line(self):
+        seen = []
+
+        def answer(lines):
+            seen.extend(lines)
+            return "ok\tasked"
+
+        self.game(answer, requests=2)
+        city.ask("Build it?\nIt costs 5,040.", ["Yes,\tbuild", "Wait"], True, self.root)
+        self.assertEqual(seen, ["ask many\tBuild it?\\nIt costs 5,040.\tYes, build\tWait", "doing Waiting for your answer"])
+
     def test_a_helper_that_may_only_look_cannot_change_speak_or_move_the_view(self):
         seen = []
 
@@ -130,7 +141,7 @@ class ClientTest(unittest.TestCase):
 
         self.game(answer, requests=1)
         with mock.patch.dict(os.environ, {"CITY_LOOK_ONLY": "1"}):
-            for line in ('place "Wind Turbine" 0 0', "time 3", "say hello", "look 0 0", "road x"):
+            for line in ('place "Wind Turbine" 0 0', "time 3", "say hello", "ask one\tA?\tB\tC", "look 0 0", "road x"):
                 with self.assertRaises(city.Unreachable):
                     city.send(["status", line], self.root)
             city.doing("Busy", self.root)
