@@ -50,5 +50,9 @@ found="$(git grep -nIE "(/home/[a-z][a-z0-9_-]*/|/Users/[A-Za-z][A-Za-z0-9_-]*/|
 found="$(git grep -nIiE "($G|$C)" || true; git log --format='%h %B' 2>/dev/null | grep -iE "($G|$C)" || true)"
 [ -z "$found" ] || bad "agent attribution:" "$found"
 
+# Nobody should have to take the game apart to use this. The names are written in two parts, so that this line does not find itself.
+found="$(git grep -nIiE "(il""spy|dn""spy|il""dasm|mono""dis|dot""peek|de4""dot|de""compil)" || true)"
+[ -z "$found" ] || bad "a step that takes the game apart:" "$found"
+
 if ((fail)); then echo "CHECKS FAILED"; exit 1; fi
 echo "ALL CHECKS PASSED"
