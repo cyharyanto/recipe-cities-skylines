@@ -16,9 +16,9 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 ## Traffic
 
-**People and goods keep moving as the city grows, and the assistant sees a jam before the player does.** Today it can open the traffic view, but it has no numbers for it.
+**People and goods keep moving as the city grows, and the assistant sees a jam before the player does.** Today it knows how full each street is, and can draw it.
 
-- Congestion is measured road by road, and the watcher reports it like it reports power.
+- The assistant is woken when a street it cares about fills up, as it is for power.
 - The cause is named before anything is rebuilt: a missing link, too many crossings, or one road that carries everything.
 - Road types, junctions and one-way streets are changed with little demolition.
 - Buses, trams, metro and trains can be planned and run, with lines that people use.

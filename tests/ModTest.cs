@@ -123,6 +123,7 @@ public static class ModTest
             && Commands.RunsBack(NetInfo.Direction.Backward, false) && !Commands.RunsBack(NetInfo.Direction.Backward, true));
         Is("a two-way road and a pipe have no way", !Commands.RunsBack(NetInfo.Direction.Both, true) && !Commands.RunsBack(NetInfo.Direction.None, true));
 
+        Is("the city's own buildings declare their places to work", Census.WorkFields(typeof(SchoolAI)).Count == 4 && Census.WorkFields(typeof(PowerPlantAI)).Count == 4 && Census.WorkFields(typeof(ParkAI)).Count == 0);
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);
@@ -139,7 +140,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

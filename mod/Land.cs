@@ -30,7 +30,12 @@ namespace ClaudeBridge
         public Land(Catalogue c) { catalogue = c; }
 
         /// <summary>Resource strength on a grid, north at the top; 0 means none. Wind is the average for the spot, in percent.</summary>
-        public string Resources(Resource kind, Rect r, float step)
+        public string Resources(Resource kind, Rect r, float step) { return Grid(r, step, delegate(Vector3 p) { return Sample(kind, p); }); }
+
+        public delegate int Reading(Vector3 at);
+
+        /// <summary>One number for each spot of a grid, north at the top.</summary>
+        public static string Grid(Rect r, float step, Reading read)
         {
             if (step < 20f) throw new Refusal("step must be at least 20");
             int nx = Mathf.FloorToInt(r.width / step) + 1, nz = Mathf.FloorToInt(r.height / step) + 1;
@@ -40,7 +45,7 @@ namespace ClaudeBridge
             {
                 float z = r.yMin + j * step;
                 t.Append("\nz=" + Text.N(z) + ":");
-                for (int i = 0; i < nx; i++) t.Append(" " + Sample(kind, new Vector3(r.xMin + i * step, 0f, z)));
+                for (int i = 0; i < nx; i++) t.Append(" " + read(new Vector3(r.xMin + i * step, 0f, z)));
             }
             return t.ToString();
         }

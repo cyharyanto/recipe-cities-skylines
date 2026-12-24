@@ -201,6 +201,24 @@ def sketch_lines(plan):
     return out
 
 
+def picture_of(draw, name, shown=False):
+    """Draws into a file that stays, as a picture to look at, and opens it over the game if asked."""
+    folder = Path(tempfile.gettempdir()) / "claudebridge-charts"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    drawing = folder / f"{Path(name).name}.svg"
+    draw(drawing)
+    picture = drawing.with_suffix(".png")
+    done = subprocess.run([Path(__file__).with_name("svg_to_png.sh"), drawing, picture], capture_output=True, text=True)
+    if done.returncode:
+        raise town.Stopped(done.stderr.strip())
+    if shown:
+        there = city.bridge_root() / "pictures"
+        there.mkdir(exist_ok=True)
+        shutil.copyfile(picture, there / "chart.png")
+        town.run(["picture chart.png"])
+    return picture
+
+
 def show(plan):
     """Paints the proposal on the ground and opens its map over the game, so the player sees both without leaving."""
     with tempfile.TemporaryDirectory() as work:

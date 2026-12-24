@@ -82,6 +82,7 @@ namespace ClaudeBridge
         public readonly Catalogue Catalogue = new Catalogue();
         public readonly GameTools Tools;
         public readonly Land Land;
+        public readonly Census Census;
         public readonly Sketch Sketch = Sketch.Open();
         public Picture Picture;   // a Unity component, so the loader attaches it
         public readonly Chat Chat;
@@ -98,6 +99,7 @@ namespace ClaudeBridge
         {
             Tools = new GameTools(Catalogue);
             Land = new Land(Catalogue);
+            Census = new Census(Catalogue);
             Chat = new Chat(mailbox);
             commands = new Commands(this);
             mailbox.DiscardOldWork();   // work written for an earlier city must not run in this one

@@ -146,6 +146,10 @@ namespace ClaudeBridge
             Observe("stats", delegate(Args a) { return Vitals.Now(); });
             Observe("history", delegate(Args a) { return Vitals.History(); });
             Observe("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
+            Observe("map-people", delegate(Args a) { return Rows(Census.PeopleHeader, delegate(Action<string> row) { s.Census.People(a.Area(0), row); }); });
+            Observe("map-traffic", delegate(Args a) { return Rows(Census.TrafficHeader, delegate(Action<string> row) { s.Census.Traffic(a.Area(0), (int)a.Option("least", 0f), row); }); });
+            Observe("reach", delegate(Args a) { ImmaterialResourceManager.Resource kind = a.Choice<ImmaterialResourceManager.Resource>(0);
+                return Land.Grid(a.Area(1), a.Option("step", 80f), delegate(UnityEngine.Vector3 p) { return Census.Reach(kind, p); }); });
             Observe("resources", delegate(Args a) { return s.Land.Resources(a.Choice<Land.Resource>(0), a.Area(1), a.Option("step", 120f)); });
             Observe("current", delegate(Args a) { return s.Land.Current(a.Point(0), a.Option("reach", 300f)); });
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });

@@ -12,6 +12,10 @@ Always available:
     inspect ID | milestone                              a building's state and what it needs to improve; the next goal
     resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind; 0 to 255, wind in percent
     districts | trees [filter]
+    map-people X1 Z1 X2 Z2                              for each building: its kind and level, homes lived in, ages, people without work, jobs filled and in all
+    map-traffic X1 Z1 X2 Z2 [least=0]                   for each street: how full it is in percent, as in the Traffic view, and its noise
+    reach LandValue X1 Z1 X2 Z2 [step=80]               what the game spreads over the land: FireDepartment, PoliceDepartment, HealthCare, EducationElementary, PublicTransport,
+                                                        Entertainment, NoisePollution, CrimeRate ... More is more; each kind has its own scale, so compare spots, not kinds
     stats | history                                     every vital sign today; and over the life of the city, from its save
     sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built;
                                                         green, blue, yellow, pine, brown, teal, white or pink
@@ -57,6 +61,9 @@ Only while unlocked:
     city.py land                                                    tiles for sale: price, how much slopes less than 4%, water
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   the figures side by side, best and worst years, and what more people would use
+    city.py quarters [size=400] [X1 Z1 X2 Z2]                       a table of the city in squares: people, ages, homes, jobs, people without work, the fullest street
+    city.py chart traffic|people|seniors|open-jobs|without-work|LandValue|... [show=yes]
+                                                                    one figure as a map; show=yes opens it in the game for the player
     city.py style X Z [reach]                                       what stands in a quarter, by name and number
     city.py style X Z [reach] homes=NAME streets=NAME near=NAME     measures what you named: grid, blocks, distances; repeat a word for more names, * stands for anything
     city.py wake [full=85] [many=3] [cash=3000]                     what wakes you and stops `settle`: a capacity in percent, buildings with one warning, money in the bank

@@ -14,6 +14,9 @@
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
+  city.py quarters [size=400] [X1 Z1 X2 Z2]    who lives and works in each part of the city, and how full its streets are
+  city.py chart FIGURE [X1 Z1 X2 Z2] [show=yes]    one figure as a map: traffic, people, seniors, open-jobs, without-work ... or what the game
+                                       spreads over the land, such as LandValue or FireDepartment; show=yes opens it in the game
   city.py checkup [MORE_PEOPLE]        the figures side by side, and what more people would use; the verdict is yours
   city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
@@ -75,7 +78,7 @@ def require_city(root):
 
 # All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
 LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
-         "resources", "districts", "test-road", "test-place", "inspect", "milestone"}
+         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "inspect", "milestone"}
 
 
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
@@ -203,6 +206,17 @@ def job(verb, rest):
                 print(health.choose(ear.nest(), rest))
             except ValueError as e:
                 raise town.Stopped(str(e))
+        elif verb in ("quarters", "chart"):
+            import quarters
+            said = dict(w.split("=", 1) for w in rest if "=" in w)
+            plain = [w for w in rest if "=" not in w]
+            figure = plain.pop(0) if verb == "chart" else None
+            area = tuple(map(float, plain)) or None
+            if verb == "quarters":
+                print(quarters.table(*quarters.look(area), float(said.get("size", 400))))
+            else:
+                import atlas
+                print(atlas.picture_of(lambda path: quarters.picture(figure, path, area), figure, said.get("show") == "yes"))
         elif verb == "checkup":
             import checkup
             (known, stats), = send(["stats"])
@@ -247,7 +261,7 @@ def ask(question, answers, many=False, root=None):
 
 # What the status line in the game says while a job runs. The steps below that line come from the mod itself.
 JOBS = {"settle": "Letting time run", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
-        "checkup": "Checking the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
+        "checkup": "Checking the city", "quarters": "Looking at each quarter", "chart": "Drawing a map of the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
         "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
 
 
@@ -313,7 +327,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "wake": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "chart": 1, "settle": 0, "wake": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -339,7 +353,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "wake", "level", "land", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "quarters", "chart", "settle", "wake", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             import ear

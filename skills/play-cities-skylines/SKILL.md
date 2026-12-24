@@ -135,6 +135,8 @@ builds road, pipe and zoning in the right order. `goes-on=` (start, end, both, n
 - A warning tells what, not why. When one stays, after each stage, and every few months of the game, let a helper in the background find the cause, if your harness has
   subagents: `references/city-doctor.md` is its brief. It can only look; you decide and treat. Without subagents, take that page as your own checklist.
 - `checkup` gives figures and sums, no verdict. Its page for judging them is `references/city-doctor.md`.
+- An average hides the quarter that suffers. `scripts/city.py quarters` shows the city square by square, and `chart` draws one figure as a map, for you and, with `show=yes`, for the player. Use them to decide
+  *where*, and `references/growing.md` ("From figures to decisions") to decide *what*.
 - Before a phase that brings people, run `checkup MORE_PEOPLE`, decide what has to be there first, and build that. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
 - Keep the city's character. Before extending a grown city, take close pictures of the quarter the new one should

@@ -79,6 +79,8 @@ mode** now and then, or you can ask for it: "go into developer mode and make the
 If you would rather watch, or be away for a while, ask for **autonomous mode**: "go ahead, manage the city for me". The assistant may also offer it as an answer to click. You agree on a goal, how long, and what it must still ask you about, such as loans or
 removing homes. Then it plans, builds and corrects itself, stage after stage, and writes a short message for each. Steer it whenever you like by writing in the box: the city keeps going, and your words shape the next step. The button stops everything at once. A long run uses your plan or credit.
 
+Ask "where do people have no work?" or "show me the traffic", and it draws your city as a map for that one question, in the game.
+
 It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
 
 ## Safety

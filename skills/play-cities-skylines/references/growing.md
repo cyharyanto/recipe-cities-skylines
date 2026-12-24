@@ -121,6 +121,23 @@ The land shapes the quarter as well. The player builds "following the terrain", 
 the street length runs along the slope, against 33% if nobody had looked, and 50% on the steepest land. On flat land they build straight. So keep the grid
 for the flat parts, let lanes follow the riverbank and the foot of a hill, and give a flat hilltop its own quarter. `level X Z` traces a lane that stays at one height.
 
+## From figures to decisions
+
+`quarters` and `chart` tell where something is. What to do follows from looking at several of them together, and from what the player wants. Some questions that have led to good decisions:
+
+- **People without work here, open jobs there.** Is the way between them long or jammed? Then a street or a bus helps more than new jobs. Does their schooling fit the jobs? If not, more of the same jobs
+  will stay open.
+- **One street far fuller than those around it.** Where does its traffic come from and go to? A second way often helps more than a wider one, and widening moves the queue to the next crossing.
+- **Denser homes** are worth it where land value, transit, shops and schools are good and streets have room. They bring many people and, in the unmodded game, few families: a flat asks for a family 1 time in 10,
+  a small house 9 times. So they answer "too few workers", not "too old". They change how a quarter looks, so it is the player's decision unless the charter leaves it to you. Begin at a station or along
+  an avenue, step down in height towards the small houses, and try one block first. Rezoning removes what stands there; new land, or plots that became empty, cost nobody a home.
+- **A service that is full in one corner only** needs a small building there, not a bigger budget everywhere. One that is half empty everywhere can do with less money: go down in small steps, and look again at its
+  coverage and at the coldest or busiest time, because budget changes both how much it can do and how far it reaches.
+- **A budget is a lever for weeks, a building for years.** Raise a budget to bridge a shortage, and build when it lasts. Lower it only where nothing else is about to grow.
+- **Many seniors in one quarter** will leave empty homes there at about the same time. Bring families in before, in small portions, and keep its school.
+
+Change one thing at a time where you can, write down what you expect, and draw the same chart again afterwards.
+
 ## One mechanism that serves all seven: releasing land in stages
 
 The player compares opening a new quarter to the way real cities release land. The whole district is planned and its corridors are kept (5), away from
