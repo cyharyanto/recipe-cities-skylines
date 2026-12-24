@@ -5,6 +5,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
@@ -107,6 +108,34 @@ class ClientTest(unittest.TestCase):
         with self.assertRaises(city.Unreachable):
             city.overlay("Electricity", 0, 0, root=self.root)
         self.assertEqual((seen[0], seen[-1]), ("overlay Electricity", "overlay None"))
+
+    def test_a_question_shows_that_an_answer_is_awaited_and_an_old_mod_does_not_mind(self):
+        seen = []
+
+        def answer(lines):
+            seen.extend(lines)
+            return "refused\tunknown command" if lines[0].startswith("doing") else "ok\tsaid"
+
+        self.game(answer, requests=3)
+        city.say("Done.", self.root)
+        city.say("Coal or wind?", self.root)
+        self.assertEqual(seen, ["say Done.", "say Coal or wind?", "doing Waiting for your answer"])
+
+    def test_a_helper_that_may_only_look_cannot_change_speak_or_move_the_view(self):
+        seen = []
+
+        def answer(lines):
+            seen.extend(lines)
+            return "\n".join("ok\t1" for _ in lines)
+
+        self.game(answer, requests=1)
+        with mock.patch.dict(os.environ, {"CITY_LOOK_ONLY": "1"}):
+            for line in ('place "Wind Turbine" 0 0', "time 3", "say hello", "look 0 0", "road x"):
+                with self.assertRaises(city.Unreachable):
+                    city.send(["status", line], self.root)
+            city.doing("Busy", self.root)
+            city.send(["status"], self.root)
+        self.assertEqual(seen, ["status"])
 
     def test_the_view_is_aimed_again_in_the_same_moment_as_the_shot(self):
         batches = []

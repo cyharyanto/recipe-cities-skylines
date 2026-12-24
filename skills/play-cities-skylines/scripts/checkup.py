@@ -9,6 +9,7 @@ VITAL = ("electricity", "water", "sewage", "heating", "garbage-processing")   # 
 FILLS = {"landfill": "landfill space", "cemeteries": "cemetery space"}   # these fill up with time, whatever the city does
 ABSENT = {"elementary": "primary school", "high-school": "high school", "university": "university", "hospital-beds": "clinic"}   # people ask for these before the city has one
 HIGH_CRIME = 15       # percent; a well-run city of 47,000 had 5
+UNSCHOOLED = 0.6      # at 80% the first level 2 shops failed; they want about half a school level per worker
 TIGHT = 0.8
 MILD = 20             # degrees; colder than this, homes without a heating network heat with electricity
 WINTER = 0.3          # how much more electricity a small city used in the cold; 19% and 29% were seen, and it was not the coldest yet
@@ -115,6 +116,11 @@ def people_notes(v):
         most, where = max(out_of_work, key=out_of_work.get), max(open_jobs, key=open_jobs.get)
         text = f"{v['unemployment']}% are out of work: {total} people, {100 * out_of_work[most] // total}% of them {most.replace('-', ' ')}"
         notes.append(text + (f". {free} jobs are open, most of them in {where}" if free else ", and no job is open"))
+    able = {k: v.get("workers-" + k, 0) for k in out_of_work}
+    unschooled = able["uneducated"] / (sum(able.values()) or 1)
+    if n >= 1000 and unschooled > UNSCHOOLED:
+        notes.append(f"{100 * unschooled:.0f}% of those who can work never went to school, and shops and offices that improve will find no staff. A library teaches adults; "
+                     "better homes bring educated newcomers; add no more shops for now")
     if v["waiting-for-hearse"] > n / 2000:
         nowhere = v["cremation-capacity"] == 0 and v["cemetery-places"] == 0
         notes.append(f"{v['waiting-for-hearse']} dead are waiting for a hearse" + (", and the city has no cemetery or crematorium" if nowhere else ""))

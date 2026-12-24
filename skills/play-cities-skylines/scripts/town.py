@@ -225,6 +225,30 @@ def best_sites(building, kind, area, count=3, apart=70):
     return "\n".join(found) or f"no spot with {kind} was accepted there"
 
 
+def easy(heights, reach=240, gentle=0.04):
+    """The share of the surveyed land that is dry and gentle enough to build on without a thought for the slope."""
+    lies = [lie for lie in (lie_of_the_land(heights, x, z, reach) for x, z in heights) if lie]   # a corner has too few neighbours to tell
+    return sum(math.hypot(*lie[1:]) < gentle for lie in lies) / max(1, len(lies))
+
+
+def land(step=160):
+    """The tiles that can be bought now, the one with the most easy land first. Buying stays a decision."""
+    (outcome, text), = city.send(["tiles"])
+    if outcome != "ok":
+        raise Stopped(text)
+    rows = []
+    for x, z, state, x1, z1, x2, z2, cost in (line.split() for line in text.splitlines()[1:]):
+        if state != "buyable":
+            continue
+        (outcome, survey), = city.send([f"survey {x1} {z1} {x2} {z2} step={step}"])
+        if outcome != "ok":
+            raise Stopped(survey)
+        water = survey.count("~")
+        heights = grid_values(survey)
+        rows.append((easy(heights), f"tile {x} {z}, x {x1} to {x2}, z {z1} to {z2}: {cost}, {easy(heights):.0%} gentle land, {water / len(heights):.0%} water"))
+    return "\n".join(text for _, text in sorted(rows, reverse=True)) or "no tile can be bought now; milestones open more"
+
+
 def price(lines):
     """What a plan costs, asked from the game piece by piece. It lists every refusal instead of stopping at the first."""
     total, refused, tested = 0, [], 0
@@ -327,10 +351,10 @@ def compared(first, last):
     return "\n".join(f"{label}: {first[key]} -> {last[key]}" for label, key in SHOWN if key in first and key in last)
 
 
-def settle(weeks=8, people=0, speed=3, patience=100):
+def settle(weeks=8, people=0, speed=3, patience=100, knowing=()):
     """Lets time run until the city has absorbed the last step, and pauses it at the first trouble that was not there before.
 
-    'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
+    'knowing' names warnings whose cause is understood and treated; they do not stop the clock again. 'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
     """
     import health
     def look():
@@ -350,7 +374,7 @@ def settle(weeks=8, people=0, speed=3, patience=100):
             time.sleep(2)
             now, troubles = look()
             seen.append(now)
-            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old], weeks, people)
+            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people)
             if not reason and time.time() > deadline:
                 reason = "still changing; run it again to go on"
     finally:

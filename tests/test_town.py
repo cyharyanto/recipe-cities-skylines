@@ -137,6 +137,20 @@ class LandTest(unittest.TestCase):
         self.assertGreater(math.dist(lane[0], lane[-1]), 250)
         self.assertLess(max(abs(hill(*p) - 160) for p in lane), 2)
 
+    def test_tiles_for_sale_are_ranked_by_how_easily_they_are_built_on(self):
+        flat = "columns x from 0 every 160\n" + "\n".join(f"z={z}: 60x 60x 61x 60x" for z in (480, 320, 160, 0))
+        steep = "columns x from 0 every 160\n" + "\n".join(f"z={z}: 60x 90x 120x 150~x" for z in (480, 320, 160, 0))
+        tiles = "x z state minx minz maxx maxz price\n1 2 buyable 0 0 480 480 3900\n2 1 buyable 900 0 1380 480 3500\n2 2 owned 0 0 0 0 -"
+
+        def send(lines, root=None, timeout=0):
+            return [("ok", tiles if line == "tiles" else steep if line.startswith("survey 900") else flat) for line in lines]
+
+        with mock.patch.object(city, "send", send):
+            first, second = town.land().splitlines()
+        self.assertIn("tile 1 2", first)
+        self.assertIn("3900, 100% gentle land, 0% water", first)
+        self.assertIn("0% gentle land, 25% water", second)
+
     def test_flat_land_gives_no_direction(self):
         with self.assertRaisesRegex(town.Stopped, "flat"):
             town.level_lane(self.land(lambda x, z: 60), (0, 0), 400)
@@ -208,6 +222,15 @@ class SettleTest(unittest.TestCase):
             seen = iter([[], ["building 1 | House | 0,0 | Fire"] * fires])
             with mock.patch.object(city, "warnings", lambda: next(seen)):
                 self.assertIn(reason, town.settle())
+
+    def test_a_warning_that_is_understood_does_not_stop_the_city_again(self):
+        calm, window = STATUS.format(paused="False", used=100), STATUS.format(paused="by-a-game-window", used=100)
+        rows = [f"building {i} | Shop | 0,0 | NoEducatedWorkers" for i in range(3)]
+        for knowing, reason in (((), "trouble: 3 building"), (("NoEducatedWorkers",), "window")):
+            self.play([calm, window])
+            seen = iter([[], rows])
+            with mock.patch.object(city, "warnings", lambda: next(seen)):
+                self.assertIn(reason, town.settle(knowing=knowing))
 
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])

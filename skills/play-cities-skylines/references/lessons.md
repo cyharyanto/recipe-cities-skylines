@@ -9,6 +9,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Agree on the shape before the first road. We began after one broad answer, and farms, the seaside and the final size
   only came up when roads already stood. The player asked for a conversation and a plan first. (live)
 - Show and ask inside the game. A map sent to the terminal made the player switch windows, which they had asked to avoid. (live)
+- Buy land early in a new city, the player advises: it makes room, and four neighbouring tiles cost only 3,000 to 3,900 at 1,400 people. They differ a lot: from 12 to
+  92% gentle land. (live)
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
 
 - Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
@@ -46,8 +48,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Put a fire house near a remote hamlet from the start. The first farms burned because the only one was across town. (live)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
-- Turbine output moves with the weather: four turbines gave anywhere from 21,200 to 25,200. Compare use with the lowest
-  reading, and add power at about 80% of it. Waiting until use passed capacity caused two blackouts. (live)
+- Turbine output moves with the weather, and much more than a first look shows. Nine turbines gave 70 MW one week and 43 the next; four gave from
+  21 to 25 in another city. Count on about 60% of what they give in good wind, compare use with the lowest reading, and add power at about 80% of it.
+  Waiting until use passed capacity caused two blackouts. A city of more than about 1,500 people should not depend on wind alone: suggest a second
+  source, with what it costs and what it pollutes. (live)
 - Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
 - Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
@@ -74,6 +78,20 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Very short roads are allowed on open ground (16 m passed), though a 12 m power line was TooShort. (live)
 - Power line poles cannot stand on a road. A refused line usually needs its end moved a few metres. (live)
 
+## Work and education
+- "Not enough educated workers" is a rule and not a mood. A building compares the schooling its staff has on average with what its level asks for. A small shop of level 1
+  takes anyone; at level 2 it wants 60% with primary and 20% with high school. If the average is more than half a school short, a timer starts, and in
+  the end the shop closes for good. Shops improve with land value, so parks can bring this on. (code + live)
+- Newcomers bring the schooling that fits the level of the house they move into. A young city of new houses fills with adults who never went to school: 80% of those able to
+  work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
+- What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
+  new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- A new quarter can lack a service without any warning. One stood for eleven weeks without fire cover, 800 m from the only fire house; the game shows it only in the `FireSafety`
+  view. Look at the service views (`FireSafety`, `Health`, `CrimeRate`, `Education`) of each new quarter before its homes are zoned. (live)
+- A helper knows only what it is told. The city doctor advised a second source of power that had stood for weeks, because the brief did not mention it. Write what
+  was built into the brief at once. (live)
+- A warning that "needs time" needs a look at its cause first. The player asked for that, and the cause was another one. (live)
+
 ## Time, money and unlocks
 - A milestone window stops time while `paused` still reads False. Read `ForcedSimulationPaused`. (live)
 - Setting the speed also unpauses. (live)
@@ -88,6 +106,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Lay pipes along every road before zoning it. The first building on an unpiped stretch opens with a water warning. (live)
 - The second milestone here came between 1,073 and 1,130 people and opened the fire house, the police station, a second bank
   and new land. Parks, the cemetery and high school stayed locked. The first fire came within days of it. (live)
+- Compare loans by what they cost a week, not by their size. 60,000 over 260 weeks took 254 a week, and 20,000 over 52 weeks took 404. The player
+  advised suggesting a loan as leverage for faster growth, and planning first what it will build, so that it pays for itself. (live for the offers)
 - Swapping a loan for a bigger one is the player's call. Read the weekly balance again afterwards. (live)
 
 - Farms: paint the district and switch Farming on before zoning Industrial inside it, so that ordinary factories do not come
@@ -136,8 +156,12 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
-- Run anything that takes long, above all `settle`, in the background. A command in the foreground holds back the player's messages and
-  the alarms until it ends. The player pointed this out. (live)
+- A listener that a tool runs may end with the tool's time limit. It was then left off while the game was paused, and the player's next message waited an
+  answer. Keep the listener itself alive until the game is shut down (`ear.py`), and let only the waiting come and go. (live)
+- A player with one screen cannot tell work from silence. Show in the game what goes on, also work that the game cannot see, such as tests; and let that be noticed
+  from what really runs, because a status that depends on being remembered will be wrong. The player asked for both. (live)
+- Run whatever takes more than a few seconds in the background: `settle`, but also tests, searches and builds. A command in the foreground holds back
+  the player's messages until it ends. The player had to say so twice. (live)
 - A mouse that rests at the edge of the screen scrolls the view away within a second. `shot` and `overlay` aim again in the moment of the picture;
   a bare `look` followed by `shot` may show another place. (live)
 - The map that `show` opens hides the city in your own pictures too. Close it with `picture` before you take one. (live)
@@ -153,6 +177,6 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 ## Built but not yet tried live
 
-`take-loan` and `repay-loan` follow the game's own code and pass the offline tests, but nobody has used them in a live game yet.
+`repay-loan` follows the game's own code and passes the offline tests, but nobody has used it in a live game yet.
 
 Still missing: transit lines, terrain shaping, and finding split networks.

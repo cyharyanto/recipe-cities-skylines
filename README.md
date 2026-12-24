@@ -64,12 +64,19 @@ It uses that to reach seven outcomes, such as "nobody lives beside a nuisance" a
 1. In WSL, clone this repository and open its folder.
 2. Close the game and run `./install.sh`. It builds the mod from the source here, tests it, and copies one file into the game's own mod folder. If your game is in an unusual place, set `CITIES_DIR` to its folder first.
 3. Start the game, open **Content Manager > Mods**, and turn on **Claude Bridge**.
-4. In the repository's folder, start your assistant and say "listen to my city". Leave it running.
-5. Start a new map or load a city. In the Claude box at the top left, say what you would like. Ctrl+Enter jumps to the box.
+4. In the repository's folder, start your assistant and say "listen to my city". Leave it running. In Claude Code, keep auto-compact on (`/config`): a long evening of play fills the assistant's memory, and without it the session may stop at the context limit in the middle of your city.
+5. Start a new map or load a city. In the Claude box at the top left, say what you would like. Ctrl+Enter jumps to the box. Drag its title to move it and its lower right corner to resize it, and scroll back with the mouse wheel; it keeps its place. The line at its top shows what the assistant is doing: orange while it is busy, also with work you cannot see in the game, green when it waits for you, and grey when it is away. The + beside it unfolds the last steps.
 
 Your assistant may ask for permission to run `skills/play-cities-skylines/scripts/city.py`. That question appears in its own window, not in the game, so allow that one command before you play. The button in the game still decides whether anything is built.
 
 To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
+
+## Playing and developing
+
+The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
+mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
+
+It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
 
 ## Safety
 

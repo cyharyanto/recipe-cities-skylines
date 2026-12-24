@@ -52,11 +52,29 @@ namespace ClaudeBridge
             }
         }
 
-        /// <summary>The listener refreshes a file while it runs, so the player can see whether anyone is there.</summary>
-        public static bool ClaudeIsListening()
+        /// <summary>Small things the player arranged, kept from one city to the next. Losing one is no reason to disturb the game.</summary>
+        public static void Remember(string what, string value)
         {
-            FileInfo f = new FileInfo(Path.Combine(Root, "listening"));
-            return f.Exists && (DateTime.UtcNow - f.LastWriteTimeUtc).TotalSeconds < PresenceSeconds;
+            try { WriteWhole(Path.Combine(Ensure("kept"), what), value); }
+            catch (Exception e) { Debug.LogWarning("[ClaudeBridge] " + what + " not kept: " + e.Message); }
+        }
+
+        public static string Recall(string what)
+        {
+            try { return File.ReadAllText(Path.Combine(Ensure("kept"), what)); }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>The listener refreshes a file while it runs, so the player can see whether anyone is there.</summary>
+        public static bool ClaudeIsListening() { return Fresh("listening", PresenceSeconds); }
+
+        /// <summary>Whoever waits for the player refreshes this file while other commands of the assistant run.</summary>
+        public static bool ClaudeIsWorking() { return Fresh("working", 5); }
+
+        private static bool Fresh(string sign, double seconds)
+        {
+            FileInfo f = new FileInfo(Path.Combine(Root, sign));
+            return f.Exists && (DateTime.UtcNow - f.LastWriteTimeUtc).TotalSeconds < seconds;
         }
 
         /// <summary>Deletes the request before running it: a crash may lose a batch but never repeats one.</summary>

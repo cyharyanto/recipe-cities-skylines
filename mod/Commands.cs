@@ -168,6 +168,8 @@ namespace ClaudeBridge
                 return "said";
             });
             table["say"].Prose = true;
+            ObserveMain("doing", delegate(Args a) { s.Activity.Doing(a.Raw, Time.realtimeSinceStartup); return a.Raw == "" ? "waiting for the player" : "shown"; });
+            table["doing"].Prose = true;
 
             Change("road", delegate(Args a) { return Network(a, false); });
             Change("place", delegate(Args a) { return Place(a, false); });
@@ -200,6 +202,12 @@ namespace ClaudeBridge
         {
             Entry e;
             return table.TryGetValue(Verb(line), out e) && e.Main;
+        }
+
+        public bool ChangesTheCity(string line)
+        {
+            Entry e;
+            return table.TryGetValue(Verb(line), out e) && e.Effect == Effect.Changes;
         }
 
         /// <summary>The single gate: every command passes here, and permission is read again for each one.</summary>

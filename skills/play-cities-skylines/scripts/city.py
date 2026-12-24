@@ -7,14 +7,16 @@
   city.py overlay VIEW X Z [size] [tilt]  the same with an info view open, e.g. Electricity; closes it after
   city.py problems                     every building with a warning, however large the city
   city.py listen                       print what the player types in the game, one line each, forever
+  city.py doing ["text"]               the status line in the game: what you are doing now; without text, that you wait for the player
   city.py say "text"                   answer in the game's chat box
   city.py street ROAD X,Z X,Z ... [zone=ResidentialLow]     a smooth lane with its pipe, then zoned on both sides
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
   city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
+  city.py land                         tiles for sale, with their price, how much is gentle, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
-  city.py settle [WEEKS] [people=N]    let time run until the city is stable, stop at the first new trouble, compare, pause
+  city.py settle [WEEKS] [people=N] [knowing=WARNING,...]    let time run until the city is stable, stop at the first new trouble, compare, pause
   city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
@@ -69,8 +71,17 @@ def require_city(root):
         raise Unreachable("no sign of life from the game; load a city first")
 
 
+# All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
+LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
+         "resources", "districts", "test-road", "test-place", "inspect", "milestone"}
+
+
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
     """Runs commands in order. Returns [(outcome, text)], outcome being ok, refused or skipped."""
+    if os.environ.get("CITY_LOOK_ONLY"):
+        barred = [line for line in lines if line.split()[0] not in LOOKS]
+        if barred:
+            raise Unreachable(f"you may only look, so nothing was sent: {barred[0]}")
     root = root or bridge_root()
     require_city(root)
     name = f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}"
@@ -94,13 +105,14 @@ def send(lines, root=None, timeout=REPLY_TIMEOUT):
     return [(outcome, text.replace("\\n", "\n")) for outcome, text in results]
 
 
-def listen(root, out=print, rounds=None):
+def listen(root, out=print, rounds=None, attended=lambda: True):
     """Hands on the player's messages in order. A message is deleted only after it was printed."""
     inbox = root / "messages"
     beat = 0
     while rounds is None or rounds > 0:
         if root.exists() and time.time() - beat > 5:
-            (root / "listening").touch()   # shown to the player as "Claude" rather than "Claude (away)"
+            if attended():
+                (root / "listening").touch()   # shown to the player as "Claude" rather than "Claude (away)"
             beat = time.time()
         for message in sorted(inbox.glob("*.msg")):
             try:
@@ -112,6 +124,14 @@ def listen(root, out=print, rounds=None):
         if rounds is not None:
             rounds -= 1
         time.sleep(0.25)
+
+
+def unheard(root):
+    """What the player wrote and nobody has read: still with the game, or already with the listener."""
+    import ear
+    folder = ear.nest()
+    (folder / "attended").touch()   # someone is working on the city, so the chat box need not say "away"
+    return len(list((root / "messages").glob("*.msg"))) + sum(line.startswith("[player") for line in ear.unread(folder)[0])
 
 
 def buildings(root=None):
@@ -173,11 +193,14 @@ def job(verb, rest):
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
             print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
+        elif verb == "land":
+            print(town.land())
         elif verb == "level":
             print(town.level(*map(float, rest)))
         elif verb == "settle":
             goal = [int(w[7:]) for w in rest if w.startswith("people=")]
-            print(town.settle(*[int(w) for w in rest if w.isdigit()][:1] or [8], *goal))
+            known = [k for w in rest if w.startswith("knowing=") for k in w[8:].split(",") if k]
+            print(town.settle(*[int(w) for w in rest if w.isdigit()][:1] or [8], *goal, knowing=known))
         elif verb == "price":
             print(town.price(plan_lines(Path(rest[0]).read_text())))
         elif verb == "first":
@@ -191,7 +214,24 @@ def job(verb, rest):
 
 
 def say(text, root=None):
-    return send(["say " + text.strip().replace("\r", "").replace("\n", "\\n")], root)
+    done = send(["say " + text.strip().replace("\r", "").replace("\n", "\\n")], root)
+    if text.rstrip().endswith("?"):
+        doing("Waiting for your answer", root)
+    return done
+
+
+# What the status line in the game says while a job runs. The steps below that line come from the mod itself.
+JOBS = {"settle": "Letting time run until the city is stable", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
+        "checkup": "Checking the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
+        "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
+
+
+def doing(text, root=None):
+    """Tells a player who sees only the game what goes on. It never stands in the way of the work: an older mod does not know it."""
+    try:
+        send([("doing " + " ".join(text.split())).strip()], root, timeout=20)
+    except (Unreachable, OutcomeUnknown):
+        pass
 
 
 def plan_lines(text):
@@ -248,7 +288,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -256,6 +296,11 @@ def main(argv):
         print(__doc__)
         return 1
     verb, rest = argv[0], argv[1:]
+    if verb == "doing":
+        doing(" ".join(rest))
+        return 0
+    if verb in JOBS:
+        doing(JOBS[verb])
     try:
         if verb == "grid":
             print("\n".join(grid(rest[0], *map(float, rest[1:3]), int(rest[3]), int(rest[4]), *map(float, rest[5:7]))))
@@ -269,10 +314,12 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
-            listen(bridge_root())
+            import ear
+            behind_ear = "CITY_EAR" in os.environ   # it collects for others, so only they can say whether anyone reads
+            listen(bridge_root(), attended=(lambda: ear.attended(ear.nest())) if behind_ear else (lambda: True))
         if verb == "say":
             (outcome, reply), = say(" ".join(rest))
             print(reply)
@@ -299,6 +346,13 @@ def main(argv):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        code = main(sys.argv[1:])
+        try:
+            waiting = unheard(bridge_root())
+        except Unreachable:
+            waiting = 0
+        if waiting:
+            print(f"{waiting} unread message(s) from the player: run scripts/ear.py", file=sys.stderr)
+        sys.exit(code)
     except KeyboardInterrupt:
         sys.exit(130)

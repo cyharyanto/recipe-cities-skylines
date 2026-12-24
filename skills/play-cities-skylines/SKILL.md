@@ -21,13 +21,18 @@ repository named above.
 
 1. Read `references/lessons.md`, then `references/manual.md`. Both are short. Most lessons were paid for with a blackout or
    a refusal; the manual would have prevented some of them.
-2. Start listening: run `scripts/watch.sh` under the Monitor tool with the longest timeout, and start
-   it again when it expires. Without such a tool, run `timeout 300 scripts/watch.sh` again and again; unread messages wait. Each line is one event:
+2. Start listening: run `scripts/ear.py` in the background. It ends when the player writes or the city needs attention, and so wakes you: read what it
+   printed, start it again at once, then act. The listener behind it lives until the game is shut down, so nothing is lost in between; but while you do
+   not wait, the player gets no answer. If your harness cannot wake you, run `scripts/ear.py 300` again and again. Each line is one event:
    `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
    `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
    "Here" means `looking-at`.
 3. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
    they can unlock it; that is the point of it.
+
+The box in the game has a line that tells what you are doing, and below it the last steps, which the mod writes itself. Many players have one screen and see nothing else of
+you. The jobs of `city.py` set that line; for anything else, such as planning, writing code or testing, run `scripts/city.py doing "Planning the hill quarter"`, and
+`scripts/city.py doing` without words when you are done and wait. The box shows by itself when a command of yours runs.
 
 Everything meant for the player belongs in the game: proposals, questions, results. They may have one screen, and leaving a
 full-screen game to read a terminal defeats the purpose. Ask in the terminal only for what the game cannot do, such as
@@ -48,15 +53,38 @@ you. So talk before the first road, and again before a new phase:
 3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
    doing. Give a suggestion with each. Change the drawing with their answers and show it again. If they say "surprise me",
    choose, and tell them what you chose.
-4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+4. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+   Keep it current: when a long session is compacted, the brief is what the city's plan survives in. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
+   long evening of play may stop at the context limit.
 5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
    they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
 
+## Two modes
+
+**You are a co-player.** That is the mode you start in, and stay in. The player's time and yours go to the city. The skill, its scripts and the mod are tools you use as they are; the files you write
+are in `cities/`. When something is missing or broken, find another way for now, note it in `cities/lessons.md`, and go on.
+
+**Developer mode** is for changing the mod, the scripts or this skill. You enter it only when the player says so, in any words, or agrees when you propose it. Propose it seldom, at a quiet moment, in one
+or two sentences they can judge: what they would notice, what it asks of them (often a restart of the game), and that the city can wait. If they say no, or say nothing, stay the co-player and do not
+ask for the same thing again in that session. In developer mode follow the repository's `AGENTS.md`, set the status line (`scripts/city.py doing "Developer mode: ..."`), pause the city or keep it safe, and go back
+to playing when the change is done or the player wants to play.
+
+## You are the co-player
+
+Stay with the player. What takes long goes to a helper in the background, if your harness has subagents, so that you can go on building, watching and answering:
+
+- **The city planner** (`references/city-planner.md`) works out the next stage: compares ways, tests every piece, and returns a drawing, the commands and the price.
+- **The city doctor** (`references/city-doctor.md`) finds the causes of trouble.
+- In developer mode, a new tool or a fix in the mod can be built by a helper too, in a copy of the repository.
+
+Helpers only look at the city. You alone build and speak to the player, so there is one voice, and one hand on the city. Check what a helper brings before you use it: test the plan again, because the city
+has moved on. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the two pages as your own checklists, in small portions between the player's messages.
+
 ## The working loop
 
-Work in small rounds. A city is a live system, so a round is finished when the result was observed, not when the
+Work in small rounds. Run everything that takes more than a few seconds in the background, code and tests included, so that you hear the player at once. A city is a live system, so a round is finished when the result was observed, not when the
 commands said ok.
 
 1. **Say** in one or two sentences what you are about to do: `scripts/city.py say "..."`. The box is small.
@@ -85,6 +113,8 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 
 - Run `scripts/city.py checkup` when you open a city, after each phase, and at least every few game months. A city with no
   warning icons can still be close to several limits; icons appear only when it is too late.
+- A warning tells what, not why. When one stays, after each stage, and every few months of the game, let a helper in the background find the cause, if your harness has
+  subagents: `references/city-doctor.md` is its brief. It can only look; you decide and treat. Without subagents, take that page as your own checklist.
 - Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
 - Keep the city's character. Before extending a grown city, run `scripts/city.py style X Z` in the quarter the new one should
@@ -95,6 +125,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.
 - Keep cash for one emergency (a turbine is 6,000) before spending on looks.
 - Build what the demand bars ask for, the highest first.
+- When good growth waits only for money, suggest a loan, with a plan for it first: what it builds and in which order, what it costs a week and in all, how many
+  new people pay it back, and what happens if they do not come. The player decides.
+- Look at the land for sale early, while it is cheap: `scripts/city.py land`. Room decides what shape is still possible.
 - Once the balance is comfortably positive, bring taxes back to 9%: high taxes keep buildings from improving.
 - When people arrive but have no work, connect and zone workplaces before more homes.
 - After each milestone, look at what opened: rubbish, health and education come first.
@@ -125,37 +158,36 @@ In a proposal, name the outcomes the step serves. In the report afterwards, say 
 ## Playing fair
 
 The player's own rules, prices and unlocks apply to you. The mod enforces most of them. If you notice that a command let
-you do something the player could not have done yet, stop using it, tell them, and close the gap in `mod/`.
+you do something the player could not have done yet, stop using it, tell them, and note it for developer mode.
 
 Never write over their saves, and install a new mod build only with their agreement and with the game closed.
 
 ## Which hands to use
 
 1. The mod's commands. They are exact and leave the mouse to the player.
-2. A new command in `mod/`, when something is missing. It helps every later city.
+2. In developer mode, a new command in `mod/`, when something is missing. It helps every later city.
 3. Screen control (screenshots, mouse and keys), as the last resort, only with tools the session has and only after the
    player says yes for that occasion. It takes the mouse from someone who is playing. It must never click the button that
    lets Claude build: that button is the player's own yes.
 
 ## Recording lessons
 
-The player wants this skill to grow. Add to `references/lessons.md` as soon as something surprises you, when the player
-corrects you, and at the end of a session. A useful entry:
+Write down what surprises you, and what the player corrects, as soon as it happens. While playing, that goes into `cities/lessons.md`, which is the player's own and is read at the start of a
+session beside `references/lessons.md`. A useful entry:
 
 - states what holds, not what you did, so that it helps in a different city;
 - says how it is known: **live**, **code**, or another project's word for it;
 - replaces the entry it corrects instead of sitting beside it.
 
-When a lesson changes how every round should go, change this file too. When you do the same job by hand a second time,
-make it a tested command in `scripts/town.py`. When a mistake could be made impossible by the mod, prefer that to a warning here.
-
-Changes to the skill reach other players through a pull request to its repository; its `AGENTS.md` explains how.
+In developer mode, bring the entries that would help other players into `references/lessons.md`. When one changes how every round should go, change this file too. A job done by hand twice
+becomes a tested command in `scripts/town.py`. When the mod can make a mistake impossible, prefer that to a warning here. The repository's `AGENTS.md` explains how a change gets in.
 
 ## What to read when
 
 - `references/lessons.md`: before every session, and when something is refused or fails.
 - `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
 - `references/growing.md`: before you propose a phase, and when you judge whether one turned out well.
+- `references/city-doctor.md`: when a warning stays, and after each stage. `references/city-planner.md`: when the next stage is due.
 - `references/commands.md`: before the first command, and when no command seems to fit.
 - `references/prompt-starters.md`: when you propose a shape or report back to the player.
 - `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.

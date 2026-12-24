@@ -67,6 +67,12 @@ class CheckUp(unittest.TestCase):
         for known in (STATS, STATS + "\ntemperature 1\ncoldest 1", warm.replace("heating 0 0", "heating 5 900")):
             self.assertIn("electricity: 50% used", checkup.report(known))
 
+    def test_a_city_that_outgrew_its_schooling_is_told_so(self):
+        told = lambda *n: checkup.report(STATS + "".join(f"\nworkers-{k} {c}" for k, c in zip(("uneducated", "educated", "well-educated", "highly-educated"), n)))
+        self.assertIn("80% of those who can work never went to school", told(772, 136, 54, 0))
+        self.assertNotIn("never went to school", told(300, 500, 100, 60))
+        self.assertNotIn("never went to school", checkup.report(STATS), "an older mod does not know it")
+
     def test_growth_lists_only_what_would_be_short(self):
         limits, _ = checkup.read_stats(STATS)
         self.assertEqual(checkup.missing(limits, 10000, 12000), [("water", 80), ("sewage", 320)])

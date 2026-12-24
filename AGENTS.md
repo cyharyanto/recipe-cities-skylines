@@ -3,7 +3,7 @@
 These rules apply to every agent that plays with this recipe or changes it, in any harness. `CLAUDE.md` links here.
 
 - **To play a city:** follow [`SYSTEM.md`](SYSTEM.md) and the [skill](skills/play-cities-skylines/SKILL.md).
-- **To change this repository:** follow this file.
+- **To change this repository:** follow this file. For an agent that is playing, this begins only when the player asks for developer mode or agrees to it; most players never need it.
 
 ## Everything here is public
 
