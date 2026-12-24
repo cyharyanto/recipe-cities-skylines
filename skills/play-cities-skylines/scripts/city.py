@@ -16,7 +16,7 @@
   city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
   city.py land                         tiles for sale, with their price, how much is gentle, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
-  city.py settle [WEEKS] [people=N] [knowing=WARNING,...]    let time run until the city is stable, stop at the first new trouble, compare, pause
+  city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until the city is stable, stop at the first new trouble, compare, pause
   city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
@@ -198,9 +198,7 @@ def job(verb, rest):
         elif verb == "level":
             print(town.level(*map(float, rest)))
         elif verb == "settle":
-            goal = [int(w[7:]) for w in rest if w.startswith("people=")]
-            known = [k for w in rest if w.startswith("knowing=") for k in w[8:].split(",") if k]
-            print(town.settle(*[int(w) for w in rest if w.isdigit()][:1] or [8], *goal, knowing=known))
+            print(town.settle(**town.wishes(rest)))
         elif verb == "price":
             print(town.price(plan_lines(Path(rest[0]).read_text())))
         elif verb == "first":
@@ -292,7 +290,7 @@ VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "
 
 
 def main(argv):
-    if not argv or argv[0] not in VERBS or len(argv) - 1 < VERBS[argv[0]]:
+    if not argv or argv[0] not in VERBS or len(argv) - 1 < VERBS[argv[0]] or argv[1:2] in (["--help"], ["-h"]):
         print(__doc__)
         return 1
     verb, rest = argv[0], argv[1:]

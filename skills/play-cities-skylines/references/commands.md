@@ -45,9 +45,10 @@ Only while unlocked:
     city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
-    city.py settle [WEEKS] [people=N]                               lets time run until the city is stable, stops at new trouble or a milestone,
+    city.py settle [WEEKS] [people=N] [bank=N]                      lets time run until the city is stable, stops at new trouble or a milestone,
                                                                     pauses and compares; takes up to two minutes, so run it in the background;
-                                                                    knowing=NoEducatedWorkers runs on through a warning whose cause is being treated
+                                                                    knowing=NoEducatedWorkers runs on through a warning whose cause is being treated;
+                                                                    bank=30000 saves up for the next step
     city.py land                                                    tiles for sale: price, gentle land, water
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
