@@ -3,6 +3,7 @@
 It gives no verdict. Mods and maps change what is normal, so whether a figure is good here, and what to do about it, is for the agent to judge.
 """
 import datetime
+import re
 
 PER_HEAD = {  # what the mod's figures are called for a reader; people use these every day
     "electricity": "electricity", "water": "water", "sewage": "sewage", "heating": "heating", "garbage-processing": "rubbish processing",
@@ -78,11 +79,17 @@ def shares(v, names, prefix=""):
     return ", ".join(f"{100 * n / total:.0f}% {name.replace('-', ' ')}" for name, n in counts.items()) if total else None
 
 
-def report(stats, history="", extra=0):
+def wanted(status):
+    """The demand bars, before everything else, because they say what the people of the city ask for next."""
+    bars = re.search(r"demand residential=(-?\d+) commercial=(-?\d+) workplace=(-?\d+)", status)
+    return ["", "Wanted, on the demand bars from 0 to 100: homes {}, shops {}, workplaces {}".format(*bars.groups())] if bars else []
+
+
+def report(stats, history="", extra=0, status=""):
     limits, v = read_stats(stats)
     people = v["population"]
     out = [f"{people:,} people, happiness {v['happiness']}, health {v['health']}, crime {v['crime']}, traffic flow {v['traffic-flow']}%",
-           "", "In use, and for how many people it is enough if each uses as much as today:"]
+           *wanted(status), "", "In use, and for how many people it is enough if each uses as much as today:"]
     out += [f"  {PER_HEAD[name]}: {100 * share:.0f}% of {limits[name][1]:,}, enough for {lasts:,}" for share, lasts, name in room(limits, people)]
     out += [f"  {label}: {100 * used / capacity:.0f}% full" for name, label in FILLS.items() for used, capacity in [limits.get(name, (0, 0))] if capacity]
     out += [f"  {PER_HEAD.get(name, name)}: {used:,} wanted, and the city has none" for name, (used, capacity) in limits.items() if used and not capacity]

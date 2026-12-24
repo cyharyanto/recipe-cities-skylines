@@ -152,7 +152,10 @@ builds road, pipe and zoning in the right order. `goes-on=` (start, end, both, n
   matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.
 - Keep cash for one emergency (a turbine is 6,000) before spending on looks.
-- Build what the demand bars ask for, the highest first.
+- **Look at the demand bars first, every time you look at the city,** and at how they moved since the last look. Build what they ask for, the highest first; if you do not, say why. `checkup` begins with them, `settle`
+  compares them, and a high one wakes you.
+- **A figure is there to be acted on.** After each look, take what stands out in demand, work, traffic, money and services, and decide for each: act now, wait until a date or a value that you name, or
+  ask the player. A figure that you only report helps nobody.
 - When good growth waits only for money, suggest a loan, with a plan for it first: what it builds and in which order, what it costs a week and in all, how many
   new people pay it back, and what happens if they do not come. The player decides.
 - Look at the land for sale early, while it is cheap: `scripts/city.py land`. Room decides what shape is still possible.

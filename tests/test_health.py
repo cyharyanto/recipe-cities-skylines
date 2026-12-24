@@ -34,6 +34,12 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(troubles(ROOM.replace("sewage=10/100", "sewage=10/0"), [], {}), {})
         self.assertIn("money", troubles(ROOM.replace("9000", "-200"), [], {}))
 
+    def test_a_high_demand_bar_wakes_and_does_not_flap(self):
+        bars = "\ndemand residential=24 commercial=50 workplace={}"
+        self.assertEqual(list(troubles(ROOM + bars.format(72), [], {})), ["demand workplace"])
+        self.assertEqual(troubles(ROOM + bars.format(66), [], {}), {})
+        self.assertIn("demand workplace", troubles(ROOM + bars.format(66), [], {"demand workplace": ""}))
+
     def test_the_assistant_chooses_what_wakes_it_and_a_slip_changes_nothing(self):
         with tempfile.TemporaryDirectory() as d:
             folder = Path(d)

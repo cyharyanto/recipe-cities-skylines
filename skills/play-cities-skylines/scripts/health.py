@@ -16,7 +16,8 @@ import ear
 
 EVERY = 20              # seconds
 # When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
-WAKE = {"full": 85, "many": 3, "fires": 1, "cash": 3000, "without": []}
+WAKE = {"full": 85, "demand": 70, "many": 3, "fires": 1, "cash": 3000, "without": []}
+WANTED = {"residential": "homes", "commercial": "shops", "workplace": "workplaces"}   # the game's three demand bars, 0 to 100
 GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
 
@@ -41,10 +42,10 @@ def choose(folder, words):
         elif name in WAKE and value.isdecimal():
             new[name] = int(value)
         else:
-            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,...")
+            raise ValueError(f"not known: {word}. It takes full=PERCENT demand=BAR many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,...")
     now = {**chosen(folder), **new}
     (folder / "wake").write_text(json.dumps(now))
-    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "")
+    return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "")
 
 
 def troubles(status, warnings, active, stats="", wake=WAKE):
@@ -58,6 +59,10 @@ def troubles(status, warnings, active, stats="", wake=WAKE):
     for name, (used, capacity) in limits.items():
         if name not in wake["without"] and used and capacity and used / capacity > limit(name):
             found[name] = f"{checkup.PER_HEAD[name]} at {100 * used // capacity}% of capacity ({used} of {capacity})"
+    for bar, name in WANTED.items():
+        height = re.search(rf"\b{bar}=(-?\d+)", status)
+        if height and int(height.group(1)) >= wake["demand"] - (GAP if "demand " + bar in active else 0):
+            found["demand " + bar] = f"{name} are wanted: the demand bar stands at {height.group(1)} of 100"
     money = re.search(r"money=(-?\d+)", status)
     if money and int(money.group(1)) < wake["cash"]:
         found["money"] = f"only {money.group(1)} in the bank"

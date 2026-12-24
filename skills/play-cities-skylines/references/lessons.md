@@ -24,6 +24,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Every map has its own milestones. The game scales the population each one needs by the buildable land of the whole map, meaning flat and
   dry, counted by distance from the starting tile. It is worked out when the city begins, so buying tiles does not move it. A map with little
   buildable land reaches its milestones with fewer people, and also has less room to grow. A mod or a scenario can change the targets. (the player's hint, code)
+- Saving up is not standing still. While a town of 3,000 saved for its next stage for fifteen weeks, workplace demand rose from 46 to 73 and unemployment from 6 to 13%, because the teenagers of a family quarter finished
+  school together. Every report showed it, and the assistant read only the bank. The player had to say: look at demand first, and let figures lead to actions. (live)
 - A colour in the Traffic view is not a measurement. The assistant called an avenue the next bottleneck because it had turned orange; `quarters` then showed it at most a third full. Read the
   percentages before you build relief or tell the player. (live)
 - So never carry a milestone's number from one map, guide or old save to another: ask `milestone` in the open city, or leaf through

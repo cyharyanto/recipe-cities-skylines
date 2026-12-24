@@ -26,12 +26,14 @@ If building is locked, they click the button first; the screen has its own quest
 ## The round
 
 1. **Remember.** Read the charter, the plan and the last entries of the log. They count, not what you recall.
-2. **Look.** `status`, `problems`, `checkup`, a picture. Did the last step do what you wrote down that it would? If not, find out why before anything new; that is a job for the city doctor.
-3. **Choose** the next step from all seven outcomes in `growing.md`, not only from the loudest warning. "Nothing yet, let it live" is often right. A larger step is a job for the city planner.
-4. **Write down** in the log what you do, why it serves the goal, what you expect and by when, and what the land around it is kept for.
-5. **Build:** save, test, build, look, zone last.
-6. **Let time run** with `settle`, in the background. Write what came of it beside what you expected.
-7. **Tell** the player in one or two sentences what came of it and what comes next, and go on without waiting. They read it when they like.
+2. **Look**, at the demand bars first: `status`, `problems`, `checkup`, `quarters`, a picture. Did the last step do what you wrote down that it would? If not, find out why before anything new; that is a job for the city doctor.
+3. **Decide on each figure that stands out:** demand, work, traffic, money, services. One line each in the log: the figure and how it moved, and what you do about it, or until when you wait and which value would change your mind.
+   A figure that moves the same way in two looks needs an answer, also while it still looks harmless.
+4. **Choose** the next step from all seven outcomes in `growing.md`, not only from the loudest warning. "Nothing yet, let it live" is often right. A larger step is a job for the city planner.
+5. **Write down** in the log what you do, why it serves the goal, what you expect and by when, and what the land around it is kept for.
+6. **Build:** save, test, build, look, zone last.
+7. **Let time run** with `settle`, in the background. Write what came of it beside what you expected.
+8. **Tell** the player in one or two sentences what came of it and what comes next, and go on without waiting. They read it when they like.
 
 Keep something running that wakes you, such as `settle` or `ear.py`. A turn that ends without it ends the mode, and nobody notices.
 

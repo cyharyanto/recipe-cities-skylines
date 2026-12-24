@@ -125,6 +125,11 @@ for the flat parts, let lanes follow the riverbank and the foot of a hill, and g
 
 `quarters` and `chart` tell where something is. What to do follows from looking at several of them together, and from what the player wants. Some questions that have led to good decisions:
 
+- **A demand bar that rises** is the city's own request. In the unmodded game homes, shops and workplaces each have one. Workplaces and shops wanted, homes hardly: open work first. Homes wanted and jobs open: open homes.
+  All three low: let it live. It comes before what you had planned next.
+- **Who will look for work soon?** Open jobs today say little. Count the teenagers, who leave school within a few years, and compare them with the seniors who retire. A town that brought in many families needs
+  their children's jobs some years later.
+- **Money that piles up** is a decision too. Is it saved for something with a name and a price? If not, what does the city ask for that it could pay now?
 - **People without work here, open jobs there.** Is the way between them long or jammed? Then a street or a bus helps more than new jobs. Does their schooling fit the jobs? If not, more of the same jobs
   will stay open.
 - **One street far fuller than those around it.** Where does its traffic come from and go to? A second way often helps more than a wider one, and widening moves the queue to the next crossing.

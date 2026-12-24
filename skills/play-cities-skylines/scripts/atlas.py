@@ -173,7 +173,11 @@ def make(path, plan):
 
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        plan = json.load(f)
+    strange = sorted({str(area.get("kind")) for area in plan.get("areas", [])} - KINDS.keys())
+    if strange:
+        raise town.Stopped(f"the drawing has areas of a kind that is not known: {', '.join(strange)}. It can be {', '.join(KINDS)}")
+    return plan
 
 
 def sketch_lines(plan):

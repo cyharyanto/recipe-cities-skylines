@@ -1,6 +1,7 @@
 """The proposal is the same on the map and on the ground, and both can be read."""
 import re
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as xml
 from pathlib import Path
@@ -8,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
 import atlas
+import town
 
 PLAN = {"title": "A < B & C", "areas": [{"name": 'The "green": quiet', "phase": 1, "kind": "park", "points": [[0, 0], [90, 0], [90, 90]]}],
         "lanes": [{"name": "Farm Road", "phase": 2, "points": [[0, 0], [50, 50], [90, 0]]}], "spots": [{"name": "Plaza", "phase": 1, "at": [10, 10]}]}
@@ -46,6 +48,13 @@ class AtlasTest(unittest.TestCase):
         self.assertEqual([re.search(r'"(\d+)', n).group(1) for n in notes], ["1", "2", "3"])
         self.assertTrue(all(line.count('"') in (0, 2) for line in lines))
         self.assertTrue(all(verb.startswith("sketch-") for verb in lines))
+
+    def test_a_kind_of_area_that_cannot_be_drawn_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "plan.json"
+            path.write_text('{"areas": [{"name": "Market", "kind": "commercial", "points": []}]}')
+            with self.assertRaisesRegex(town.Stopped, "commercial.*shop"):
+                atlas.load(path)
 
 
 if __name__ == "__main__":

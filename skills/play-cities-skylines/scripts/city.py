@@ -22,7 +22,7 @@
   city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
   city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until little moves, stop at the first new trouble, compare, pause
-  city.py wake [full=PERCENT] [many=BUILDINGS] [fires=BUILDINGS] [cash=MONEY] [without=CAPACITY,...]    what should wake you in this city, and stop 'settle'; without words, what holds now
+  city.py wake [full=PERCENT] [demand=BAR] [many=BUILDINGS] [fires=BUILDINGS] [cash=MONEY] [without=CAPACITY,...]    what should wake you in this city, and stop 'settle'; without words, what holds now
   city.py style X Z [reach] [homes=NAME] [streets=NAME] [near=NAME]    what stands in a quarter; then the measurements of what you named
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
@@ -241,11 +241,11 @@ def job(verb, rest):
                 print(atlas.picture_of(lambda path: quarters.picture(figure, path, area), figure, said.get("show") == "yes"))
         elif verb == "checkup":
             import checkup
-            (known, stats), = send(["stats"])
+            (_, status), (known, stats) = send(["status", "stats"])
             if known != "ok":
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
-            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
+            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0, status))
         elif verb == "land":
             print(town.land())
         elif verb == "level":

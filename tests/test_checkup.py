@@ -66,6 +66,11 @@ class CheckUp(unittest.TestCase):
                       "500 people would still have none", "24 degrees now; the coldest of this climate is 1", "landfill space: 100% full"):
             self.assertIn(words, said)
 
+    def test_what_the_city_wants_comes_before_all_other_figures(self):
+        said = checkup.report(STATS, status="city=A\ndemand residential=24 commercial=50 workplace=-3\n")
+        self.assertIn("homes 24, shops 50, workplaces -3", said)
+        self.assertLess(said.index("Wanted"), said.index("In use"))
+
     def test_an_older_mod_that_tells_less_is_enough(self):
         self.assertIn("10,000 people", checkup.report(STATS))
 
