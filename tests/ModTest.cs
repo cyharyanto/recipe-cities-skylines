@@ -15,6 +15,13 @@ public static class ModTest
     {
         Is("every private game member the bridge uses exists in this game version", Internals.Missing() == "");
 
+        System.Reflection.AssemblyName self = typeof(Args).Assembly.GetName();
+        Is("the mod keeps its name and version for good, because saves may refer to them", self.Name == "ClaudeBridge" && self.Version.ToString() == "0.0.0.0");
+        bool stores = false;
+        foreach (Type t in typeof(Args).Assembly.GetTypes())
+            foreach (Type i in t.GetInterfaces()) stores |= i.Name == "ISerializableDataExtension" || i.Name == "IDataContainer";
+        Is("the mod stores nothing in a save, so a city opens without it", !stores);
+
         Args a = A("road \"Basic Road\" -1.5 2 3 4 bend=5,6 h1=12");
         Is("quoted names stay whole", a.Word(0) == "Basic Road" && a.Count == 5);
         Is("numbers and options parse whatever the Windows locale", a.Number(1) == -1.5f && a.OptionPoint("bend").Value.y == 6f && a.Option("h1", 0) == 12f);

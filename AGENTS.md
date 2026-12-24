@@ -54,6 +54,20 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 
 Read the current standard before you change the parts it covers. `scripts/check.sh` runs both official validators when they are installed, and CI always does.
 
+## Where to learn about modding this game
+
+The community's [Cities: Skylines Modding Guide](https://github.com/ion-tichy/CitiesSkylinesModdingGuide/tree/master/docs/source) (MIT) is the best place to start. It is from 2018, so check what it says
+against the game you have. Most useful for this mod:
+
+- [Best practices](https://github.com/ion-tichy/CitiesSkylinesModdingGuide/blob/master/docs/source/modding/Workflow/Best-Practices.rst): a mod that saves its own data and then changes its assembly
+  version breaks the player's saves. Ours keeps one name and one version for good and stores nothing in a save, so a city never depends on it. `tests/ModTest.cs` holds us to that.
+- [Workflow](https://github.com/ion-tichy/CitiesSkylinesModdingGuide/tree/master/docs/source/modding/Workflow): what each of the game's libraries is for, and how to find mistakes. F7 opens the debug
+  panel in the game.
+- [Interface pictures](https://github.com/ion-tichy/CitiesSkylinesModdingGuide/tree/master/docs/source/resources): the names of the game's own sprites. Look a name up there before you use it in
+  `mod/Chat.cs`; a wrong one shows nothing and gives no error.
+- [Folder structure](https://github.com/ion-tichy/CitiesSkylinesModdingGuide/blob/master/docs/source/general/Folder-Structure.rst): where the game keeps its things on Windows, macOS and Linux, for
+  whoever brings this recipe to another system.
+
 ## Where things are
 
 | To change | Look in |
