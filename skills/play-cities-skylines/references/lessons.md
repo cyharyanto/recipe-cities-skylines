@@ -16,8 +16,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Know which streets go on before you zone. Homes across the ends of a first quarter closed both ways into the next one within ten weeks. A year later one plain rectangle of homes closed three more
   streets, and two homes had to go. A tool that freed every open street end was no cure: it missed a street that only the plan knew about, and it cannot tell a quiet dead end from a street that waits
   for its next part. Decide what each one is for, zone around it, and look again before time runs. (live)
-- Count homes along the street, not by area. Two stages were promised at 60 homes each and brought 34 and 15, because each small house holds one household. Count what really came after the first stage,
-  and correct the plan with it. (live)
+- Count households, not buildings, and look before you explain. Two stages were planned at 60 homes each. The map showed 34 and 15 buildings, so the assistant told the player that each small house holds one
+  family. `inspect` says otherwise: one to five households live in a small house, and the stages had 59 and 30. Estimate a new stage from the households along the streets that already stand. (live)
 
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
