@@ -5,11 +5,12 @@ Coordinates are metres, x east and z north, 0,0 at the map centre. A tile is 192
 Always available:
 
     status | tiles | survey X1 Z1 X2 Z2 [step=80]
-    networks [filter] | buildings [filter]              names, prices, unlocked or not
+    networks [filter] | buildings [filter]              names, prices, unlocked or not; unlocked=yes lists only what can be built now
+    current X Z [reach=300]                             which way the water near a spot runs
     problems                                            every warning icon: buildings, poles, pipes, roads
     loans                                               each bank's offer, its full cost, and what is owed
     inspect ID | milestone                              a building's state and what it needs to improve; the next goal
-    resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind (percent)
+    resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind; 0 to 255, wind in percent
     districts | trees [filter]
     stats | history                                     every vital sign today; and over the life of the city, from its save
     sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built
@@ -43,6 +44,9 @@ Only while unlocked:
     city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
+    city.py settle [WEEKS] [people=N]                               lets time run until the city is stable, stops at new trouble or a milestone,
+                                                                    pauses and compares; takes up to two minutes, so run it in the background
+    city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
     city.py style X Z [reach]                                       what gives a quarter its character, to continue it in a new one
     city.py price plan.txt                                          tests every road and building in a plan and adds up the cost

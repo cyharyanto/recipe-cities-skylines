@@ -227,6 +227,7 @@ GuideManager m_serviceNotUsed=20 m_serviceNeeded=20
                 Limit("high-school", city.GetEducation2Need(), city.GetEducation2Capacity()))),
             Pair("zones", Zones()),
             Pair("segments", Segments()),
+            Pair("slopes", Slopes()),
             Pair("buildings", Buildings()),
             Pair("lines", Lines()),
             Pair("history", History()));
@@ -268,6 +269,30 @@ GuideManager m_serviceNotUsed=20 m_serviceNeeded=20
                 + "," + At(net.m_nodes.m_buffer[s.m_endNode].m_position) + "," + ((s.m_flags & NetSegment.Flags.Untouchable) != 0 ? 1 : 0) + "]");
         }
         return "[" + string.Join(",", t.ToArray()) + "]";
+    }
+
+    // for each of the segments above, in the same order: how much the land under its middle rises to the east and to the north, in metres per km
+    static string Slopes()
+    {
+        NetManager net = Singleton<NetManager>.instance;
+        ushort[] land = (ushort[])Field(typeof(TerrainManager), "m_rawHeights").GetValue(Singleton<TerrainManager>.instance);
+        List<string> t = new List<string>();
+        foreach (NetSegment s in net.m_segments.m_buffer)
+        {
+            if ((s.m_flags & (NetSegment.Flags.Created | NetSegment.Flags.Deleted)) != NetSegment.Flags.Created) continue;
+            Vector3 p = (net.m_nodes.m_buffer[s.m_startNode].m_position + net.m_nodes.m_buffer[s.m_endNode].m_position) * 0.5f;
+            t.Add("[" + Rise(Ground(land, p.x + 32f, p.z) - Ground(land, p.x - 32f, p.z)) + "," + Rise(Ground(land, p.x, p.z + 32f) - Ground(land, p.x, p.z - 32f)) + "]");
+        }
+        return "[" + string.Join(",", t.ToArray()) + "]";
+    }
+
+    static int Rise(float metres) { return (int)Math.Round(metres / 64f * 1000f); }   // both sides are measured 64 m apart
+
+    // The land as the map or the player shaped it, before roads levelled it: a point every 16 m, in 64ths of a metre.
+    static float Ground(ushort[] land, float x, float z)
+    {
+        int i = Math.Max(0, Math.Min(1080, (int)Math.Round((x + 8640f) / 16f))), j = Math.Max(0, Math.Min(1080, (int)Math.Round((z + 8640f) / 16f)));
+        return land[j * 1081 + i] / 64f;
     }
 
     // name, build number, x and z, 1 if it came with the map or is a part of a larger building

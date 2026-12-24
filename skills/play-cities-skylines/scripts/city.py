@@ -13,6 +13,8 @@
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
   city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
+  city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
+  city.py settle [WEEKS] [people=N]    let time run until the city is stable, stop at the first new trouble, compare, pause
   city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
@@ -171,6 +173,11 @@ def job(verb, rest):
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
             print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
+        elif verb == "level":
+            print(town.level(*map(float, rest)))
+        elif verb == "settle":
+            goal = [int(w[7:]) for w in rest if w.startswith("people=")]
+            print(town.settle(*[int(w) for w in rest if w.isdigit()][:1] or [8], *goal))
         elif verb == "price":
             print(town.price(plan_lines(Path(rest[0]).read_text())))
         elif verb == "first":
@@ -222,13 +229,14 @@ def overlay(view, x, z, size=800, tilt=60, root=None):
 
 def shot(x, z, size=800, tilt=60, root=None):
     root = root or bridge_root()
-    for outcome, text in send([f"look {x} {z} size={size} tilt={tilt}"], root):
+    aim = f"look {x} {z} size={size} tilt={tilt}"
+    for outcome, text in send([aim], root):
         if outcome != "ok":
             raise Unreachable(text)
     time.sleep(2)   # lets the game stream in detail at the new position
-    (outcome, text), = send(["shot"], root)
-    if outcome != "ok":
-        raise Unreachable(text)
+    for outcome, text in send([aim, "shot"], root):   # aimed again: a mouse resting at the screen edge scrolls the view away meanwhile
+        if outcome != "ok":
+            raise Unreachable(text)
     path = root / "shots" / text.split("=", 1)[1]
     size_seen, deadline = -1, time.time() + 20
     while time.time() < deadline:
@@ -240,7 +248,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
 
 
 def main(argv):
@@ -261,7 +269,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             listen(bridge_root())

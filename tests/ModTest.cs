@@ -46,6 +46,11 @@ public static class ModTest
         b.Record(true, "a\nb"); b.Record(false, "no");
         Is("a refusal stops the batch and the rest is reported as skipped", b.Finished && b.Report() == "ok\ta\\nb\nrefused\tno\nskipped\t\n");
 
+        Is("a current is named after where it goes", Land.Heading(new UnityEngine.Vector2(1f, 1f)) == "runs north-east" && Land.Heading(new UnityEngine.Vector2(-1f, 0.1f)) == "runs west"
+            && Land.Heading(new UnityEngine.Vector2(0f, -1f)) == "runs south" && Land.Heading(new UnityEngine.Vector2(1f, -0.1f)) == "runs east");
+        Is("still water has no direction", Land.Heading(UnityEngine.Vector2.zero).Contains("stands still"));
+        Is("raised and sunken forms are told from roads", Catalogue.IsForm("Medium Road Tunnel Bus") && Catalogue.IsForm("Gravel Road Bridge") && !Catalogue.IsForm("Medium Road") && !Catalogue.IsForm("Water Pipe"));
+
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);
@@ -62,7 +67,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "current" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

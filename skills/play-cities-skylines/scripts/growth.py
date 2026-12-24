@@ -168,6 +168,20 @@ def siting(save):
     return [(what, median(d)) for what, d in far if d], beside
 
 
+def with_the_land(save, steep=40):
+    """How streets lie on sloping land: (km of street there, share of it within 30 degrees of level). Streets laid without a look at the
+    land would come to a third. 'steep' is in metres per km; flatter land gives a street no direction to follow."""
+    level = total = 0
+    for (name, _, x1, z1, x2, z2, given), (east, north) in zip(save["segments"], save.get("slopes", ())):
+        long, slope = math.dist((x1, z1), (x2, z2)), math.hypot(east, north)
+        if given or not long or slope < steep or not is_street(name) or re.search(r"bridge|elevated|tunnel|slope", name, re.I):
+            continue
+        climb = abs(east * (x2 - x1) + north * (z2 - z1)) / long
+        total += long
+        level += long * (climb <= slope / 2)   # half of the slope is what a street at 30 degrees climbs
+    return total / 1000, level / total if total else None
+
+
 def shares(save):
     total = sum(cells for _, cells in save["zones"].values()) or 1
     of = lambda *names: round(100 * sum(save["zones"].get(n, (0, 0))[1] for n in names) / total)
@@ -199,6 +213,9 @@ def report(saves):
     if typical:
         out.append("  siting in the last save: " + ", ".join(f"{what} {d:.0f} m" for what, d in typical)
                    + ("" if beside is None else f"; {beside:.0%} of homes stand within 150 m of a factory"))
+    km, level = with_the_land(saves[-1])
+    if km > 1:
+        out.append(f"  on sloping land: {level:.0%} of {km:.0f} km of streets run along the slope; without a look at the land it would be 33%")
     for label, there in (("first flats", lambda s: shares(s)["flats"] >= 3), ("first offices", lambda s: shares(s)["offices"] >= 2),
                          ("first line", lambda s: s["lines"]), ("no loans left", lambda s: not s["loans"])):
         at = next((i for i, s in enumerate(saves) if there(s)), None)
@@ -268,7 +285,8 @@ def main(args):
         print(f"no save begins with '{args[0]}'", file=sys.stderr)
         return 1
     store = Path("cities/saves")
-    old = [n for n in chosen if not (store / f"{n}.json").exists() or (store / f"{n}.json").stat().st_mtime < saves[n].stat().st_mtime]
+    newest = lambda n: max(saves[n].stat().st_mtime, (HERE / "saves/SaveReader.cs").stat().st_mtime)   # a changed reader may tell more
+    old = [n for n in chosen if not (store / f"{n}.json").exists() or (store / f"{n}.json").stat().st_mtime < newest(n)]
     if old:
         done = subprocess.run([HERE / "saves/read.sh", store, *(saves[n] for n in old)], stdout=subprocess.PIPE, text=True)
         for line in done.stdout.splitlines():

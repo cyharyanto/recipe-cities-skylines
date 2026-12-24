@@ -34,18 +34,43 @@ class TownTest(unittest.TestCase):
         self.assertTrue(all(a[2] == b[0] for a, b in zip(p, p[1:])))
 
     def test_street_pipes_all_of_the_road_and_zones_in_later_batches(self):
-        sent = self.play(lambda line: ("ok", "changed=3 usable=4"))
+        sent = self.play(lambda line: ("ok", "id | name" if line.startswith("map-") else "changed=3 usable=4"))
         town.street("Gravel Road", LANE, "ResidentialLow")
+        sent[:] = [batch for batch in sent if not batch[0].startswith("map-")]
         kinds = [batch[0].split()[0] + " " + batch[0].split('"')[1] if '"' in batch[0] else batch[0].split()[0] for batch in sent]
         self.assertEqual(kinds[:3], ["test-road Gravel Road", "road Gravel Road", "road Water Pipe"])
         self.assertEqual(set(kinds[3:]), {"zone"})
         self.assertEqual([l.replace("Gravel Road", "Water Pipe") for l in sent[1]], sent[2])
 
+    def cleared(self, roads="", homes=""):
+        def answer(line):
+            x = float(line.split()[1]) if line.startswith("map-") else 0
+            if line.startswith("map-roads"):
+                return "ok", "id | name | a | b" + (roads if x > 100 else "")
+            return "ok", "id | name | x,z | problems" + (homes if x > 100 else "") if line.startswith("map-buildings") else "changed=3 usable=4"
+        sent = self.play(answer)
+        town.street("Gravel Road", [(0, 0), (200, 0)], "ResidentialLow")
+        return [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone Unzoned")]
+
+    def test_a_street_can_go_on_at_its_open_ends(self):
+        squares = self.cleared(homes="\n8 | Water Pipe Junction | 200,0 | None")
+        self.assertTrue(any(x1 > 180 for x1, *_ in squares) and any(x2 < 20 for _, _, x2, _ in squares))
+        self.assertTrue(all(x2 <= 0 or x1 >= 200 for x1, _, x2, _ in squares), "nothing beside the street itself is cleared")
+
+    def test_zoning_stays_where_the_street_ends_at_another_or_homes_stand(self):
+        for case in ({"roads": "\n7 | Basic Road | 200,0 | 200,90"}, {"homes": "\n8 | L1 2x2 Detached01 | 220,0 | None"}):
+            self.assertTrue(all(x2 <= 0 for _, _, x2, _ in self.cleared(**case)), case)
+
+    def test_a_street_says_when_its_pipe_is_not_joined(self):
+        for pipe, dry in (("", True), ("\n5 | Water Pipe | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
+            self.play(lambda line: ("ok", "id | name" + pipe) if line.startswith("map-roads") else ("ok", ""))
+            self.assertEqual("touches no other pipe" in town.street("Basic Road", [(0, 0), (90, 0)]), dry, pipe)
+
     def test_street_builds_nothing_when_any_part_is_refused(self):
         sent = self.play(lambda line: ("refused", "SlopeTooSteep") if "bend=100,100" in line else ("ok", ""))
         with self.assertRaises(town.Stopped):
             town.street("Basic Road", LANE)
-        self.assertEqual(len(sent), 1)
+        self.assertTrue(all(line.startswith(("test-", "map-")) for batch in sent for line in batch), sent)
 
     def test_first_builds_once_at_the_first_accepted_spot(self):
         sent = self.play(lambda line: ("ok", "cost=1") if " 5 6" in line or " 7 8" in line else ("refused", "ObjectCollision"))
@@ -97,6 +122,98 @@ class TownTest(unittest.TestCase):
         with self.assertRaisesRegex(town.Stopped, "(?s)2 of 3 .*cost 120.*9000 1.*9000 2"):
             town.price(["place A 9000 1", "place B 1 1", "place C 9000 2"])
         self.assertTrue(all(batch[0].startswith("test-") for batch in sent))
+
+
+class LandTest(unittest.TestCase):
+    """Heights are rounded to whole metres, as the game's survey gives them."""
+
+    def land(self, height):
+        return {(x, z): round(height(x, z)) for x in range(-400, 401, 20) for z in range(-400, 401, 20)}
+
+    def test_a_lane_stays_level_on_a_round_hill(self):
+        import math
+        hill = lambda x, z: 200 - math.hypot(x, z) / 5
+        lane = town.level_lane(self.land(hill), (200, 0), 400)
+        self.assertGreater(math.dist(lane[0], lane[-1]), 250)
+        self.assertLess(max(abs(hill(*p) - 160) for p in lane), 2)
+
+    def test_flat_land_gives_no_direction(self):
+        with self.assertRaisesRegex(town.Stopped, "flat"):
+            town.level_lane(self.land(lambda x, z: 60), (0, 0), 400)
+
+    def test_a_lane_ends_at_the_edge_of_what_is_known(self):
+        lane = town.level_lane(self.land(lambda x, z: z / 10), (0, 0), 4000)
+        self.assertTrue(all(abs(x) <= 480 for x, _ in lane))
+        self.assertGreater(len(lane), 15)
+
+
+def day(n, people=100, happiness=70, paused="False"):
+    import datetime
+    return {"date": datetime.date(2027, 1, 1) + datetime.timedelta(days=n), "population": people, "happiness": happiness, "paused": paused}
+
+
+STATUS = """city=X 2 date=2027-05-06 paused={paused} speed=3 building=Allowed money=49972 weekly-balance=-16
+population=440 happiness=70 unemployment%=10 crime=0
+demand residential=28 commercial=8 workplace=68
+electricity used/capacity={used}/15760 water=1/100 sewage=1/100 garbage=0/0 landfill=0/0"""
+
+
+class SettleTest(unittest.TestCase):
+    def test_a_status_is_read_with_its_signs_and_reason_for_standing_still(self):
+        r = town.reading(STATUS.format(paused="by-a-game-window", used=1))
+        self.assertEqual((r["weekly-balance"], r["money"], r["unemployment%"], r["workplace"], r["paused"]), (-16, 49972, 10, 68, "by-a-game-window"))
+
+    def test_stable_means_people_stopped_streaming_in_and_are_no_less_happy(self):
+        self.assertTrue(town.is_stable([day(0), day(21, 102)]))
+        self.assertFalse(town.is_stable([day(0), day(20, 100)]), "too short to know")
+        self.assertFalse(town.is_stable([day(0), day(21, 120)]), "still filling")
+        self.assertFalse(town.is_stable([day(0), day(21, 100, 60)]), "happiness fell")
+        self.assertTrue(town.is_stable([day(0, 100), day(20, 200), day(41, 202)]), "only the last weeks count")
+
+    def test_trouble_is_named_before_anything_else(self):
+        seen = [day(0), day(60, 500, paused="by-a-game-window")]
+        self.assertIn("trouble: blackout", town.why_stop(seen, ["blackout"], 8, 440))
+        self.assertIn("window", town.why_stop(seen, [], 8, 440))
+        self.assertIn("500 people", town.why_stop([day(0), day(5, 500)], [], 8, 440))
+        self.assertIsNone(town.why_stop([day(0), day(5)], [], 8, 440))
+
+    def play(self, statuses):
+        sent, left = [], list(statuses)
+
+        def send(lines, root=None, timeout=0):
+            sent.extend(lines)
+            if lines[0] == "status" and not left:
+                raise city.Unreachable("the city was closed")
+            return [("ok", left.pop(0)) if line == "status" else ("ok", "") for line in lines]
+
+        for patch in (mock.patch.object(city, "send", send), mock.patch.object(city, "warnings", lambda: []), mock.patch.object(town.time, "sleep")):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return sent
+
+    def test_settle_stops_the_clock_at_new_trouble_but_not_at_the_old(self):
+        calm, tight = STATUS.format(paused="False", used=100), STATUS.format(paused="False", used=15000)
+        sent = self.play([calm, calm, tight])
+        self.assertIn("trouble: electricity", town.settle())
+        self.assertEqual(sent[-1], "time 0")
+        self.play([tight, tight, STATUS.format(paused="by-a-game-window", used=15000)])
+        said = town.settle()
+        self.assertIn("window", said)
+        self.assertIn("known before: electricity", said)
+
+    def test_one_fire_does_not_stop_the_city_but_a_spreading_one_does(self):
+        calm, window = STATUS.format(paused="False", used=100), STATUS.format(paused="by-a-game-window", used=100)
+        for fires, reason in ((1, "window"), (3, "trouble: 3 building")):
+            self.play([calm, window])
+            seen = iter([[], ["building 1 | House | 0,0 | Fire"] * fires])
+            with mock.patch.object(city, "warnings", lambda: next(seen)):
+                self.assertIn(reason, town.settle())
+
+    def test_settle_never_leaves_the_clock_running_after_an_error(self):
+        sent = self.play([STATUS.format(paused="False", used=100)])
+        with self.assertRaises(city.Unreachable):
+            town.settle()
+        self.assertEqual(sent[-1], "time 0")
 
 
 if __name__ == "__main__":

@@ -147,6 +147,7 @@ namespace ClaudeBridge
             Observe("history", delegate(Args a) { return Vitals.History(); });
             Observe("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
             Observe("resources", delegate(Args a) { return s.Land.Resources(a.Choice<Land.Resource>(0), a.Area(1), a.Option("step", 120f)); });
+            Observe("current", delegate(Args a) { return s.Land.Current(a.Point(0), a.Option("reach", 300f)); });
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });
             Observe("test-road", delegate(Args a) { return Network(a, true); });
             Observe("test-place", delegate(Args a) { return Place(a, true); });
@@ -287,10 +288,13 @@ namespace ClaudeBridge
         private static string List<T>(SortedDictionary<string, T> all, Args a) where T : PrefabInfo
         {
             string filter = a.Word(0, "").ToLowerInvariant();
+            bool buildable = a.Agreed("unlocked");
             return Rows("name | service | cost | state", delegate(Action<string> row)
             {
                 foreach (KeyValuePair<string, T> e in all)
                 {
+                    // Raised and sunken forms of a road carry no milestone of their own, so they look unlocked before the road itself is.
+                    if (buildable && (!Catalogue.Unlocked(e.Value) || Catalogue.IsForm(e.Key))) continue;
                     string service = e.Value.GetService() + "/" + e.Value.GetSubService();
                     if (e.Key.ToLowerInvariant().Contains(filter) || service.ToLowerInvariant().Contains(filter))
                         row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked"));

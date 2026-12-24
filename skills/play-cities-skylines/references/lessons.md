@@ -1,6 +1,6 @@
 # Lessons from live play
 
-From one rural town that grew from nothing to 2,800 people, December 2026, game 1.21.2-f5.
+From a rural town that grew from nothing to 2,800 people and a river city begun with this skill, December 2026, game 1.21.2-f5.
 
 Each entry says how we know: **live** (seen in the running game), **code** (read in the decompiled game,
 not yet tried), **saves** (measured in a player's saved cities) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
@@ -10,6 +10,19 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   only came up when roads already stood. The player asked for a conversation and a plan first. (live)
 - Show and ask inside the game. A map sent to the terminal made the player switch windows, which they had asked to avoid. (live)
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
+
+- Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
+  `street` now leaves the way on free; when you zone by hand, do the same. (live)
+
+## A new map
+- Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
+- Build everything a quarter needs while time stands still, and zone last. A city begun this way reached 440 people in 19 weeks without a
+  blackout; the earlier one had two. (live)
+- Keep the price of one turbine in the bank, also when something else is urgent. A police station bought with that reserve left five houses
+  without power in the first cold week. A budget of 150% carried the city until the turbine could be paid. (live)
+- Electricity runs short first in a small city: 630 people and their factories used 21 MW, nearly three turbines, when water was at 15%. (live)
+- Zone work in portions too. 260 cells of factories at once stood without workers for weeks. (live)
+- Raised, bridge and tunnel forms of roads look unlocked from the start. Ask for `networks unlocked=yes`, which leaves them out. (live)
 
 ## Power
 - A power line does not feed a building because it comes near it. The end pole must stand in the same 38 m grid cell
@@ -27,6 +40,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Before testing that something is refused, make sure that a success would do no harm. The player may unlock building at any
   moment, also between two commands. (live)
 - Leave room for squares and parks before zoning a street. Once homes stand on both sides, nothing fits any more. (live)
+- A plot kept for a park, a school or a station needs its own street frontage. Three plots kept in the middle of blocks were useless when the parks
+  unlocked, because homes held every street around them. Short gravel lanes saved them, but only small parks fitted: the ordinary park
+  takes about 64 m. (live)
 - Put a fire house near a remote hamlet from the start. The first farms burned because the only one was across town. (live)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
@@ -34,14 +50,20 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   reading, and add power at about 80% of it. Waiting until use passed capacity caused two blackouts. (live)
 - Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
-- Cold weather raises power use, because buildings heat with electricity unless heating is provided. At 7 C use rose from
-  26,128 to 31,024 in five days while the population grew only 3%. Leave room for winter. (live + manual)
+- Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
+  degree. Use rose 19% in five days in one city, and 29% in four days in another, at 1,200 people, while the wind also fell: five turbines gave 37 MW one week and
+  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` counts the cold. (live + code)
 - Short of power and cash? Raising the electricity budget to 120% took capacity from 26,480 to 30,720 within days. It
   raises running costs, so treat it as a bridge to the next turbine. (live)
 
 ## Water and sewage
 - A sewage outlet reads capacity 0 until its tank has filled once. That is a start-up state, not a fault. (live + code)
 - Pipes snap to a pump or outlet when the line ends on the building. (live)
+- Find out which way the river runs before placing either: `current X Z`, or the arrows in the Water view. In one city the map suggested the
+  wrong way, and people would have drunk what they drained. Pump upstream, outlet downstream, with the city between them. (live)
+- A pipe serves about 90 m to each side. Measure to the houses on the far side of the last street, not to the street: three buildings 100 m from
+  a pipe stayed dry. With streets 80 m apart every second one needs a pipe. The Water view shows the reach before anything is zoned. (live)
+- Two pipes cannot cross in one piece, just like streets: lay two parts that meet on the old one. (live)
 
 ## Roads and zones
 - Two one-way highway ends can both join one two-way road; the game sorts out the lane directions. (live)
@@ -93,7 +115,8 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   before time runs. (live)
 - A power line at the edge of a new quarter is not enough at first. Young houses stand too far apart to pass power on; 19
   buildings went without for weeks until the gaps had filled. Better: a line through the middle of the blocks before zoning
-  (not tried yet). Join it to a pole that stands: one a few metres beside it carries nothing. (live)
+  did it: in the next city 65 people moved into a new quarter without one power warning. Join the line to a pole that stands: one a few
+  metres beside it carries nothing. (live)
 - A street cannot be drawn across another one in one piece (`ObjectCollision`). Build it in two parts that meet there. Test a
   layout again street by street while building, because each new one changes what the next may touch. (live)
 - A straight row needs about 80 m to the next road for houses back to back; beside a curve it soon runs too close. (live)
@@ -113,6 +136,11 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
+- Run anything that takes long, above all `settle`, in the background. A command in the foreground holds back the player's messages and
+  the alarms until it ends. The player pointed this out. (live)
+- A mouse that rests at the edge of the screen scrolls the view away within a second. `shot` and `overlay` aim again in the moment of the picture;
+  a bare `look` followed by `shot` may show another place. (live)
+- The map that `show` opens hides the city in your own pictures too. Close it with `picture` before you take one. (live)
 - A player's old saves are the best teacher of their style. They can be read without the game, by running the game's own loading
   code on them (`growth.py`), and that takes seconds for a dozen cities. What a growing city must keep true, and how one player does it: `growing.md`. (saves)
 - Compare a finding with random spots before believing it. Many stations stood on free land, but so does part of any quarter; only the

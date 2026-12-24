@@ -108,6 +108,19 @@ class ClientTest(unittest.TestCase):
             city.overlay("Electricity", 0, 0, root=self.root)
         self.assertEqual((seen[0], seen[-1]), ("overlay Electricity", "overlay None"))
 
+    def test_the_view_is_aimed_again_in_the_same_moment_as_the_shot(self):
+        batches = []
+
+        def answer(lines):
+            batches.append(lines)
+            if "shot" in lines:
+                (self.root / "shots" / "a.png").write_bytes(b"png")
+            return "\n".join("ok\tfile=a.png" for _ in lines)
+
+        self.game(answer, requests=2)
+        city.shot(5, 6, root=self.root)
+        self.assertEqual([line.split()[0] for line in batches[-1]], ["look", "shot"])
+
     def test_a_city_larger_than_one_listing_is_read_completely(self):
         town = [(i, 100 * i - 4800, 70 * i - 4800) for i in range(1, 96)]
 
