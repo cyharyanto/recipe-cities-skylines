@@ -16,7 +16,7 @@ import ear
 
 EVERY = 20              # seconds
 # When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
-WAKE = {"full": 85, "many": 3, "fires": 1, "cash": 3000}
+WAKE = {"full": 85, "many": 3, "fires": 1, "cash": 3000, "without": []}
 GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
 
@@ -33,12 +33,18 @@ def choose(folder, words):
     new = {}
     for word in words:
         name, _, value = word.partition("=")
-        if name not in WAKE or not value.isdecimal():
-            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY")
-        new[name] = int(value)
+        if name == "without":   # capacities that may be full in this city, because something else takes the rest
+            new[name] = [k for k in value.split(",") if k]
+            strange = [k for k in new[name] if k not in checkup.PER_HEAD]
+            if strange:
+                raise ValueError(f"not known: {', '.join(strange)}. It can leave out {', '.join(checkup.PER_HEAD)}")
+        elif name in WAKE and value.isdecimal():
+            new[name] = int(value)
+        else:
+            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,...")
     now = {**chosen(folder), **new}
     (folder / "wake").write_text(json.dumps(now))
-    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now)
+    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "")
 
 
 def troubles(status, warnings, active, stats="", wake=WAKE):
@@ -50,7 +56,7 @@ def troubles(status, warnings, active, stats="", wake=WAKE):
         if name in checkup.PER_HEAD:
             limits.setdefault(name, pair)
     for name, (used, capacity) in limits.items():
-        if used and capacity and used / capacity > limit(name):
+        if name not in wake["without"] and used and capacity and used / capacity > limit(name):
             found[name] = f"{checkup.PER_HEAD[name]} at {100 * used // capacity}% of capacity ({used} of {capacity})"
     money = re.search(r"money=(-?\d+)", status)
     if money and int(money.group(1)) < wake["cash"]:

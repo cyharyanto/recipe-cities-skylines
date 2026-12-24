@@ -44,7 +44,11 @@ class HealthTest(unittest.TestCase):
             health.choose(folder, ["fires=3"])
             wake = health.chosen(folder)
             self.assertEqual([len(troubles(ROOM.replace("9000", "90000"), ["Fire"] * n, {}, wake=wake)) for n in (1, 2, 3)], [0, 0, 1])
-            for slip in ("ful=9", "cash=", "--help"):
+            health.choose(folder, ["without=garbage-processing"])
+            full = "name used capacity\ngarbage-processing 62352 24000\njails 99 100"
+            self.assertEqual(list(troubles(ROOM.replace("9000", "90000"), [], {}, full, health.chosen(folder))), ["jails"])
+            health.choose(folder, ["without="])
+            for slip in ("ful=9", "cash=", "--help", "without=garbage"):
                 self.assertRaises(ValueError, health.choose, folder, ["many=9", slip])
             self.assertEqual(health.chosen(folder), wake)
         self.assertEqual(list(troubles(ROOM.replace("50/100", "90/100"), [], {}, wake=wake)), ["money"])
