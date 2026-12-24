@@ -86,6 +86,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
 - What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
   new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- A new quarter can lack a service without any warning. One stood for eleven weeks without fire cover, 800 m from the only fire house; the game shows it only in the `FireSafety`
+  view. Look at the service views (`FireSafety`, `Health`, `CrimeRate`, `Education`) of each new quarter before its homes are zoned. (live)
+- A helper knows only what it is told. The city doctor advised a second source of power that had stood for weeks, because the brief did not mention it. Write what
+  was built into the brief at once. (live)
 - A warning that "needs time" needs a look at its cause first. The player asked for that, and the cause was another one. (live)
 
 ## Time, money and unlocks

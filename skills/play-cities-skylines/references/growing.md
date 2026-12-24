@@ -13,7 +13,7 @@ reads the saves of the player you are with. Their own habits come before these.
 
 **Must hold:** from the first day, whoever moves in has water, power, a way to the rest of the city, and the services the city has unlocked.
 
-**How to tell:** `problems` lists nothing in the new quarter while it fills. The `Water` and `Electricity` overlays reach every street before it is zoned.
+**How to tell:** `problems` lists nothing in the new quarter while it fills. The `Water` and `Electricity` overlays reach every street before it is zoned. `FireSafety` shows green streets there too: a quarter without fire cover gives no warning until it burns.
 
 **What breaks it:** zoning first and connecting later; services that follow only after complaints.
 
