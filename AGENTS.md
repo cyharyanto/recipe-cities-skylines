@@ -10,7 +10,10 @@ These rules apply to every agent that plays with this recipe or changes it, in a
 Files, commit messages, pull requests, issues and logs are public and permanent.
 
 - A player's own cities stay with them: briefs, proposals, pictures, saves, names. Git ignores `cities/` for that reason. Bring only the generic lesson and made-up examples here. The exception is `docs/images/`: a few screenshots for the README, each looked at for private details and shared with the player's yes.
-- The game's files and texts are not ours. Never add them, decompiled code included. Summarise in our own words.
+- The game's files and texts are not ours. Never add them, and never code taken from them. Summarise in our own words.
+- Nobody who uses this recipe has to take the game apart. No script, page or agent here asks for it, does it, or names a program for it; `scripts/check.sh` refuses such a step. The mod
+  works through the game's modding interface and the libraries that every mod is compiled against. Whether you may look further yourself is between you and the game's
+  [user agreement](https://legal.paradoxplaza.com/eula) and your local law. It allows making and sharing mods free of charge, so this recipe stays free.
 - No personal paths, names, credentials or tokens.
 - Credit the human author only. No "generated with" lines and no AI co-author trailers.
 

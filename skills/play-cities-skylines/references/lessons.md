@@ -2,7 +2,7 @@
 
 From a rural town that grew from nothing to 2,800 people and a river city begun with this skill, December 2026, game 1.21.2-f5.
 
-Each entry says how we know: **live** (seen in the running game), **code** (read in the decompiled game,
+Each entry says how we know: **live** (seen in the running game), **code** (known from how the game works inside,
 not yet tried), **saves** (measured in a player's saved cities) or **csbridge** (that project's `docs/LESSONS.md`, not checked by us).
 
 ## Planning
