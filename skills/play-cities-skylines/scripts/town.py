@@ -215,11 +215,25 @@ def comes_to(point, net, reach=4):
     return any(name == net for _, name, *_ in city.listing("map-roads", (x - reach, z - reach, x + reach, z + reach)))
 
 
+AT_ONCE = 16   # tests in one message: quick for the game, and few are wasted when an early one fits
+
+
+def tried(lines):
+    """Tests one line after the other and gives (number, outcome, text) for each. An older mod skips what follows a refusal; that is asked again."""
+    start = 0
+    while start < len(lines):
+        for outcome, text in city.send(lines[start:start + AT_ONCE]):
+            if outcome == "skipped":
+                break
+            yield start, outcome, text
+            start += 1
+
+
 def first(command, spots, build=True):
     """Builds at the first spot that the game accepts, and says why it passed over the others."""
     said = []
-    for x, z in spots:
-        (outcome, text), = city.send([f"test-{command} {x:g} {z:g}"])
+    for n, outcome, text in tried([f"test-{command} {x:g} {z:g}" for x, z in spots]):
+        x, z = spots[n]
         said.append(f"{x:g},{z:g}: {text}")
         if outcome == "ok":
             if build:
@@ -236,8 +250,9 @@ def best_sites(building, kind, area, count=3, apart=70):
     if outcome != "ok":
         raise Stopped(text)
     values, found = grid_values(text), []
-    for spot in spread_best(values, count * 8, apart):
-        (outcome, text), = city.send([f'test-place "{building}" {spot[0]:g} {spot[1]:g}'])
+    spots = spread_best(values, count * 8, apart)
+    for n, outcome, text in tried([f'test-place "{building}" {x:g} {z:g}' for x, z in spots]):
+        spot = spots[n]
         if outcome == "ok":
             found.append(f"{spot[0]:g},{spot[1]:g} {kind}={values[spot]:g} {text}")
             if len(found) == count:
@@ -272,11 +287,9 @@ def land(step=160):
 def price(lines):
     """What a plan costs, once and every week, asked from the game piece by piece. It lists every refusal instead of stopping at the first."""
     total, weekly, refused, tested = 0, 0.0, [], 0
-    for line in lines:
-        if line.split()[0] not in ("road", "place"):
-            continue   # zoning is free, and the rest has no test
-        tested += 1
-        (outcome, text), = city.send(["test-" + line])
+    pieces = [line for line in lines if line.split()[0] in ("road", "place")]   # zoning is free, and the rest has no test
+    for n, outcome, text in tried(["test-" + line for line in pieces]):
+        line, tested = pieces[n], tested + 1
         cost = re.search(r"cost=(\d+)", text)
         if outcome == "ok" and cost:
             total += int(cost.group(1))
@@ -333,12 +346,11 @@ def wire(points, net="Power Line"):
     """
     starts, stood, cost = poles_at(points[0], net) or around(points[0], 16), [], 0
     for goal in points[1:]:
-        for start, to in ((s, t) for t in around(goal) for s in starts):
-            if math.dist(start, to) < 24:
-                continue
-            leg = '"{}" {:g} {:g} {:g} {:g}'.format(net, *start, *to)
-            (outcome, text), = city.send(["test-road " + leg])
+        ways = [(s, t) for t in around(goal) for s in starts if math.dist(s, t) >= 24]
+        legs = ['"{}" {:g} {:g} {:g} {:g}'.format(net, *s, *t) for s, t in ways]
+        for n, outcome, text in tried(["test-road " + leg for leg in legs]):
             if outcome == "ok":
+                (start, to), leg = ways[n], legs[n]
                 break
         else:
             raise Stopped(f"no way found to {goal[0]:g},{goal[1]:g}; the line stands up to {stood[-1] if stood else 'nowhere'}. "

@@ -54,11 +54,14 @@ namespace ClaudeBridge
         /// <summary>The words are the mod's, so the player always knows what a yes gives.</summary>
         public Question AskForTheScreen()
         {
-            Question q = new Question("May I control the screen in this game? I would move the camera, open the game's views and windows, and take pictures of them. The button that stops me takes this back too.",
+            Question q = new Question("May I control the screen in this game? I would move the camera, open the game's views and windows, and take pictures of them. You can take it back at any time with the button in this box.",
                 new string[] { "Yes, you may control the screen", "No, leave my screen to me" }, false);
             q.Answered = delegate { screen = q.Ticked(0); };
             return q;
         }
+
+        /// <summary>The player takes back the screen alone; building stays as it is.</summary>
+        public void TakeScreenBack() { screen = false; }
 
         public void Revoke(string why)
         {
@@ -116,7 +119,7 @@ namespace ClaudeBridge
         public Session()
         {
             Tools = new GameTools(Catalogue);
-            Transit = new Transit();
+            Transit = new Transit(Catalogue);
             Land = new Land(Catalogue);
             Census = new Census(Catalogue);
             Chat = new Chat(mailbox);
@@ -222,8 +225,9 @@ namespace ClaudeBridge
         {
             LastOk = ok;
             LastText = text;
+            bool asks = Next.TrimStart().StartsWith("test-", StringComparison.Ordinal);   // a test changes nothing, so nothing behind it can depend on it
             results.Add((ok ? "ok\t" : "refused\t") + text.Replace("\r", "").Replace("\n", "\\n"));
-            if (!ok) stopped = true;
+            if (!ok && !asks) stopped = true;
         }
 
         public string Report()

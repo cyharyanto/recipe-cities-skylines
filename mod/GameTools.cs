@@ -53,6 +53,8 @@ namespace ClaudeBridge
         public readonly SortedDictionary<string, NetInfo> Networks = new SortedDictionary<string, NetInfo>(StringComparer.OrdinalIgnoreCase);
         public readonly SortedDictionary<string, BuildingInfo> Buildings = new SortedDictionary<string, BuildingInfo>(StringComparer.OrdinalIgnoreCase);
         public readonly SortedDictionary<string, TreeInfo> Trees = new SortedDictionary<string, TreeInfo>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The kinds of line that a player can draw, by the two rules of the game's build menu. Several kinds can share one type: city buses and the coaches between cities are both "Bus", and no city depot serves a coach.</summary>
+        public readonly List<TransportInfo> Lines = new List<TransportInfo>();
         private readonly Dictionary<PrefabInfo, string> names = new Dictionary<PrefabInfo, string>();
 
         private readonly Dictionary<PrefabInfo, bool> forms = new Dictionary<PrefabInfo, bool>();
@@ -103,6 +105,13 @@ namespace ClaudeBridge
                 if (t == null) continue;
                 names[t] = t.name;
                 if ((t.m_availableIn & ItemClass.Availability.Game) != 0) Trees[t.name] = t;
+            }
+            for (uint i = 0; i < PrefabCollection<TransportInfo>.LoadedCount(); i++)
+            {
+                TransportInfo l = PrefabCollection<TransportInfo>.GetLoaded(i);
+                if (l == null) continue;
+                names[l] = l.name;
+                if ((l.m_pathVisibility & ItemClass.Availability.Game) != 0 && l.m_placementStyle == ItemClass.Placement.Manual) Lines.Add(l);
             }
         }
 

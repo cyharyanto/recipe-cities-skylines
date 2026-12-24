@@ -13,33 +13,29 @@ namespace ClaudeBridge
     public class Transit
     {
         private const float StreetReach = 40f, StationReach = 200f;
+        private readonly Catalogue catalogue;
         private readonly TransportTool tool;
         private readonly ToolController controller;
 
-        public Transit()
+        public Transit(Catalogue catalogue)
         {
+            this.catalogue = catalogue;
             tool = ToolsModifierControl.GetTool<TransportTool>();
             controller = ToolsModifierControl.toolController;
         }
 
         private struct Stop { public Vector3 At; public bool Fixed; }
 
-        private static TransportInfo Kind(TransportInfo.TransportType type)
+        private TransportInfo Kind(TransportInfo.TransportType type)
         {
-            // Several kinds can share one type: city buses and coaches between cities are both "Bus". A player can draw only those that the game places by hand; the others belong to stations, and no depot serves them.
-            List<TransportInfo> kinds = new List<TransportInfo>();
-            for (uint i = 0; i < PrefabCollection<TransportInfo>.LoadedCount(); i++)
-            {
-                TransportInfo one = PrefabCollection<TransportInfo>.GetLoaded(i);
-                if ((object)one != null && one.m_transportType == type && one.m_placementStyle == ItemClass.Placement.Manual) kinds.Add(one);
-            }
+            List<TransportInfo> kinds = catalogue.Lines.FindAll(delegate(TransportInfo k) { return k.m_transportType == type; });
             if (kinds.Count > 1)
             {
                 List<TransportInfo> served = kinds.FindAll(Served);
                 if (served.Count > 0) kinds = served;
             }
             if (kinds.Count == 0) throw new Refusal("this game has no " + type + " lines that a player can draw");
-            if (kinds.Count > 1) throw new Refusal("this game has several kinds of " + type + " lines, and no building here tells which one is meant: " + string.Join(", ", kinds.ConvertAll<string>(delegate(TransportInfo k) { return k.name; }).ToArray()));
+            if (kinds.Count > 1) throw new Refusal("this game has several kinds of " + type + " lines, and no building here tells which one is meant: " + string.Join(", ", kinds.ConvertAll<string>(delegate(TransportInfo k) { return catalogue.NameOf(k); }).ToArray()));
             TransportInfo info = kinds[0];
             if (!Catalogue.Unlocked(info)) throw new Refusal(type + " lines are not unlocked in this city yet");
             return info;
@@ -73,9 +69,9 @@ namespace ClaudeBridge
                     if (Vector3.SqrMagnitude(stops[j].At - stop.At) < 6.25f) throw new Refusal("stops " + (j + 1) + " and " + (i + 1) + " come to the same place; put one on the other side of the street");
                 stops.Add(stop);
             }
-            StringBuilder where = new StringBuilder("kind=" + info.name + " stops at");
+            StringBuilder where = new StringBuilder("kind=" + catalogue.NameOf(info) + " stops at");
             foreach (Stop s in stops) where.Append(" " + Text.N(s.At.x) + "," + Text.N(s.At.z));
-            string cost = " upkeep=" + GameTools.Weekly(info.m_maintenanceCostPerVehicle * 100) + " a vehicle";
+            string cost = " upkeep=" + GameTools.Weekly(info.m_maintenanceCostPerVehicle * 100) + " a vehicle" + (Served(info) ? "" : "\nNOTE: no building here sends vehicles of this kind, so nobody would be picked up. Build its depot or station first.");
             if (test) return where + cost;
 
             TransportManager lines = Singleton<TransportManager>.instance;
@@ -100,7 +96,7 @@ namespace ClaudeBridge
             return "removed";
         }
 
-        private static bool Shown(TransportLine l) { return (l.m_flags & TransportLine.Flags.Created) != 0 && (l.m_flags & (TransportLine.Flags.Temporary | TransportLine.Flags.Hidden)) == 0; }
+        private static bool Shown(TransportLine l) { return (l.m_flags & TransportLine.Flags.Created) != 0 && (l.m_flags & TransportLine.Flags.Temporary) == 0; }   // a line that the player only hid from the map still runs
 
         public string Lines()
         {
@@ -128,17 +124,17 @@ namespace ClaudeBridge
                     if (stop == l.m_stops) break;
                 }
                 int vehicles = l.CountVehicles((ushort)id);
-                t.Append("\n" + id + " | " + l.Info.name + " | " + l.m_lineNumber + " | " + count + " | " + vehicles + " | "
+                t.Append("\n" + id + " | " + catalogue.NameOf(l.Info) + " | " + l.m_lineNumber + " | " + count + " | " + vehicles + " | "
                     + (l.m_passengers.m_residentPassengers.m_averageCount + l.m_passengers.m_touristPassengers.m_averageCount) + " | " + waiting + " | " + Text.N(l.m_totalLength) + " | "
-                    + State((l.m_flags & TransportLine.Flags.Complete) != 0, failed, searching, vehicles));
+                    + State((l.m_flags & TransportLine.Flags.Complete) != 0, failed, searching, vehicles, (l.m_flags & (TransportLine.Flags.DisabledDay | TransportLine.Flags.DisabledNight)) == (TransportLine.Flags.DisabledDay | TransportLine.Flags.DisabledNight)));
             }
             return t.ToString();
         }
 
         /// <summary>The first thing that keeps a line from running, or "running".</summary>
-        public static string State(bool complete, bool failed, bool searching, int vehicles)
+        public static string State(bool complete, bool failed, bool searching, int vehicles, bool off)
         {
-            return !complete ? "not closed" : failed ? "no way between two stops" : searching ? "finding its way" : vehicles == 0 ? "no vehicles: it needs a depot that can reach it, and time" : "running";
+            return off ? "switched off by day and night" : !complete ? "not closed" : failed ? "no way between two stops" : searching ? "finding its way" : vehicles == 0 ? "no vehicles: it needs a depot that can reach it, and time" : "running";
         }
 
         private Stop Find(TransportInfo info, Vector2 point, int number)

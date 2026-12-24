@@ -139,7 +139,7 @@ commands said ok.
 
 1. **Say** in one or two sentences what you are about to do: `scripts/city.py say "..."`. The box is small.
 2. **Test** the uncertain parts first with `test-road` and `test-place`. They cost nothing.
-3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
+3. **Build** one coherent piece. A plan stops at the first building command that is refused, so read how many of them ran. A refused `test-` does not stop it, so test in one call and build in the next.
 4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
    First decide what the land around the step is for, from the brief, the plan and a picture: which street goes on later and which one ends here, where a park, a station or a railway will come, what
    stays free and why. Zone around that, and use `scripts/city.py keep` for every street that goes on. Zoning is easy to undo until time runs, so look once more before it does: does anything close a way that the city of later needs?

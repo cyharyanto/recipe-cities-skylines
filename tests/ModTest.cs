@@ -59,6 +59,16 @@ public static class ModTest
         Is("still water has no direction", Land.Heading(UnityEngine.Vector2.zero).Contains("stands still"));
         Is("a road's raised and sunken forms are found where the game links them", Catalogue.FormFields(typeof(RoadAI)).Count >= 4 && Catalogue.FormFields(typeof(TrainTrackAI)).Count >= 4 && Catalogue.FormFields(typeof(PowerLineAI)).Count == 0);
 
+        Batch asks = new Batch("id", new List<string>(new string[] { "test-place A 1 2", "test-road B 1 2 3 4", "place A 1 2", "road B 1 2 3 4" }));
+        asks.Record(false, "no"); asks.Record(false, "no");
+        Is("a refused test lets the next one run", !asks.Finished);
+        asks.Record(false, "no");
+        Is("a refused building stops what follows", asks.Finished && asks.Report().Contains("skipped"));
+
+        Is("a line that is switched off says so first", Transit.State(true, false, false, 0, true).StartsWith("switched off"));
+        Is("park policies are told from the others", Land.ForParks(DistrictPolicies.Policies.MainPark)
+            && !Land.ForParks(DistrictPolicies.Policies.Forest) && !Land.ForParks(DistrictPolicies.Policies.SmokeDetectors));
+
         Place usual = new Place(10f, 70f, 420f, 300f), far = new Place(3000f, 2000f, 900f, 700f);
         Is("the box keeps its place and size", Place.Parse(far.ToString(), usual).Equals(far));
         Is("a damaged file gives the usual box", Place.Parse("1 2 x 4", usual).Equals(usual) && Place.Parse(null, usual).Equals(usual) && Place.Parse("1 2 NaN 4", usual).Equals(usual));
@@ -95,8 +105,8 @@ public static class ModTest
         Is("a long answer gets a second line", Card.Lines(10, 300f) == 1 && Card.Lines(80, 250f) > 1);
         Is("upkeep reads as the game shows it", GameTools.Weekly(20000) == "32" && GameTools.Weekly(200) == "0.32");
 
-        Is("a line names the first thing that keeps it from running", Transit.State(false, true, true, 0) == "not closed" && Transit.State(true, true, false, 3).StartsWith("no way")
-            && Transit.State(true, false, true, 0).StartsWith("finding") && Transit.State(true, false, false, 0).Contains("depot") && Transit.State(true, false, false, 2) == "running");
+        Is("a line names the first thing that keeps it from running", Transit.State(false, true, true, 0, false) == "not closed" && Transit.State(true, true, false, 3, false).StartsWith("no way")
+            && Transit.State(true, false, true, 0, false).StartsWith("finding") && Transit.State(true, false, false, 0, false).Contains("depot") && Transit.State(true, false, false, 2, false) == "running");
 
         Activity act = new Activity();
         Is("with nothing said it waits for the player", act.Line(0f, true) == "Waiting for you.");
@@ -153,6 +163,8 @@ public static class ModTest
         may = view.AskForTheScreen(); may.Tick(0); may.Answered();
         Is("only the click on yes gives the screen, and it does not allow building", view.Screen && view.State == PermissionState.Locked);
         view.Revoke("stopped");
+        may = view.AskForTheScreen(); may.Tick(0); may.Answered(); view.TakeScreenBack();
+        Is("the screen can be taken back alone, also while building is locked", !view.Screen && view.State == PermissionState.Locked);
         Is("the button that stops takes the screen back too", !view.Screen);
 
         string known = Refused(delegate { c.Run("nonsense"); });

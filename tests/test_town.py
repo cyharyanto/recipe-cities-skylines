@@ -112,6 +112,25 @@ class TownTest(unittest.TestCase):
         town.first('place "Regular Park"', [(1, 2), (5, 6), (7, 8)])
         self.assertEqual([b[0] for b in sent if not b[0].startswith("test-")], ['place "Regular Park" 5 6'])
 
+    def test_every_spot_is_tested_once_whether_or_not_the_mod_stops_at_a_refusal(self):
+        for stops in (True, False):
+            asked, messages = [], []
+            def send(lines, *_, **__):
+                messages.append(lines)
+                out = []
+                for line in lines:
+                    if stops and out and out[-1][0] != "ok":
+                        out.append(("skipped", ""))
+                        continue
+                    asked.append(line)
+                    out.append(("ok", "cost=1") if line.endswith(" 9") or line.endswith(" 5") else ("refused", "no"))
+                return out
+            with mock.patch.object(city, "send", send):
+                got = [(n, outcome) for n, outcome, _ in town.tried([f"test-x {i}" for i in range(20)])]
+            self.assertEqual([n for n, outcome in got if outcome == "ok"], [5, 9])
+            self.assertEqual(asked, [f"test-x {i}" for i in range(20)])
+        self.assertEqual(len(messages), 2)   # the newer mod answers sixteen at a time
+
     def test_sites_are_the_strongest_that_fit_and_nothing_is_built(self):
         wind = "columns x from 0 every 100\nz=100: 10 90 0\nz=0: 50 80 70"
         sent = self.play(lambda line: ("ok", wind) if line.startswith("resources") else

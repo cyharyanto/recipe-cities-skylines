@@ -33,6 +33,7 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
 - One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
   outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
+- Say that something works when you saw it work, not when the game accepted it. The player was told that the first bus line ran before any bus had come. (live)
 - When something that looks right does nothing, read the game's own log (`output_log.txt` in `Cities_Data`) early: it named the wrong kind of line at once, after a long search through causes that were all in order. It also lists the mods that are loaded. (live)
 - A line whose stops wait and that has no vehicle after a week will not get one by waiting. Remove it, because the people at its stops go on waiting. (live)
 - People choose a way by what it costs them in time, so one bus line can be packed while another drives empty. Judge each line by itself, not transport as a whole. (the player)

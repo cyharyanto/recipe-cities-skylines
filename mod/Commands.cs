@@ -139,15 +139,16 @@ namespace ClaudeBridge
             Observe("status", Status);
             Observe("tiles", Tiles);
             Observe("survey", Survey);
-            Observe("networks", delegate(Args a) { return List(s.Catalogue.Networks, a); });
-            Observe("buildings", delegate(Args a) { return List(s.Catalogue.Buildings, a); });
+            // These lists say what a locked thing waits for, and the game puts that into words only on the main thread.
+            ObserveMain("networks", delegate(Args a) { return List(s.Catalogue.Networks, a); });
+            ObserveMain("buildings", delegate(Args a) { return List(s.Catalogue.Buildings, a); });
             Observe("map-roads", MapNetworks);
             Observe("map-buildings", MapBuildings);
             Observe("problems", Problems);
             Observe("loans", Loans);
             Observe("stats", delegate(Args a) { return Vitals.Now(); });
             Observe("history", delegate(Args a) { return Vitals.History(); });
-            Observe("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
+            ObserveMain("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
             Observe("map-people", delegate(Args a) { return Rows(Census.PeopleHeader, delegate(Action<string> row) { s.Census.People(a.Area(0), row); }); });
             Observe("map-traffic", delegate(Args a) { return Rows(Census.TrafficHeader, delegate(Action<string> row) { s.Census.Traffic(a.Area(0), (int)a.Option("least", 0f), row); }); });
             Observe("reach", delegate(Args a) { ImmaterialResourceManager.Resource kind = a.Choice<ImmaterialResourceManager.Resource>(0);
@@ -441,8 +442,12 @@ namespace ClaudeBridge
             ItemClass.Service s = a.Choice<ItemClass.Service>(0);
             if (ItemClass.GetPublicServiceIndex(s) == -1) throw new Refusal(s + " has no budget");
             int percent = a.Whole(1, 50, 150);
-            Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, false);
-            Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, true);
+            foreach (bool night in new bool[] { false, true })
+            {
+                Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, night);
+                // The player's one slider moves both.
+                if (s == ItemClass.Service.FireDepartment) Singleton<EconomyManager>.instance.SetBudget(ItemClass.Service.Disaster, ItemClass.SubService.None, percent, night);
+            }
             return s + " budget=" + percent + "%";
         }
 
@@ -499,7 +504,8 @@ namespace ClaudeBridge
             int bank = a.Whole(0, 1, Banks.Length) - 1;
             EconomyManager.Loan running;
             if (!Singleton<EconomyManager>.instance.GetLoan(bank, out running) || running.m_length == 0) throw new Refusal("no loan is running at that bank");
-            if (Singleton<EconomyManager>.instance.LastCashAmount < running.m_amountLeft) throw new Refusal("NotEnoughMoney, owed=" + GameTools.Money(running.m_amountLeft));
+            // Asked as the Loans tab asks: the bank would keep a payment that is too small, and the loan with it. The cash that is shown lags behind the real one.
+            if (Singleton<EconomyManager>.instance.PeekResource(EconomyManager.Resource.LoanAmount, running.m_amountLeft) != running.m_amountLeft) throw new Refusal("NotEnoughMoney, owed=" + GameTools.Money(running.m_amountLeft));
             Steps.Finish(Singleton<EconomyManager>.instance.PayLoanNow(bank), "the loan was not cleared");
             return "repaid=" + GameTools.Money(running.m_amountLeft);
         }

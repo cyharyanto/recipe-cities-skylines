@@ -33,7 +33,7 @@
   city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]     the best spots for it; builds nothing
   city.py grid ROAD X Z COLS ROWS W H  print a street grid as plan lines (no game needed)
 
-A plan stops at its first refusal. Exit codes: 0 all done, 1 something refused,
+A plan stops at its first refusal; only a refused test- lets the rest go on, because it changes nothing. Exit codes: 0 all done, 1 something refused,
 2 the game cannot be reached, 3 the outcome is unknown.
 """
 import glob

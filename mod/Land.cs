@@ -127,9 +127,14 @@ namespace ClaudeBridge
                 Vector3 b = wide ? new Vector3(r.xMax - brush, 0f, r.yMin + across) : new Vector3(r.xMin + across, 0f, r.yMax - brush);
                 DistrictTool.ApplyBrush(DistrictTool.Layer.Districts, id, brush, a, b, false);
             }
+            for (int i = 1; i < m.m_districts.m_buffer.Length; i++)   // one that was painted over whole is gone, as it is with the player's brush
+                if (m.m_districts.m_buffer[i].m_flags != 0 && m.m_districts.m_buffer[i].m_totalAlpha == 0) m.ReleaseDistrict((byte)i);
             Steps.Finish(m.SetDistrictName(id, name), "the district was painted but could not be named");
             return "district=" + id;
         }
+
+        /// <summary>The game keeps the group of a policy in its number, 32 to a group.</summary>
+        public static bool ForParks(DistrictPolicies.Policies policy) { return (DistrictPolicies.Types)((int)policy >> 5) == DistrictPolicies.Types.Park; }
 
         public string SetPolicy(int district, DistrictPolicies.Policies policy, bool on)
         {
@@ -138,6 +143,7 @@ namespace ClaudeBridge
             if (policy == DistrictPolicies.Policies.None || !m.IsPolicyLoaded(policy)) throw new Refusal(policy + " is not part of this game");
             if (!Singleton<UnlockManager>.instance.Unlocked(policy)) throw new Refusal(policy + " is not unlocked yet");
             if ((m.m_districts.m_buffer[district].m_flags & District.Flags.Created) == 0) throw new Refusal("no such district");
+            if (ForParks(policy)) throw new Refusal(policy + " is a policy for park areas, and a district or the city takes no notice of it");
             DistrictPolicies.Policies[] rivals = Array.Find(Rivals, delegate(DistrictPolicies.Policies[] g) { return Array.IndexOf(g, policy) >= 0; });
             if (district == 0)
             {
