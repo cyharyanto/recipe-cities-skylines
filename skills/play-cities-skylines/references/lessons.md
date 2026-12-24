@@ -76,6 +76,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Never infer which side traffic drives on. `status` says `drives=left` or `right`, and the arrows in the Traffic view show it. From the shape of the ramps
   alone the assistant was sure of the wrong side, told a helper that it was confirmed, and an interchange was drawn with every slip road against the traffic. A mark
   such as "assumed" in a helper's report needs a look at the game before anyone calls it settled. (live)
+- A new way in moves the load to what lies behind it. An interchange flowed freely from the first week, and the two-lane street behind it became the busiest spot in
+  the city. Widening it to four lanes dissolved the queue within four weeks. Look at the Traffic view behind the new road too, a few weeks after it opens. (live)
+- Changing a road to one with the same price costs nothing: `Basic Road` to `Small 4 Lane Road` keeps the width, the buildings, the price and the upkeep. (live)
 - Two one-way highway ends can both join one two-way road; the game sorts out the lane directions. (live)
 - Smooth lanes: join curves at the midpoints between bend points. (live)
 - Zone cells appear only after the batch that built the road. Zoning in the same batch finds few or none. (live)
@@ -170,6 +173,7 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   the player's messages until it ends. The player had to say so twice. (live)
 - A mouse that rests at the edge of the screen scrolls the view away within a second. `shot` and `overlay` aim again in the moment of the picture;
   a bare `look` followed by `shot` may show another place. (live)
+- Say that something is painted or built only after the command said ok. A question with buttons went out before the drawing had worked, and the player answered it at once. (live)
 - The map that `show` opens hides the city in your own pictures too. Close it with `picture` before you take one. (live)
 - A player's old saves are the best teacher of their style. They can be read without the game, by running the game's own loading
   code on them (`growth.py`), and that takes seconds for a dozen cities. What a growing city must keep true, and how one player does it: `growing.md`. (saves)

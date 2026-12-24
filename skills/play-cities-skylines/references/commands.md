@@ -13,7 +13,8 @@ Always available:
     resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind; 0 to 255, wind in percent
     districts | trees [filter]
     stats | history                                     every vital sign today; and over the life of the city, from its save
-    sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built
+    sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built;
+                                                        green, blue, yellow, pine, brown, teal, white or pink
     overlay Electricity [WindPower] | overlay None                  opens or closes an info view (`city.py overlay` photographs it)
     map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal; one-way roads and highways are listed the way their traffic runs
     test-road ... | test-place ...                      the game's verdict, price and weekly upkeep, without building
