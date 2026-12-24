@@ -41,7 +41,9 @@ Each step can be sensible and the whole still drift. So about once a year of the
 
 - Look at the whole city from above, and at each quarter close by. Would the player recognise it from the charter?
 - Read the log from the beginning. Are you still going to the goal, or only answering the last problem?
-- Compare with the city of a year ago: ages, work, money, traffic, happiness, the land kept free. What gets slowly worse?
+- Compare with the city of a year ago: ages, work, money, traffic, happiness, the land kept free. What gets slowly worse? What only fills up, such as a landfill or a cemetery, gives no warning until it is
+  full: note its figure twice, some weeks apart, and work out when that is.
+- Look for what everything depends on: one avenue, one bridge, one power line.
 - Let a helper look with fresh eyes. Give it the charter and the city, and not your opinion.
 
 You may change the way, and write down why. The goal and the limits change only with the player.

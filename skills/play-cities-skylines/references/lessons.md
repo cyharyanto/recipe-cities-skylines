@@ -104,6 +104,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
 - What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
   new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- A landfill fills in silence. At 2,900 people it took about 57,000 a week, and it was 88% full before anyone looked; no icon had come. Compare its figure over a few weeks and build the next step in time.
+  (live, once)
+- Before adding jobs, ask how many would stay open if everyone worked (`checkup` says it). At 170 such jobs, more homes filled at once and unemployment stayed at 2 to 5%; a new industry would have stood
+  empty. (live, once)
 - Factories need fire cover as much as homes, and they burn more easily. New works were opened after a look at power, water and jobs only. Two fires followed within weeks, and the `FireSafety` view showed
   not one covered street in the whole works, coal plant included. Look at every service view for workplaces too, before they fill up: afterwards there was no free plot left along ten spots. (live, once)
 - Families in small houses do turn an ageing town. 89 households in two portions stopped the fall but not the ageing; after 56 more, births rose from 7 to 12 to 15 a week, and the seniors'
