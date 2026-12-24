@@ -58,7 +58,11 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   21 to 25 in another city. Count on about 60% of what they give in good wind, compare use with the lowest reading, and add power at about 80% of it.
   Waiting until use passed capacity caused two blackouts. A city of more than about 1,500 people should not depend on wind alone: suggest a second
   source, with what it costs and what it pollutes. (live)
-- Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
+- Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. A second city confirmed it: from 95 to 80% budget, power fell by 30% within three days, from 131 to 92 MW. In the
+  same days a cold spell raised use from 54 to 70 MW. So save on power in small steps, and with the coldest weather in mind. (live, twice)
+- A fire budget of 130% instead of 100% carried the cover about 80 m further along the streets, and hardly helped where there was none. A quarter that lies beyond needs its own station. (live, once)
+- The weekly balance answers late. After three new buildings and a budget change it fell from 1,272 to 653, and taking the budget back changed nothing: the buildings had caused it. Change one thing, wait
+  at least a full week of the game, and take the change back once, before you name a cause. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
 - Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
   degree. Use rose 19% in five days in one city, and 29% in four days in another, at 1,200 people, while the wind also fell: five turbines gave 37 MW one week and
@@ -98,6 +102,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
 - What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
   new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- Factories need fire cover as much as homes, and they burn more easily. New works were opened after a look at power, water and jobs only. Two fires followed within weeks, and the `FireSafety` view showed
+  not one covered street in the whole works, coal plant included. Look at every service view for workplaces too, before they fill up: afterwards there was no free plot left along ten spots. (live, once)
+- Families in small houses do turn an ageing town. 89 households in two portions stopped the fall but not the ageing; after 56 more, births rose from 7 to 12 to 15 a week, and the seniors'
+  share went from 26 to 24 to 25% within five months. So births answer at once and the ages only slowly: judge by births first. (live, one city)
 - A new quarter can lack a service without any warning. One stood for eleven weeks without fire cover, 800 m from the only fire house; the game shows it only in the `FireSafety`
   view. Look at the service views (`FireSafety`, `Health`, `CrimeRate`, `Education`) of each new quarter before its homes are zoned. (live)
 - A helper knows only what it is told. The city doctor advised a second source of power that had stood for weeks, because the brief did not mention it. Write what

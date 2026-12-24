@@ -16,7 +16,7 @@ import ear
 
 EVERY = 20              # seconds
 # When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
-WAKE = {"full": 85, "many": 3, "cash": 3000}
+WAKE = {"full": 85, "many": 3, "fires": 1, "cash": 3000}
 GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
 
@@ -34,11 +34,11 @@ def choose(folder, words):
     for word in words:
         name, _, value = word.partition("=")
         if name not in WAKE or not value.isdecimal():
-            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS cash=MONEY")
+            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY")
         new[name] = int(value)
     now = {**chosen(folder), **new}
     (folder / "wake").write_text(json.dumps(now))
-    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, or less than {cash} is in the bank".format(**now)
+    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now)
 
 
 def troubles(status, warnings, active, stats="", wake=WAKE):
@@ -57,7 +57,7 @@ def troubles(status, warnings, active, stats="", wake=WAKE):
         found["money"] = f"only {money.group(1)} in the bank"
     marks = Counter(p for text in warnings for p in text.split(", ") if p != "None")
     for problem, n in marks.items():
-        if n >= wake["many"] or problem in ("Fire", "MajorProblem", "FatalProblem"):   # the game's own marks for what cannot wait
+        if n >= wake["fires" if problem == "Fire" else "many"] or problem in ("MajorProblem", "FatalProblem"):   # the game's own marks for what cannot wait
             found["warning " + problem] = f"{n} building(s) report {problem}"
     return found
 

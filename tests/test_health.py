@@ -41,6 +41,9 @@ class HealthTest(unittest.TestCase):
             health.choose(folder, ["full=95", "cash=50000"])
             wake = health.chosen(folder)
             self.assertEqual((wake["full"], wake["cash"], wake["many"]), (95, 50000, health.WAKE["many"]))
+            health.choose(folder, ["fires=3"])
+            wake = health.chosen(folder)
+            self.assertEqual([len(troubles(ROOM.replace("9000", "90000"), ["Fire"] * n, {}, wake=wake)) for n in (1, 2, 3)], [0, 0, 1])
             for slip in ("ful=9", "cash=", "--help"):
                 self.assertRaises(ValueError, health.choose, folder, ["many=9", slip])
             self.assertEqual(health.chosen(folder), wake)

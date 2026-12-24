@@ -132,7 +132,7 @@ for the flat parts, let lanes follow the riverbank and the foot of a hill, and g
   a small house 9 times. So they answer "too few workers", not "too old". They change how a quarter looks, so it is the player's decision unless the charter leaves it to you. Begin at a station or along
   an avenue, step down in height towards the small houses, and try one block first. Rezoning removes what stands there; new land, or plots that became empty, cost nobody a home.
 - **A service that is full in one corner only** needs a small building there, not a bigger budget everywhere. One that is half empty everywhere can do with less money: go down in small steps, and look again at its
-  coverage and at the coldest or busiest time, because budget changes both how much it can do and how far it reaches.
+  coverage and at the coldest or busiest time, because budget changes both how much it can do and, a little, how far it reaches: `lessons.md` has what was measured.
 - **A budget is a lever for weeks, a building for years.** Raise a budget to bridge a shortage, and build when it lasts. Lower it only where nothing else is about to grow.
 - **Many seniors in one quarter** will leave empty homes there at about the same time. Bring families in before, in small portions, and keep its school.
 

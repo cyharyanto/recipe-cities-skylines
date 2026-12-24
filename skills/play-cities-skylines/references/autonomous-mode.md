@@ -46,6 +46,20 @@ Each step can be sensible and the whole still drift. So about once a year of the
 
 You may change the way, and write down why. The goal and the limits change only with the player.
 
+## Let the running game teach you
+
+The game shows what really follows from a step; these pages only tell what followed in other cities. When the player gives you room to explore, mistakes in planning are welcome, as long as you learn from them and the
+city can carry them.
+
+- **Make every step a small experiment.** Say beforehand what you expect, by how much and by when, and which figure would show that you are wrong. Without that, whatever comes looks right afterwards.
+- **Try it small and measure around it.** One block, one line, one budget step; the same figures before and after, and a part of the city where you changed nothing beside it. Change one thing at a time if you
+  want to know what did it.
+- **Bound the mistake.** Save before. Try new things where they can be undone, where few people live, and with money that the city can lose.
+- **Take surprises seriously.** What did you expect that did not come? Find the reason in the game before you try the next thing.
+- **Write down what happened**, in the log first. What seems to hold beyond this city goes to `cities/lessons.md`: what you did, what came, under which circumstances (size of the city, season, mods), and how
+  sure you are after one try. Once is an observation; repeat it elsewhere before you call it a rule. In developer mode the good ones go into the recipe's own lessons, those that prove a page wrong first of all.
+- **Correct the page, not only the city.** If the game contradicts these pages, the game is right.
+
 ## Steering while you go on
 
 The player steers when it suits them, and the city keeps going. `ear.py` wakes you as soon as they write; the clock and the piece in hand run on.

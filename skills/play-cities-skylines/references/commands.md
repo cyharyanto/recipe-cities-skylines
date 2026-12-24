@@ -70,7 +70,8 @@ Only while unlocked:
                                                                     one figure as a map; show=yes opens it in the game for the player
     city.py style X Z [reach]                                       what stands in a quarter, by name and number
     city.py style X Z [reach] homes=NAME streets=NAME near=NAME     measures what you named: grid, blocks, distances; repeat a word for more names, * stands for anything
-    city.py wake [full=85] [many=3] [cash=3000]                     what wakes you and stops `settle`: a capacity in percent, buildings with one warning, money in the bank
+    city.py wake [full=85] [many=3] [fires=1] [cash=3000]           what wakes you, and stops `settle`: a capacity in percent, buildings with one warning,
+                                                                    burning buildings, money in the bank
     city.py price plan.txt                                          tests every road and building in a plan and adds up the cost and the upkeep;
                                                                     says what the bank and the weekly balance become, and when the money is back
     city.py ask "Question" "Answer" "Answer" ... [many=yes]         a question with answers to click in the game; many=yes lets the player tick several
