@@ -26,10 +26,36 @@ namespace ClaudeBridge
 
         private static TransportInfo Kind(TransportInfo.TransportType type)
         {
-            TransportInfo info = Singleton<TransportManager>.instance.GetTransportInfo(type);
-            if ((object)info == null) throw new Refusal("this game has no " + type + " lines");
+            // Several kinds can share one type: city buses and coaches between cities are both "Bus". A player can draw only those that the game places by hand; the others belong to stations, and no depot serves them.
+            List<TransportInfo> kinds = new List<TransportInfo>();
+            for (uint i = 0; i < PrefabCollection<TransportInfo>.LoadedCount(); i++)
+            {
+                TransportInfo one = PrefabCollection<TransportInfo>.GetLoaded(i);
+                if ((object)one != null && one.m_transportType == type && one.m_placementStyle == ItemClass.Placement.Manual) kinds.Add(one);
+            }
+            if (kinds.Count > 1)
+            {
+                List<TransportInfo> served = kinds.FindAll(Served);
+                if (served.Count > 0) kinds = served;
+            }
+            if (kinds.Count == 0) throw new Refusal("this game has no " + type + " lines that a player can draw");
+            if (kinds.Count > 1) throw new Refusal("this game has several kinds of " + type + " lines, and no building here tells which one is meant: " + string.Join(", ", kinds.ConvertAll<string>(delegate(TransportInfo k) { return k.name; }).ToArray()));
+            TransportInfo info = kinds[0];
             if (!Catalogue.Unlocked(info)) throw new Refusal(type + " lines are not unlocked in this city yet");
             return info;
+        }
+
+        /// <summary>Whether a building that stands in the city sends vehicles of exactly this kind.</summary>
+        private static bool Served(TransportInfo info)
+        {
+            Building[] all = Singleton<BuildingManager>.instance.m_buildings.m_buffer;
+            for (int i = 1; i < all.Length; i++)
+            {
+                if ((all[i].m_flags & (Building.Flags.Created | Building.Flags.Deleted)) != Building.Flags.Created || (object)all[i].Info == null) continue;
+                DepotAI depot = all[i].Info.m_buildingAI as DepotAI;
+                if ((object)depot != null && ((object)depot.m_transportInfo == (object)info || (object)depot.m_secondaryTransportInfo == (object)info)) return true;
+            }
+            return false;
         }
 
         /// <summary>A line that calls at every point in turn and then begins again. All stops are found before the first one is made.</summary>
@@ -47,7 +73,7 @@ namespace ClaudeBridge
                     if (Vector3.SqrMagnitude(stops[j].At - stop.At) < 6.25f) throw new Refusal("stops " + (j + 1) + " and " + (i + 1) + " come to the same place; put one on the other side of the street");
                 stops.Add(stop);
             }
-            StringBuilder where = new StringBuilder("stops at");
+            StringBuilder where = new StringBuilder("kind=" + info.name + " stops at");
             foreach (Stop s in stops) where.Append(" " + Text.N(s.At.x) + "," + Text.N(s.At.z));
             string cost = " upkeep=" + GameTools.Weekly(info.m_maintenanceCostPerVehicle * 100) + " a vehicle";
             if (test) return where + cost;
@@ -95,14 +121,14 @@ namespace ClaudeBridge
                     if (segment != 0)
                     {
                         NetSegment.Flags f = Singleton<NetManager>.instance.m_segments.m_buffer[segment].m_flags;
-                        searching |= (f & NetSegment.Flags.WaitingPath) != 0;
+                        searching |= (f & NetSegment.Flags.PathLength) == 0;   // the game looks for every way again from time to time, so waiting for a path alone means nothing
                         failed |= (f & NetSegment.Flags.PathFailed) != 0;
                     }
                     stop = TransportLine.GetNextStop(stop);
                     if (stop == l.m_stops) break;
                 }
                 int vehicles = l.CountVehicles((ushort)id);
-                t.Append("\n" + id + " | " + l.Info.m_transportType + " | " + l.m_lineNumber + " | " + count + " | " + vehicles + " | "
+                t.Append("\n" + id + " | " + l.Info.name + " | " + l.m_lineNumber + " | " + count + " | " + vehicles + " | "
                     + (l.m_passengers.m_residentPassengers.m_averageCount + l.m_passengers.m_touristPassengers.m_averageCount) + " | " + waiting + " | " + Text.N(l.m_totalLength) + " | "
                     + State((l.m_flags & TransportLine.Flags.Complete) != 0, failed, searching, vehicles));
             }

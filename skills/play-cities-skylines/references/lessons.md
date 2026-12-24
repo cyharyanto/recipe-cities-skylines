@@ -33,6 +33,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
 - One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
   outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
+- When something that looks right does nothing, read the game's own log (`output_log.txt` in `Cities_Data`) early: it named the wrong kind of line at once, after a long search through causes that were all in order. It also lists the mods that are loaded. (live)
+- A line whose stops wait and that has no vehicle after a week will not get one by waiting. Remove it, because the people at its stops go on waiting. (live)
+- People choose a way by what it costs them in time, so one bus line can be packed while another drives empty. Judge each line by itself, not transport as a whole. (the player)
+- A third way over the highway, beside one crowded gate: after four weeks the gate road read 58, 59 and 63% against 70 before, the road behind it fell by about a third, and the new bridge stayed under 7%. People used the new ramp home and still left by the old gate. (live, one reading before)
 - Car parks suit works better than lawns, and the game counts both as parks. (the player)
 - Dense works fill one road. Five works streets, 80 m apart, with some 160 factories behind a single gate took that road from 55 to 77% within five weeks. Leave room between groups of plots and give works a second way out. (live; the
   player's advice for every kind of extraction)
@@ -238,7 +242,8 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 `repay-loan` follows the game's own code and passes the offline tests, but nobody has used it in a live game yet.
 
-`line`, `test-line`, `lines` and `remove-line` follow the game's own line tool and compile against it, but no line has been drawn with them in a live game yet. How they work: a bus stops on the
+`line`, `test-line`, `lines` and `remove-line`: the first bus line drawn with them stood complete and got no bus in a month, while over 1,300 people waited. The mod had picked the coach line between cities, which counts as "Bus" too and
+which no city depot serves. It now takes only the kinds that a player can draw, and names the kind in its answer; no line has run with the repaired version yet. How they work: a bus stops on the
 side of the street where the point lies, so going and coming back need a point on each side. Traffic runs on the side that `status` tells. Buses come from a depot that can reach the line, and a
 new line needs some days before the first one. Look at `lines` afterwards: it names what keeps a line from running.
 
