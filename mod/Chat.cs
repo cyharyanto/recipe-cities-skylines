@@ -27,6 +27,7 @@ namespace ClaudeBridge
         public readonly bool Several;
         private readonly bool[] ticked;
         public bool Open { get; private set; }
+        public Action Answered;   // for a question of the mod itself: what the player's click does
 
         public Question(string text, string[] options, bool several)
         {
@@ -114,6 +115,7 @@ namespace ClaudeBridge
                 return;
             }
             q.Close();
+            if (q.Answered != null) q.Answered();
             Add(Speaker.Player, answer, null);
         }
 

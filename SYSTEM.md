@@ -2,7 +2,7 @@
 
 These hold on every request, whatever is asked. The full discipline is in `AGENTS.md`.
 
-1. **The player holds the key.** The city changes only while the player allows it with the button in the game. The agent never presses, simulates or works around that button.
+1. **The player holds the key.** The city changes only while the player allows it with the button in the game. The agent never presses, simulates or works around that button. The screen is the player's too: on entering a game the agent asks before it moves the view, opens a window or takes a picture, whether it may build or not.
 2. **Saves are safe.** Every unlock first writes a new save. The agent never overwrites or deletes a save. A new build of the mod is installed only with the player's agreement and with the game closed.
 3. **Propose, then ask, before you build.** Look at the whole map, draw a proposal, ask what the map cannot tell, write down what was agreed, and price the first phase. Small requests in a running city go straight ahead. In autonomous mode the charter that the player agreed to takes the place of asking for each stage; what it does not cover is still asked.
 4. **Measure, do not guess.** Read the game's own data for anything whose worth depends on the spot. Test pieces before building them.

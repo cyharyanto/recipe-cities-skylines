@@ -11,6 +11,7 @@
 You describe the city you want, in a chat box inside the game. An AI assistant such as Claude Code looks at the map, proposes a plan, builds it, and keeps the city running while you play. You never have to leave the game.
 
 - **You hold the key.** The assistant can only look until you click a button in the game. Each click first saves your city under a new name. Click again to stop it.
+- **Your screen is yours.** The assistant asks once in each game before it moves the camera, opens a window or takes a picture.
 - **It proposes before it builds.** It draws a plan on your map, asks a few short questions, and starts when you agree.
 - **It plays by your rules.** Same prices, same limits, same unlocks as you.
 - **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.

@@ -125,7 +125,8 @@ namespace ClaudeBridge
         // Observes commands work while locked. Changes commands need the player's permission.
         private enum Switch { Off, On }
         private enum Leaf { Open, Next, Previous, Close }
-        private enum Effect { Observes, Changes }
+        // Shows commands take the player's screen, so they need its owner's yes, whether building is allowed or not.
+        private enum Effect { Observes, Shows, Changes }
         private class Entry { public Effect Effect; public bool Main, Prose; public Handler Run; }
 
         private const int MaxRows = 400;   // a reply a reader can still use
@@ -158,17 +159,17 @@ namespace ClaudeBridge
             Observe("test-place", delegate(Args a) { return Place(a, true); });
             Observe("lines", delegate(Args a) { return s.Transit.Lines(); });
             Observe("test-line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), true); });
-            ObserveMain("look", Look);
-            ObserveMain("shot", Shot);
-            ObserveMain("overlay", Overlay);
-            ObserveMain("sketch-line", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), false); });
-            ObserveMain("sketch-area", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), true); });
-            ObserveMain("sketch-note", delegate(Args a) { return s.Sketch.AddNote(a.Point(0), a.Word(2)); });
-            ObserveMain("picture", delegate(Args a) { return a.Count == 0 ? s.Picture.Close() : s.Picture.Open(a.Word(0)); });
+            Show("look", Look);
+            Show("shot", Shot);
+            Show("overlay", Overlay);
+            Show("sketch-line", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), false); });
+            Show("sketch-area", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), true); });
+            Show("sketch-note", delegate(Args a) { return s.Sketch.AddNote(a.Point(0), a.Word(2)); });
+            Show("picture", delegate(Args a) { return a.Count == 0 ? s.Picture.Close() : s.Picture.Open(a.Word(0)); });
             ObserveMain("sketch-clear", delegate(Args a) { s.Sketch.Clear(); return "cleared"; });
             ObserveMain("inspect", Inspect);
             ObserveMain("milestone", Milestone);
-            ObserveMain("milestone-window", MilestoneWindow);
+            Show("milestone-window", MilestoneWindow);
             ObserveMain("say", delegate(Args a)
             {
                 if (a.Raw == "") throw new Refusal("nothing to say");
@@ -178,6 +179,12 @@ namespace ClaudeBridge
             table["say"].Prose = true;
             ObserveMain("ask", delegate(Args a) { s.Chat.ClaudeAsks(Question.Parse(a.Raw)); return "asked"; });
             table["ask"].Prose = true;
+            ObserveMain("ask-screen", delegate(Args a)
+            {
+                if (s.Permission.Screen) return "the player has already said yes";
+                s.Chat.ClaudeAsks(s.Permission.AskForTheScreen());
+                return "asked";
+            });
             ObserveMain("doing", delegate(Args a) { s.Activity.Doing(a.Raw, Time.realtimeSinceStartup); return a.Raw == "" ? "waiting for the player" : "shown"; });
             table["doing"].Prose = true;
 
@@ -204,6 +211,7 @@ namespace ClaudeBridge
 
         private void Observe(string n, Handler h) { Add(n, Effect.Observes, false, h); }
         private void ObserveMain(string n, Handler h) { Add(n, Effect.Observes, true, h); }
+        private void Show(string n, Handler h) { Add(n, Effect.Shows, true, h); }
         private void Change(string n, Handler h) { Add(n, Effect.Changes, false, h); }
         private void ChangeMain(string n, Handler h) { Add(n, Effect.Changes, true, h); }
         private void Add(string n, Effect e, bool main, Handler h) { table[n] = new Entry { Effect = e, Main = main, Run = h }; }
@@ -234,6 +242,8 @@ namespace ClaudeBridge
             }
             if (e.Effect == Effect.Changes && session.Permission.State != PermissionState.Allowed)
                 throw new Refusal("building is locked; the player unlocks it with the button at the top left of the game");
+            if (e.Effect == Effect.Shows && !session.Permission.Screen)
+                throw new Refusal("the screen is the player's; ask once with ask-screen, and go on without it until they say yes");
             return e.Run(new Args(line, e.Prose));
         }
 
@@ -256,7 +266,7 @@ namespace ClaudeBridge
             return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") +
                 " paused=" + (sim.ForcedSimulationPaused ? "by-a-game-window" : sim.SimulationPaused.ToString()) + " speed=" + sim.SelectedSimulationSpeed +
                 " drives=" + (sim.m_metaData.m_invertTraffic == SimulationMetaData.MetaBool.True ? "left" : "right") +
-                " building=" + session.Permission.State + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +
+                " building=" + session.Permission.State + " screen=" + (session.Permission.Screen ? "Allowed" : "Locked") + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +
                 " weekly-balance=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashDelta) +
                 "\npopulation=" + d.m_populationData.m_finalCount + " happiness=" + d.m_finalHappiness + " unemployment%=" + d.GetUnemployment() + " crime=" + d.m_finalCrimeRate +
                 "\ndemand residential=" + z.m_residentialDemand + " commercial=" + z.m_commercialDemand + " workplace=" + z.m_workplaceDemand +

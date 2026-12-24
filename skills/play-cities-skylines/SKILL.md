@@ -27,7 +27,10 @@ repository named above.
    `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
    `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
    "Here" means `looking-at`.
-3. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
+3. **Ask for the screen first.** Each time you enter a game, before you move the camera, open a view or a window or take a picture, send `scripts/city.py do ask-screen`, also when you may not build yet.
+   It is the player's screen, and they may be in the middle of something. The mod refuses all of that until they click yes, and after a no it stays theirs: work from the figures and do not ask
+   again unless they bring it up. With a yes, close what you open. With an older mod that does not know the command, ask with `ask` and keep to the answer.
+4. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
    they can unlock it; that is the point of it.
 
 The box in the game has a line that tells what you are doing, and below it the last steps, which the mod writes itself. Many players have one screen and see nothing else of

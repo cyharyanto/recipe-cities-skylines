@@ -139,12 +139,29 @@ public static class ModTest
             string why = Refused(delegate { c.Run(verb); });
             Is("locked: '" + verb + "' is refused", why != null && why.StartsWith("building is locked"));
         }
+        string[] showing = { "look", "shot", "overlay", "sketch-line", "sketch-area", "sketch-note", "picture", "milestone-window" };
+        foreach (string verb in showing)
+        {
+            string why = Refused(delegate { c.Run(verb); });
+            Is("without the player's yes '" + verb + "' leaves the screen alone", why != null && why.StartsWith("the screen is the player's"));
+        }
+        Permission view = new Permission();
+        Question may = view.AskForTheScreen();
+        Is("asking is not a yes", !view.Screen);
+        may.Tick(1); may.Answered();
+        Is("a no is a no", !view.Screen);
+        may = view.AskForTheScreen(); may.Tick(0); may.Answered();
+        Is("only the click on yes gives the screen, and it does not allow building", view.Screen && view.State == PermissionState.Locked);
+        view.Revoke("stopped");
+        Is("the button that stops takes the screen back too", !view.Screen);
+
         string known = Refused(delegate { c.Run("nonsense"); });
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "milestone-window", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "lines", "test-line", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
-            Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-clear", "stats", "history", "test-road", "test-place", "lines", "test-line", "say", "ask", "ask-screen", "current", "doing" }, verb) >= 0;
+            bool shows = Array.IndexOf(showing, verb) >= 0;
+            Is("'" + verb + "' is deliberately classed as changing, showing or observing", (listed ? 1 : 0) + (observer ? 1 : 0) + (shows ? 1 : 0) == 1);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");
         return failed;

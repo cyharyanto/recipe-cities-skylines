@@ -21,7 +21,7 @@ Write it into the city's brief (`cities/NAME.md`, "Charter"), show it in the gam
 - **Theirs to decide:** ask about removing homes, loans, buying land, a new kind of industry, changing the character of a quarter. They may give you any of these; without a word they stay theirs.
 - **How often you report:** normally one short message for each stage.
 
-If building is locked, they click the button first. A long run also needs a computer that stays awake, the game open, and auto-compact on.
+If building is locked, they click the button first; the screen has its own question (`ask-screen`). A long run also needs a computer that stays awake, the game open, and auto-compact on.
 
 ## The round
 

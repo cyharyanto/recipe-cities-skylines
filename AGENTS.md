@@ -54,7 +54,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
    - The player's permission, the game's own verdict on a building, unlocks and prices are core. They stay in the program and never depend on judgement.
 2. **Structure before advice, for the core.** When a mistake against the game's mechanics can be made impossible by the mod or caught by a tool, do that. A job done by hand twice becomes a tested command. Read the
    manual and measure instead of guessing. For a judgement, make the tool ask for it instead of making it.
-3. **The key stays with the player.** Every command is classed as observing or changing in `mod/Commands.cs`, and a test fails until someone has decided which. Changing commands check the player's permission and the unlocks that the game's own panels check.
+3. **The key stays with the player.** Every command is classed as observing, showing (it takes the player's screen) or changing in `mod/Commands.cs`, and a test fails until someone has decided which. Showing commands need the player's yes for the screen. Changing commands check the player's permission and the unlocks that the game's own panels check.
 4. **Use the game's own tools and rules** instead of copying them. The private members the mod relies on are listed in `Internals`, so that a game update is noticed when a city loads.
 5. **Keep each thread to its own data.** City data belongs to the simulation thread; the camera, the interface and saving to the main thread.
 6. **Test properties, not activity**: what must hold for the player, every refusal included.

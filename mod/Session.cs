@@ -44,8 +44,25 @@ namespace ClaudeBridge
             else if (now > deadline) Revoke("checkpoint save did not finish, so building stays locked");
         }
 
+        /// <summary>
+        /// Whether the assistant may move the view, open windows and take pictures. Its own yes, apart from building: someone may want the
+        /// one without the other. Given only by a click on <see cref="AskForTheScreen"/>, for this session.
+        /// </summary>
+        public bool Screen { get { return screen; } }
+        private volatile bool screen;
+
+        /// <summary>The words are the mod's, so the player always knows what a yes gives.</summary>
+        public Question AskForTheScreen()
+        {
+            Question q = new Question("May I control the screen in this game? I would move the camera, open the game's views and windows, and take pictures of them. The button that stops me takes this back too.",
+                new string[] { "Yes, you may control the screen", "No, leave my screen to me" }, false);
+            q.Answered = delegate { screen = q.Ticked(0); };
+            return q;
+        }
+
         public void Revoke(string why)
         {
+            screen = false;
             state = (int)PermissionState.Locked;
             Note = why;
         }

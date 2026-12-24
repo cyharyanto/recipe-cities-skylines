@@ -28,6 +28,7 @@ Always available:
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
     ask one|many QUESTION ANSWER ANSWER ...             a question with 2 to 6 answers to click; tabs between them, so use `city.py ask`
+    ask-screen                                          asks the player for the screen; until their yes, look, shot, overlay, milestone-window, picture and sketches are refused
     doing [TEXT]                                        the status line above it; without text, that you wait for the player
 
 Only while unlocked:
