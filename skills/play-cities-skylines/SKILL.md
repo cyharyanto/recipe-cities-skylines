@@ -80,7 +80,7 @@ Stay with the player. What takes long goes to a helper in the background, if you
 - In developer mode, a new tool or a fix in the mod can be built by a helper too, in a copy of the repository.
 
 Helpers only look at the city. You alone build and speak to the player, so there is one voice, and one hand on the city. Check what a helper brings before you use it: test the plan again, because the city
-has moved on. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the two pages as your own checklists, in small portions between the player's messages.
+has moved on, and settle everything it marks as assumed by looking at the game, never by reasoning. Do not tell the player that something is right before that. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the two pages as your own checklists, in small portions between the player's messages.
 
 ## The working loop
 

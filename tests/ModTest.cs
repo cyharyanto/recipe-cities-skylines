@@ -92,6 +92,10 @@ public static class ModTest
         foreach (string verb in new string[] { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" })
             Is("'" + verb + "' has words for the player", Activity.Describe(verb) != null);
 
+        Is("a one-way road is listed the way its traffic runs", !Commands.RunsBack(NetInfo.Direction.Forward, false) && Commands.RunsBack(NetInfo.Direction.Forward, true)
+            && Commands.RunsBack(NetInfo.Direction.Backward, false) && !Commands.RunsBack(NetInfo.Direction.Backward, true));
+        Is("a two-way road and a pipe have no way", !Commands.RunsBack(NetInfo.Direction.Both, true) && !Commands.RunsBack(NetInfo.Direction.None, true));
+
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);

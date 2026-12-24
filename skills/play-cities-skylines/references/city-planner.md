@@ -24,6 +24,8 @@ brings, and what it waits for.
 
 1. Read the city's brief, `growing.md` and `lessons.md`. The seven outcomes in `growing.md` are what a plan is judged by. The player's own way comes before any example there.
 2. Look at the land (`survey`, `level`, `map`), what stands (`map-roads`, `map-buildings`), and what the city can carry (`checkup MORE_PEOPLE`).
+   For roads, read which side traffic drives on from `status` (`drives=`), and which way one-way roads run from `map-roads`. If the mod does not tell, say so; do not work it out from
+   the shape of ramps.
 3. Compare at least two ways that really differ, and say why one is better here.
 4. Test every road and building (`test-road`, `test-place`, or `price` for a whole file). A piece that joins a road which is not built yet can only be tested later; mark it.
    Streets keep their ends open, plots for parks and services have street frontage, and corridors stay free.
@@ -34,4 +36,4 @@ brings, and what it waits for.
 - `cities/NAME-WHAT.json`: the drawing, in the format of `assets/proposal.example.json`, with stages and the land kept free.
 - `cities/NAME-WHAT.txt`: the commands in order, one per line, with `#` comments between the steps. Leave out what could not be tested, and list it in the report.
 - A report of at most 25 lines: the plan in two sentences the player would understand, what it costs, what it brings, what must be true before it starts, the way you decided
-  against and why, what the game refused or could not test, and what you are unsure of.
+  against and why, what the game refused or could not test, and what you only assumed, each with the look at the game that would settle it.

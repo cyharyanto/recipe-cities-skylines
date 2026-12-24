@@ -243,6 +243,7 @@ namespace ClaudeBridge
             SimulationManager sim = Singleton<SimulationManager>.instance;
             return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") +
                 " paused=" + (sim.ForcedSimulationPaused ? "by-a-game-window" : sim.SimulationPaused.ToString()) + " speed=" + sim.SelectedSimulationSpeed +
+                " drives=" + (sim.m_metaData.m_invertTraffic == SimulationMetaData.MetaBool.True ? "left" : "right") +
                 " building=" + session.Permission.State + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +
                 " weekly-balance=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashDelta) +
                 "\npopulation=" + d.m_populationData.m_finalCount + " happiness=" + d.m_finalHappiness + " unemployment%=" + d.GetUnemployment() + " crime=" + d.m_finalCrimeRate +
@@ -321,10 +322,26 @@ namespace ClaudeBridge
                     NetSegment s = m.m_segments.m_buffer[i];
                     if ((s.m_flags & NetSegment.Flags.Created) == 0) continue;
                     Vector3 p = m.m_nodes.m_buffer[s.m_startNode].m_position, q = m.m_nodes.m_buffer[s.m_endNode].m_position;
+                    if (RunsBack(LaneDirections(s.Info), (s.m_flags & NetSegment.Flags.Invert) != 0)) { Vector3 t = p; p = q; q = t; }   // one-way roads are listed the way their traffic runs
                     if (r.Contains(new Vector2(p.x, p.z)) || r.Contains(new Vector2(q.x, q.z)))
                         row(i + " | " + session.Catalogue.NameOf(s.Info) + " | " + Text.N(p.x) + "," + Text.N(p.z) + " | " + Text.N(q.x) + "," + Text.N(q.z));
                 }
             });
+        }
+
+        private static NetInfo.Direction LaneDirections(NetInfo info)
+        {
+            NetInfo.Direction all = NetInfo.Direction.None;
+            if (info.m_lanes != null)
+                foreach (NetInfo.Lane lane in info.m_lanes)
+                    if ((lane.m_laneType & NetInfo.LaneType.Vehicle) != 0) all |= lane.m_finalDirection;
+            return all & NetInfo.Direction.Both;
+        }
+
+        /// <summary>Whether a one-way road carries its traffic from its end to its start. The game turns a lane's direction around when the segment is inverted.</summary>
+        public static bool RunsBack(NetInfo.Direction lanes, bool inverted)
+        {
+            return lanes == NetInfo.Direction.Forward ? inverted : lanes == NetInfo.Direction.Backward && !inverted;
         }
 
         private string MapBuildings(Args a)
