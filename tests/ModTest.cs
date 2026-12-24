@@ -143,7 +143,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "lines", "test-line", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "milestone-window", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "lines", "test-line", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

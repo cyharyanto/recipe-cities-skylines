@@ -124,6 +124,7 @@ namespace ClaudeBridge
     {
         // Observes commands work while locked. Changes commands need the player's permission.
         private enum Switch { Off, On }
+        private enum Leaf { Open, Next, Previous, Close }
         private enum Effect { Observes, Changes }
         private class Entry { public Effect Effect; public bool Main, Prose; public Handler Run; }
 
@@ -167,6 +168,7 @@ namespace ClaudeBridge
             ObserveMain("sketch-clear", delegate(Args a) { s.Sketch.Clear(); return "cleared"; });
             ObserveMain("inspect", Inspect);
             ObserveMain("milestone", Milestone);
+            ObserveMain("milestone-window", MilestoneWindow);
             ObserveMain("say", delegate(Args a)
             {
                 if (a.Raw == "") throw new Refusal("nothing to say");
@@ -552,6 +554,25 @@ namespace ClaudeBridge
                 if (i < 0 || waits == null || i >= waits.Length || (object)waits[i] == null || Singleton<UnlockManager>.instance.Unlocked(waits[i])) continue;
                 t.Append("\nlocked: " + kind + " | " + waits[i].GetLocalizedProgress().m_description);
             }
+        }
+
+        /// <summary>
+        /// The window behind the player's milestone button: opened, leafed through and closed. It changes what is shown, never the city.
+        /// While any window holds the game it refuses, because closing this one also lets time run again.
+        /// </summary>
+        private string MilestoneWindow(Args a)
+        {
+            Leaf leaf = a.Choice<Leaf>(0);
+            UIComponent holding = UIView.GetModalComponent();
+            if (holding != null) throw new Refusal("a window holds the game (" + holding.name + "); see to that one first");
+            UnlockingPanel milestones = ToolsModifierControl.unlockingPanel;
+            if (milestones == null) throw new Refusal("the game has no milestone window here");
+            if (leaf == Leaf.Open) { milestones.Show(); return "open; it starts where it was last left"; }
+            if (!milestones.component.isVisible) throw new Refusal("the milestone window is not open");
+            if (leaf == Leaf.Next) milestones.NextMilestone();
+            else if (leaf == Leaf.Previous) milestones.PreviousMilestone();
+            else { milestones.OnClosed(); return "closed"; }
+            return "turned, unless this was the last one; take a shot to read it";
         }
 
         /// <summary>
