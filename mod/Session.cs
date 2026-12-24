@@ -85,6 +85,7 @@ namespace ClaudeBridge
         public readonly Sketch Sketch = Sketch.Open();
         public Picture Picture;   // a Unity component, so the loader attaches it
         public readonly Chat Chat;
+        public readonly Activity Activity = new Activity();
         private readonly Mailbox mailbox = new Mailbox();
         private readonly Commands commands;
         private PermissionState lastState = PermissionState.Locked;
@@ -133,6 +134,7 @@ namespace ClaudeBridge
                 return;
             }
             if (commands.OnMainThread(batch.Next)) { RunOne(batch); return; }
+            Activity.Sign(now);
             simulationBusy = true;
             Batch current = batch;
             Singleton<SimulationManager>.instance.AddAction(delegate { RunSlice(current); });
@@ -149,6 +151,13 @@ namespace ClaudeBridge
         }
 
         private void RunOne(Batch b)
+        {
+            string line = b.Next;
+            RunAndRecord(b);
+            if (commands.ChangesTheCity(line)) Activity.Did(line, b.LastOk, b.LastText, DateTime.Now.ToString("HH:mm"));
+        }
+
+        private void RunAndRecord(Batch b)
         {
             try { b.Record(true, commands.Run(b.Next)); }
             catch (Refusal r) { b.Record(false, r.Message); }
@@ -178,8 +187,13 @@ namespace ClaudeBridge
         public string Next { get { return lines[results.Count]; } }
         public bool Finished { get { return stopped || results.Count == lines.Count; } }
 
+        public bool LastOk { get; private set; }
+        public string LastText { get; private set; }
+
         public void Record(bool ok, string text)
         {
+            LastOk = ok;
+            LastText = text;
             results.Add((ok ? "ok\t" : "refused\t") + text.Replace("\r", "").Replace("\n", "\\n"));
             if (!ok) stopped = true;
         }

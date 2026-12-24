@@ -66,10 +66,15 @@ namespace ClaudeBridge
         }
 
         /// <summary>The listener refreshes a file while it runs, so the player can see whether anyone is there.</summary>
-        public static bool ClaudeIsListening()
+        public static bool ClaudeIsListening() { return Fresh("listening", PresenceSeconds); }
+
+        /// <summary>Whoever waits for the player refreshes this file while other commands of the assistant run.</summary>
+        public static bool ClaudeIsWorking() { return Fresh("working", 5); }
+
+        private static bool Fresh(string sign, double seconds)
         {
-            FileInfo f = new FileInfo(Path.Combine(Root, "listening"));
-            return f.Exists && (DateTime.UtcNow - f.LastWriteTimeUtc).TotalSeconds < PresenceSeconds;
+            FileInfo f = new FileInfo(Path.Combine(Root, sign));
+            return f.Exists && (DateTime.UtcNow - f.LastWriteTimeUtc).TotalSeconds < seconds;
         }
 
         /// <summary>Deletes the request before running it: a crash may lose a batch but never repeats one.</summary>

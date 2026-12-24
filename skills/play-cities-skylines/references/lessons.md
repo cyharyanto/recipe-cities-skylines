@@ -48,8 +48,10 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Put a fire house near a remote hamlet from the start. The first farms burned because the only one was across town. (live)
 - Read the wind before placing a turbine: `city.py sites "Wind Turbine" Wind ...`. We placed ten by convenience, at 57 to 67%
   wind. The coast had spots at 100%, where a turbine makes 8 MW instead of about 5, for the same price. A view the player has opened is visible in `shot`, so asking them to open one works too. (live)
-- Turbine output moves with the weather: four turbines gave anywhere from 21,200 to 25,200. Compare use with the lowest
-  reading, and add power at about 80% of it. Waiting until use passed capacity caused two blackouts. (live)
+- Turbine output moves with the weather, and much more than a first look shows. Nine turbines gave 70 MW one week and 43 the next; four gave from
+  21 to 25 in another city. Count on about 60% of what they give in good wind, compare use with the lowest reading, and add power at about 80% of it.
+  Waiting until use passed capacity caused two blackouts. A city of more than about 1,500 people should not depend on wind alone: suggest a second
+  source, with what it costs and what it pollutes. (live)
 - Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
 - Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
@@ -142,6 +144,8 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 ## Tools around the game
 - A listener that a tool runs may end with the tool's time limit. It was then left off while the game was paused, and the player's next message waited an
   answer. Keep the listener itself alive until the game is shut down (`ear.py`), and let only the waiting come and go. (live)
+- A player with one screen cannot tell work from silence. Show in the game what goes on, also work that the game cannot see, such as tests; and let that be noticed
+  from what really runs, because a status that depends on being remembered will be wrong. The player asked for both. (live)
 - Run whatever takes more than a few seconds in the background: `settle`, but also tests, searches and builds. A command in the foreground holds back
   the player's messages until it ends. The player had to say so twice. (live)
 - A mouse that rests at the edge of the screen scrolls the view away within a second. `shot` and `overlay` aim again in the moment of the picture;

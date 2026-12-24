@@ -8,6 +8,7 @@ public static class ModTest
     static int failed;
     static void Is(string what, bool ok) { if (!ok) failed++; Console.WriteLine((ok ? "pass  " : "FAIL  ") + what); }
     static string Refused(Action a) { try { a(); return null; } catch (Refusal r) { return r.Message; } }
+    static Activity Working(Activity a, bool yes, float at) { a.Working(yes, at); return a; }
     static Args A(string line) { return new Args(line, false); }
 
     public static int Main()
@@ -67,6 +68,30 @@ public static class ModTest
         Is("who writes sees the end again", r.Position(0f, 100f, 600f) == 500f);
         Is("resizing keeps the newest line in view", r.Position(500f, 250f, 600f) == 350f);
 
+        Activity act = new Activity();
+        Is("with nothing said it waits for the player", act.Line(0f, true) == "Waiting for you.");
+        act.Doing("Planning Hill Lane", 100f);
+        Is("work is shown, and for how long", act.Line(110f, true) == "Planning Hill Lane" && act.Line(230f, true) == "Planning Hill Lane (2 min)");
+        Is("old words are not believed", act.Line(100f + Activity.Quiet + 1f, true).StartsWith("Quiet for 5 min"));
+        act.Sign(390f);
+        Is("any command shows that work goes on", act.Line(400f, true) == "Planning Hill Lane (5 min)");
+        Is("away is said whatever was claimed", act.Line(400f, false).StartsWith("Away"));
+        Is("work outside the game shows without a word", Working(act, true, 1000f).Line(1000f + 1f, true) == "Planning Hill Lane (15 min)" && act.Busy(1001f, true));
+        act.Doing("Waiting for your answer", 1002f);
+        Is("an open question does not hide other work", act.Line(1130f, true) == "Busy outside the game (2 min). Waiting for your answer" && act.Busy(1130f, true));
+        Is("waiting for an answer is not busy", !Working(act, false, 1131f).Busy(1131f, true) && act.Line(1131f, true) == "Waiting for your answer (2 min)");
+        act.Doing("", 1140f);
+        Is("nothing said and nothing running is not busy", !act.Busy(1141f, true) && Working(act, true, 1142f).Line(1143f, true) == "Busy outside the game" && !act.Busy(1143f, false));
+        Is("an empty list says so", act.Steps(6) == "Nothing built or changed yet.");
+        act.Did("road \"Basic Road\" 0 0 9 9", true, "cost=1", "10:00");
+        act.Did("road \"Basic Road\" 9 9 20 20", true, "cost=1", "10:01");
+        act.Did("place \"High School\" 5 5", false, "NotEnoughMoney\nmore", "10:02");
+        act.Did("status", true, "", "10:03");
+        Is("steps are the commands, newest first, repeats counted, refusals told", act.Steps(6) == "10:02  Build High School: refused, NotEnoughMoney\n10:01  Build Basic Road (2 times)");
+        Is("only as many steps as asked for", act.Steps(1) == "10:02  Build High School: refused, NotEnoughMoney");
+        foreach (string verb in new string[] { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" })
+            Is("'" + verb + "' has words for the player", Activity.Describe(verb) != null);
+
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);
@@ -83,7 +108,7 @@ public static class ModTest
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "current" }, verb) >= 0;
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "current", "doing" }, verb) >= 0;
             Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");

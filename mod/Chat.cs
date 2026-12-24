@@ -106,7 +106,7 @@ namespace ClaudeBridge
     /// </summary>
     public class Panel : MonoBehaviour
     {
-        private const float Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f;
+        private const float Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f, StepRows = 6f, StepRow = 15f, StepsHeight = StepRows * StepRow + Pad;
         private static readonly Place AtFirst = new Place(10f, 70f, 420f, 300f);
         private readonly Reading reading = new Reading();
         private Place place;
@@ -118,9 +118,12 @@ namespace ClaudeBridge
         private UIScrollbar bar;
         private UISlicedSprite track;
         private UIResizeHandle grip;
-        private UILabel title, transcript, note;
+        private UILabel title, transcript, note, doing, steps;
+        private UIPanel strip, stepList;
         private UITextField entry;
-        private UIButton permission, plan;
+        private UIButton permission, plan, unfold;
+        private int shownSteps = -1;
+        private static readonly Color32 Busy = new Color32(200, 130, 30, 255), Idle = new Color32(60, 120, 80, 255), Away = new Color32(110, 110, 110, 255);
         private int shownVersion = -1;
         private bool claudeListening;
         private float nextPresence;
@@ -131,6 +134,7 @@ namespace ClaudeBridge
             window.name = "ClaudeChat";
             window.backgroundSprite = "MenuPanel2";
             Vector2 screen = UIView.GetAView().GetScreenResolution();
+            bool unfolded = Mailbox.Recall("steps") == "open";
             place = Place.Parse(Mailbox.Recall("chat-box"), AtFirst).Within(screen.x, screen.y);
             window.size = new Vector2(place.Width, place.Height);
             window.relativePosition = new Vector3(place.X, place.Y);
@@ -145,7 +149,7 @@ namespace ClaudeBridge
             {
                 bool open = !body.isVisible;
                 body.isVisible = grip.isVisible = open;
-                window.minimumSize = open ? new Vector2(Place.MinWidth, Place.MinHeight) : Vector2.zero;
+                window.minimumSize = open ? Smallest() : Vector2.zero;
                 window.height = open ? place.Height : Title;
                 fold.text = open ? "-" : "+";
             };
@@ -153,8 +157,34 @@ namespace ClaudeBridge
             body = window.AddUIComponent<UIPanel>();
             body.relativePosition = new Vector3(0f, Title);
 
+            strip = body.AddUIComponent<UIPanel>();
+            strip.backgroundSprite = "GenericPanel";
+            strip.relativePosition = new Vector3(Pad, Pad);
+            doing = Label(strip, 6f, 5f, 100f);
+            doing.textScale = 0.8f;
+            unfold = Button(strip, 0f, 0f, 24f, unfolded ? "-" : "+");
+            unfold.tooltip = "Show or hide the last steps";
+            unfold.eventClick += delegate
+            {
+                // The conversation keeps its size: the window grows and shrinks by what is folded.
+                bool open = !stepList.isVisible;
+                stepList.isVisible = open;
+                unfold.text = open ? "-" : "+";
+                window.minimumSize = Vector2.zero;
+                window.height += open ? StepsHeight : -StepsHeight;
+                window.minimumSize = Smallest();
+                Arrange();
+                Mailbox.Remember("steps", open ? "open" : "folded");
+            };
+            stepList = body.AddUIComponent<UIPanel>();
+            stepList.clipChildren = true;
+            stepList.isVisible = unfolded;
+            stepList.relativePosition = new Vector3(Pad + 6f, Pad + Row);
+            steps = Label(stepList, 0f, 0f, 100f);
+            steps.textScale = 0.7f;
+            steps.textColor = new Color32(190, 205, 215, 255);
+
             history = body.AddUIComponent<UIScrollablePanel>();
-            history.relativePosition = new Vector3(Pad, Pad);
             history.clipChildren = true;
             history.autoLayout = false;
             history.scrollWheelDirection = UIOrientation.Vertical;
@@ -214,12 +244,14 @@ namespace ClaudeBridge
             grip.edges = UIResizeHandle.ResizeEdge.Right | UIResizeHandle.ResizeEdge.Bottom;
             grip.tooltip = "Drag to resize";
 
-            window.minimumSize = new Vector2(Place.MinWidth, Place.MinHeight);
+            window.minimumSize = Smallest();
             window.maximumSize = screen;
             window.eventSizeChanged += delegate { Arrange(); Moved(); };
             window.eventPositionChanged += delegate { Moved(); };
             Arrange();
         }
+
+        private Vector2 Smallest() { return new Vector2(Place.MinWidth, Place.MinHeight + Row + (stepList.isVisible ? StepsHeight : 0f)); }
 
         /// <summary>Gives every part its place for the size the window has now.</summary>
         private void Arrange()
@@ -231,10 +263,16 @@ namespace ClaudeBridge
             if (!body.isVisible) return;
             float inner = wide - 2 * Pad, y = high - Title - 3 * Row;
             body.size = new Vector2(wide, high - Title);
-            history.size = new Vector2(inner - Bar - 4f, y - 2 * Pad);
+            float top = Pad + Row + (stepList.isVisible ? StepsHeight : 0f);
+            strip.size = new Vector2(inner, 24f);
+            unfold.relativePosition = new Vector3(inner - 24f, 0f);
+            doing.width = inner - 36f;
+            stepList.size = steps.size = new Vector2(inner - 12f, StepRows * StepRow);
+            history.relativePosition = new Vector3(Pad, top);
+            history.size = new Vector2(inner - Bar - 4f, y - top - Pad);
             transcript.width = history.width;
             bar.size = track.size = new Vector2(Bar, history.height);
-            bar.relativePosition = new Vector3(wide - Pad - Bar, Pad);
+            bar.relativePosition = new Vector3(wide - Pad - Bar, top);
             entry.size = new Vector2(inner, Row - 4f);
             entry.relativePosition = new Vector3(Pad, y);
             permission.width = inner;
@@ -280,13 +318,22 @@ namespace ClaudeBridge
             {
                 nextPresence = Time.realtimeSinceStartup + 2f;
                 claudeListening = Mailbox.ClaudeIsListening();
+                s.Activity.Working(Mailbox.ClaudeIsWorking(), Time.realtimeSinceStartup);
             }
             if (keepPlaceAt >= 0f && Time.realtimeSinceStartup >= keepPlaceAt)
             {
                 keepPlaceAt = -1f;
                 Mailbox.Remember("chat-box", place.ToString());
             }
-            title.text = claudeListening ? "Claude" : "Claude (away: messages wait until it is back)";
+            string line = s.Activity.Line(Time.realtimeSinceStartup, claudeListening);
+            title.text = body.isVisible ? "Claude" : "Claude: " + line;   // folded away, the title is all there is
+            doing.text = line;
+            strip.color = !claudeListening ? Away : s.Activity.Busy(Time.realtimeSinceStartup, true) ? Busy : Idle;
+            if (stepList.isVisible && shownSteps != s.Activity.Version)
+            {
+                shownSteps = s.Activity.Version;
+                steps.text = s.Activity.Steps((int)StepRows);
+            }
             note.text = s.Permission.Note ?? "";
             if (plan.isVisible == s.Sketch.Empty)
             {

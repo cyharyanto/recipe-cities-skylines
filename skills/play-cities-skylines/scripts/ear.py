@@ -77,6 +77,32 @@ def game_runs():
     return said.returncode != 0 or '"cities.exe"' in said.stdout.lower()
 
 
+def processes(proc=Path("/proc")):
+    """{pid: (parent, name)} of everything that runs here."""
+    out = {}
+    for stat in proc.glob("[0-9]*/stat"):
+        try:
+            head, tail = stat.read_text().rsplit(")", 1)   # a name may hold spaces and brackets
+        except (OSError, ValueError):
+            continue   # it ended meanwhile
+        pid, name = head.split(" (", 1)
+        out[int(pid)] = (int(tail.split()[1]), name)
+    return out
+
+
+SHELLS = ("bash", "sh", "zsh", "dash", "fish")
+
+
+def others_at_work(running, me):
+    """Whether whoever started this process runs other commands too. An assistant starts each command in a shell of its own, so
+    they are the other shells below the program that stands above ours. Only that they run is told, never what they are."""
+    mine, pid = {me}, me
+    while pid in running and (pid == me or running[pid][1] in SHELLS):
+        mine.add(pid)
+        pid = running[pid][0]
+    return any(parent == pid and name in SHELLS and other not in mine for other, (parent, name) in running.items())
+
+
 def silent_for(root):
     try:
         return time.time() - (root / "state").stat().st_mtime
@@ -113,7 +139,13 @@ def keep(folder, root):
                     log.write(b"[listener stopped] start ear.py again\n")
 
 
-def wait(folder, patience=None):
+def show_work(root):
+    """Lets the panel in the game show that a command runs which the player cannot see."""
+    if root and root.exists() and others_at_work(processes(), os.getpid()):
+        (root / "working").touch()
+
+
+def wait(folder, patience=None, root=None):
     """Prints what is new and ends. It starts the listener if none runs."""
     if not alive(folder):
         subprocess.Popen([sys.executable, __file__, "--keep"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -122,6 +154,7 @@ def wait(folder, patience=None):
     known = told.read_text() if told.exists() else ""
     while True:
         (folder / "attended").touch()
+        show_work(root)
         lines, position = unread(folder)
         if news(lines, known)[0]:
             time.sleep(0.5)   # what belongs together arrives together
@@ -129,6 +162,8 @@ def wait(folder, patience=None):
             fresh, known = news(lines, known)
             print("\n".join(fresh), flush=True)
             told.write_text(known)
+            if any(line.startswith("[player") for line in fresh):
+                city.doing("Reading your message")
             (folder / "read").write_text(str(position))   # after printing: rather told twice than never
             return 0
         if end and time.time() > end:
@@ -143,7 +178,7 @@ if __name__ == "__main__":
         elif len(sys.argv) > 2 or (sys.argv[1:] and not sys.argv[1].isdigit()):
             print(__doc__)
         else:
-            sys.exit(wait(nest(), *map(int, sys.argv[1:])))
+            sys.exit(wait(nest(), *(map(int, sys.argv[1:]) if sys.argv[1:] else [None]), root=city.bridge_root()))
     except city.Unreachable as e:
         sys.exit(f"unreachable: {e}")
     except KeyboardInterrupt:

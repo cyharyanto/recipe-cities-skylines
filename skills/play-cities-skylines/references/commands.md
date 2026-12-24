@@ -19,6 +19,7 @@ Always available:
     test-road ... | test-place ...                      the game's verdict and price, without building
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
+    doing [TEXT]                                        the status line above it; without text, that you wait for the player
 
 Only while unlocked:
 

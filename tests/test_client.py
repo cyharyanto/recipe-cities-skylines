@@ -108,6 +108,18 @@ class ClientTest(unittest.TestCase):
             city.overlay("Electricity", 0, 0, root=self.root)
         self.assertEqual((seen[0], seen[-1]), ("overlay Electricity", "overlay None"))
 
+    def test_a_question_shows_that_an_answer_is_awaited_and_an_old_mod_does_not_mind(self):
+        seen = []
+
+        def answer(lines):
+            seen.extend(lines)
+            return "refused\tunknown command" if lines[0].startswith("doing") else "ok\tsaid"
+
+        self.game(answer, requests=3)
+        city.say("Done.", self.root)
+        city.say("Coal or wind?", self.root)
+        self.assertEqual(seen, ["say Done.", "say Coal or wind?", "doing Waiting for your answer"])
+
     def test_the_view_is_aimed_again_in_the_same_moment_as_the_shot(self):
         batches = []
 

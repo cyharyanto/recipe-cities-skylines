@@ -7,6 +7,7 @@
   city.py overlay VIEW X Z [size] [tilt]  the same with an info view open, e.g. Electricity; closes it after
   city.py problems                     every building with a warning, however large the city
   city.py listen                       print what the player types in the game, one line each, forever
+  city.py doing ["text"]               the status line in the game: what you are doing now; without text, that you wait for the player
   city.py say "text"                   answer in the game's chat box
   city.py street ROAD X,Z X,Z ... [zone=ResidentialLow]     a smooth lane with its pipe, then zoned on both sides
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
@@ -203,7 +204,24 @@ def job(verb, rest):
 
 
 def say(text, root=None):
-    return send(["say " + text.strip().replace("\r", "").replace("\n", "\\n")], root)
+    done = send(["say " + text.strip().replace("\r", "").replace("\n", "\\n")], root)
+    if text.rstrip().endswith("?"):
+        doing("Waiting for your answer", root)
+    return done
+
+
+# What the status line in the game says while a job runs. The steps below that line come from the mod itself.
+JOBS = {"settle": "Letting time run until the city is stable", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
+        "checkup": "Checking the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
+        "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
+
+
+def doing(text, root=None):
+    """Tells a player who sees only the game what goes on. It never stands in the way of the work: an older mod does not know it."""
+    try:
+        send([("doing " + " ".join(text.split())).strip()], root, timeout=20)
+    except (Unreachable, OutcomeUnknown):
+        pass
 
 
 def plan_lines(text):
@@ -260,7 +278,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -268,6 +286,11 @@ def main(argv):
         print(__doc__)
         return 1
     verb, rest = argv[0], argv[1:]
+    if verb == "doing":
+        doing(" ".join(rest))
+        return 0
+    if verb in JOBS:
+        doing(JOBS[verb])
     try:
         if verb == "grid":
             print("\n".join(grid(rest[0], *map(float, rest[1:3]), int(rest[3]), int(rest[4]), *map(float, rest[5:7]))))

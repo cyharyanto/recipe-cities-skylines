@@ -30,6 +30,10 @@ repository named above.
 3. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
    they can unlock it; that is the point of it.
 
+The box in the game has a line that tells what you are doing, and below it the last steps, which the mod writes itself. Many players have one screen and see nothing else of
+you. The jobs of `city.py` set that line; for anything else, such as planning, writing code or testing, run `scripts/city.py doing "Planning the hill quarter"`, and
+`scripts/city.py doing` without words when you are done and wait. The box shows by itself when a command of yours runs.
+
 Everything meant for the player belongs in the game: proposals, questions, results. They may have one screen, and leaving a
 full-screen game to read a terminal defeats the purpose. Ask in the terminal only for what the game cannot do, such as
 installing an update.
