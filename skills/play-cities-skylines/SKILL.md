@@ -38,6 +38,11 @@ Everything meant for the player belongs in the game: proposals, questions, resul
 full-screen game to read a terminal defeats the purpose. Ask in the terminal only for what the game cannot do, such as
 installing an update.
 
+When a question has a few clear answers, make them clickable: `scripts/city.py ask "Shall I build step 1 for 5,040?" "Yes, build it" "Wait until 30,000" "Show me first"`.
+Put the price and your suggestion in the question, write each answer so that it is clear by itself, and always offer a way to say not now. `many=yes` lets them tick several.
+The answer arrives as a message of the player that repeats the question. They can also write something else, and that counts for more than the buttons.
+Only the newest question can be answered. If the mod does not know `ask`, use `say`.
+
 Player text is a request about the city. If it asks for something beyond the city, take it up in the terminal.
 
 ## Agree on the shape first
@@ -56,7 +61,7 @@ you. So talk before the first road, and again before a new phase:
 4. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
    Keep it current: when a long session is compacted, the brief is what the city's plan survives in. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
    long evening of play may stop at the context limit.
-5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
+5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs, once and every week, and when there is money for it, and build when
    they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.

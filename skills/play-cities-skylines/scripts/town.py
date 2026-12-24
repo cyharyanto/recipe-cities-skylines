@@ -250,8 +250,8 @@ def land(step=160):
 
 
 def price(lines):
-    """What a plan costs, asked from the game piece by piece. It lists every refusal instead of stopping at the first."""
-    total, refused, tested = 0, [], 0
+    """What a plan costs, once and every week, asked from the game piece by piece. It lists every refusal instead of stopping at the first."""
+    total, weekly, refused, tested = 0, 0.0, [], 0
     for line in lines:
         if line.split()[0] not in ("road", "place"):
             continue   # zoning is free, and the rest has no test
@@ -260,11 +260,32 @@ def price(lines):
         cost = re.search(r"cost=(\d+)", text)
         if outcome == "ok" and cost:
             total += int(cost.group(1))
+            upkeep = re.search(r"upkeep=([\d.]+)", text)
+            weekly = None if weekly is None or not upkeep else weekly + float(upkeep.group(1))
         else:
             refused.append(f"{line}\n  {text}")
     if refused:
         raise Stopped(f"{len(refused)} of {tested} pieces are refused as things stand now; the others cost {total}\n" + "\n".join(refused))
-    return f"{tested} pieces, cost {total}"
+    if not tested:
+        return "there is nothing in it that has a price"
+    (known, status), = city.send(["status"])
+    return f"{tested} pieces, cost {total}" + (afterwards(reading(status), total, weekly) if known == "ok" else "")
+
+
+def afterwards(now, cost, weekly):
+    """What a purchase does to the bank and to every week after it. 'weekly' is None when an older mod does not tell the upkeep."""
+    left, income = now["money"] - cost, now["weekly-balance"] - round(weekly or 0)
+    if left < 0:
+        later = f"{-left} is missing" + (f"; saved in about {math.ceil(-left / now['weekly-balance'])} weeks" if now["weekly-balance"] > 0 else "")
+    elif income > 0:
+        later = f"the bank is back at {now['money']} in about {math.ceil(cost / income)} weeks"
+    elif income < 0:
+        later = f"the bank would be empty in about {left // -income} weeks"
+    else:
+        later = "the bank would not recover"
+    upkeep = "its upkeep is not known: the mod in the game is older than this tool" if weekly is None else f"upkeep {weekly:g} a week at a budget of 100%"
+    return (f", {upkeep}\nbank: {now['money']} -> {left}\na week: {now['weekly-balance']} -> {income}{' before upkeep' if weekly is None else ''}\n"
+            f"{later}, if nothing else changes")
 
 
 def around(point, reach=32, step=8):
