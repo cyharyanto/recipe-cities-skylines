@@ -232,6 +232,21 @@ class SettleTest(unittest.TestCase):
             with mock.patch.object(city, "warnings", lambda: next(seen)):
                 self.assertIn(reason, town.settle(knowing=knowing))
 
+    def test_a_city_that_saves_up_runs_on_until_the_money_is_there(self):
+        def rich(n, money):
+            return dict(day(n), money=money)
+        self.assertIsNone(town.why_stop([rich(0, 100), rich(28, 200)], [], 8, 0, 300), "stable is not enough")
+        self.assertIn("300 in the bank", town.why_stop([rich(0, 100), rich(28, 300)], [], 8, 0, 300))
+        self.assertIn("trouble", town.why_stop([rich(0, 100), rich(28, 300)], ["blackout"], 8, 0, 300))
+
+    def test_time_never_runs_on_words_that_settle_does_not_know(self):
+        self.assertEqual(town.wishes(["6", "people=900", "bank=30000", "knowing=A,B"]), {"weeks": 6, "people": 900, "bank": 30000, "knowing": ["A", "B"]})
+        for word in ("--help", "poeple=900", "bank=", "bank=lots", "knowing="):
+            sent = self.play([STATUS.format(paused="False", used=100)])
+            with self.subTest(word), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+                self.assertEqual(city.main(["settle", word]), 1)
+                self.assertFalse([line for line in sent if line.startswith("time")])
+
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])
         with self.assertRaises(city.Unreachable):

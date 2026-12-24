@@ -22,6 +22,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   blackout; the earlier one had two. (live)
 - Keep the price of one turbine in the bank, also when something else is urgent. A police station bought with that reserve left five houses
   without power in the first cold week. A budget of 150% carried the city until the turbine could be paid. (live)
+- Paying for a step is not the same as affording it. With 15,906 in the bank, a first step of 5,040 looked fine to the assistant, but the
+  second would cost nearly twice as much. The player advised saving first. Ask what is left once the whole project is paid, not only its
+  first step, and save up with `settle bank=N`. (player's advice)
 - Electricity runs short first in a small city: 630 people and their factories used 21 MW, nearly three turbines, when water was at 15%. (live)
 - Zone work in portions too. 260 cells of factories at once stood without workers for weeks. (live)
 - Raised, bridge and tunnel forms of roads look unlocked from the start. Ask for `networks unlocked=yes`, which leaves them out. (live)

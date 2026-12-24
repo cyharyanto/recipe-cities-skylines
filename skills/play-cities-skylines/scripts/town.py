@@ -330,7 +330,7 @@ def is_stable(seen, weeks=3):
     return now["population"] <= before["population"] * 1.03 and now["happiness"] >= before["happiness"] - 1
 
 
-def why_stop(seen, new_troubles, weeks, people):
+def why_stop(seen, new_troubles, weeks, people, bank=0):
     """The reason to stop the clock now, or None. Trouble comes first, because it is what the others would hide."""
     now, start = seen[-1], seen[0]
     if new_troubles:
@@ -339,9 +339,11 @@ def why_stop(seen, new_troubles, weeks, people):
         return "a window of the game holds the time, perhaps a milestone"
     if people and now["population"] >= people:
         return f"{now['population']} people reached"
+    if bank and now["money"] >= bank:
+        return f"{now['money']} in the bank"
     if (now["date"] - start["date"]).days >= 7 * weeks:
         return f"{weeks} weeks are over, and the city is {'stable' if is_stable(seen) else 'still changing'}"
-    if not people and is_stable(seen):
+    if not people and not bank and is_stable(seen):
         return "the city is stable"
     return None
 
@@ -351,7 +353,23 @@ def compared(first, last):
     return "\n".join(f"{label}: {first[key]} -> {last[key]}" for label, key in SHOWN if key in first and key in last)
 
 
-def settle(weeks=8, people=0, speed=3, patience=100, knowing=()):
+def wishes(words):
+    """What 'settle' was asked, as its arguments. A word it does not know is refused, because time that has passed cannot be taken back."""
+    out = {}
+    for word in words:
+        name, _, value = word.partition("=")
+        if word.isdecimal() and "weeks" not in out:
+            out["weeks"] = int(word)
+        elif name in ("people", "bank") and value.isdecimal():
+            out[name] = int(value)
+        elif name == "knowing" and value:
+            out["knowing"] = [k for k in value.split(",") if k]
+        else:
+            raise Stopped(f"settle does not know '{word}', so no time has passed. It takes [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]")
+    return out
+
+
+def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
     """Lets time run until the city has absorbed the last step, and pauses it at the first trouble that was not there before.
 
     'knowing' names warnings whose cause is understood and treated; they do not stop the clock again. 'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
@@ -374,7 +392,7 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=()):
             time.sleep(2)
             now, troubles = look()
             seen.append(now)
-            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people)
+            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people, bank)
             if not reason and time.time() > deadline:
                 reason = "still changing; run it again to go on"
     finally:
