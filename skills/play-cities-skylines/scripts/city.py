@@ -11,6 +11,7 @@
   city.py say "text"                   answer in the game's chat box
   city.py ask "question" "answer" "answer" ... [many=yes]    ask with answers to click; many=yes lets the player tick several
   city.py street ROAD X,Z X,Z ... [zone=ResidentialLow goes-on=start|end|both|none] [pipe=NAME]     a smooth lane with its pipe, then zoned on both sides; the ends it goes on from stay free
+  city.py keep X,Z X,Z                 frees the ground ahead of a street that will go on: a point on it, then its end
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
@@ -176,6 +177,8 @@ def job(verb, rest):
             if strange:
                 raise town.Stopped(f"nothing was built; not known: {', '.join(sorted(strange))}")
             print(town.street(rest[0], [point(w) for w in rest[1:] if "=" not in w], **said))
+        elif verb == "keep":
+            print(town.keep(point(rest[0]), point(rest[1])))
         elif verb == "map":
             import atlas
             print(atlas.make(rest[0], atlas.load(rest[1]) if len(rest) > 1 else {}))
@@ -260,7 +263,7 @@ def ask(question, answers, many=False, root=None):
 
 
 # What the status line in the game says while a job runs. The steps below that line come from the mod itself.
-JOBS = {"settle": "Letting time run", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
+JOBS = {"settle": "Letting time run", "keep": "Keeping a street open", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
         "checkup": "Checking the city", "quarters": "Looking at each quarter", "chart": "Drawing a map of the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
         "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
 
@@ -327,7 +330,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "chart": 1, "settle": 0, "wake": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "chart": 1, "settle": 0, "wake": 0, "keep": 2, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -353,7 +356,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "quarters", "chart", "settle", "wake", "level", "land", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "quarters", "chart", "settle", "wake", "keep", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             import ear

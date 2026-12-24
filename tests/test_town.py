@@ -71,6 +71,22 @@ class TownTest(unittest.TestCase):
         self.assertTrue(squares and all(x2 <= 0 for _, _, x2, _ in squares))
         self.assertIn("NOT kept free, because this stands there: Haus Sonne", said)
 
+    def test_the_ground_ahead_of_a_diagonal_lane_is_freed_along_the_lane(self):
+        import math
+        sent = self.play(lambda line: ("ok", "id | name | x,z | problems" if line.startswith("map-") else ""))
+        town.keep((464, 334), (528, 447))
+        squares = [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone")]
+        for ahead in range(4, 45, 2):   # every spot that the longer street would cover
+            k = ahead / math.dist((464, 334), (528, 447))
+            x, z = 528 + 64 * k, 447 + 113 * k
+            self.assertTrue(any(a <= x <= c and b <= z <= d for a, b, c, d in squares), ahead)
+
+    def test_ground_with_a_building_on_it_is_left_alone(self):
+        sent = self.play(lambda line: ("ok", "id | name | x,z | problems\n8 | Haus Sonne | 540,470 | None"))
+        with self.assertRaisesRegex(town.Stopped, "Haus Sonne"):
+            town.keep((464, 334), (528, 447))
+        self.assertTrue(all(line.startswith("map-") for batch in sent for line in batch))
+
     def test_a_street_says_when_its_pipe_is_not_joined_whatever_the_pipe_is_called(self):
         for pipe, dry in (("", True), ("\n5 | Rohr XL | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
             self.play(lambda line: ("ok", "id | name" + pipe) if line.startswith("map-roads") else ("ok", ""))

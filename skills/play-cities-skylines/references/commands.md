@@ -54,6 +54,8 @@ Only while unlocked:
     city.py street "Gravel Road" X,Z X,Z ... zone=ResidentialLow goes-on=end    tests all of it, then road, pipe, and zoning last;
                                                                     goes-on= start, end, both or none: from where you will continue it, so that no home closes it;
                                                                     pipe=NAME where the pipe is another than Water Pipe
+    city.py keep X,Z X,Z                                            after zoning: frees the ground ahead of a street that will go on, along its own direction; a point on it,
+                                                                    then its end or the crossing where it goes on. It changes nothing where a building stands
     city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it;
                                                                     "main-roads": ["NAME*"] in the proposal draws those thicker
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground

@@ -154,7 +154,7 @@ def street(road, points, zone=None, goes_on=None, pipe="Water Pipe"):
         raise Stopped("nothing was built. Say which ends this street goes on from later, because homes would close them: goes-on=start, end, both or none")
     roads = lane(road, points)
     ahead = [squares for (_, squares), which in zip(way_on(points), ("start", "end")) if goes_on in (which, "both")]
-    there = [sorted({name for square in squares for _, name, *_ in city.listing("map-buildings", square)}) for squares in ahead]
+    there = [standing(squares) for squares in ahead]
     dry = "" if any(comes_to(p, pipe) for piece in pieces(points) for p in (piece[0], piece[2])) else f"; its pipe touches no other {pipe} yet, so join it before anyone moves in"
     run(["test-" + line for line in roads])
     run(roads)
@@ -174,10 +174,30 @@ def street(road, points, zone=None, goes_on=None, pipe="Water Pipe"):
         if names:   # what stands on ground that loses its zoning is torn down by the game
             said += f"; an end was NOT kept free, because this stands there: {', '.join(names)}"
             continue
-        for square in squares:
-            city.send(["zone Unzoned {:g} {:g} {:g} {:g}".format(*square)])   # refused where there are no cells, which is as good
+        free(squares)
         said += "; an end is kept free"
     return f"road and pipe built, {cells} cells zoned {zone}" + said + dry
+
+
+def standing(squares):
+    return sorted({name for square in squares for _, name, *_ in city.listing("map-buildings", square)})
+
+
+def free(squares):
+    for square in squares:
+        city.send(["zone Unzoned {:g} {:g} {:g} {:g}".format(*square)])   # refused where there are no cells, which is as good
+
+
+def keep(inner, end):
+    """Frees the ground ahead of a street that will go on one day: the street that comes from 'inner' and ends, or meets another, at 'end'."""
+    if inner == end:
+        raise Stopped("two different points are needed: one on the street, and its end")
+    ahead = way_on([inner, end])[-1][1]
+    names = standing(ahead)
+    if names:   # what stands on ground that loses its zoning is torn down by the game
+        raise Stopped(f"nothing was changed, because this stands ahead: {', '.join(names)}")
+    free(ahead)
+    return f"{ZONE_REACH} m ahead of {end[0]:g},{end[1]:g} are free of zoning"
 
 
 def comes_to(point, net, reach=4):

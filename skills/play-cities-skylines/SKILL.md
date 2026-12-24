@@ -109,7 +109,7 @@ commands said ok.
 3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
 4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
    First decide what the land around the step is for, from the brief, the plan and a picture: which street goes on later and which one ends here, where a park, a station or a railway will come, what
-   stays free and why. Zone around that. Zoning is easy to undo until time runs, so look once more before it does: does anything close a way that the city of later needs?
+   stays free and why. Zone around that, and use `scripts/city.py keep` for every street that goes on. Zoning is easy to undo until time runs, so look once more before it does: does anything close a way that the city of later needs?
 5. **Let time run** with `scripts/city.py settle`, in the background, so that messages and alarms still reach you. It stops at new trouble, at a
    milestone or when little moves any more, and pauses. Whether the city has absorbed the step is your judgement. Then run `scripts/city.py problems` and take a `shot`. Look at the picture: icons and popups
    show up there that no list reports.
