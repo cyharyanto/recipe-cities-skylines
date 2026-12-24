@@ -21,7 +21,12 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Count households, not buildings, and look before you explain. Two stages were planned at 60 homes each. The map showed 34 and 15 buildings, so the assistant told the player that each small house holds one
   family. `inspect` says otherwise: one to five households live in a small house, and the stages had 59 and 30. Estimate a new stage from the households along the streets that already stand. (live)
 
-- Ask `milestone` what a goal will open before you promise it. The player was told that 5,000 people would bring offices; nobody had looked, and in none of 40 saves of that size was there an office zone. (live)
+- Every map has its own milestones. The game scales the population each one needs by the buildable land of the whole map, meaning flat and
+  dry, counted by distance from the starting tile. It is worked out when the city begins, so buying tiles does not move it. A map with little
+  buildable land reaches its milestones with fewer people, and also has less room to grow. A mod or a scenario can change the targets. (the player's hint, code)
+- So never carry a milestone's number from one map, guide or old save to another: ask `milestone` in the open city, before you promise what a
+  goal will open. The player was told that 5,000 people would bring offices; nobody had looked. On 24 maps of old saves, the first save with
+  offices had anything from 7,002 to 89,480 people. That spread mixes the map's scale with when each city was saved, so it predicts nothing for a new one. (live + saves)
 
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
