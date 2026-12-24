@@ -16,6 +16,7 @@ You describe the city you want, in a chat box inside the game. An AI assistant s
 - **It is your city.** It aims for a balanced, pleasant city unless you say otherwise. Ask for a smoky oil town or a city that is meant to fail, and it helps you do that well.
 - **It plays by your rules.** Same prices, same limits, same unlocks as you.
 - **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.
+- **It remembers.** Your wishes, the plan and the reasons stay in a notebook beside the game. Open the city next month with a new session, and it knows what you wanted.
 - **It learns.** What goes wrong becomes a lesson or a tool, so the next city starts smarter.
 
 It began with one rural town that grew from empty land to 2,800 people, with farms, a seafront, schools and a balanced budget. The lessons from it, mistakes included, are in [`lessons.md`](skills/play-cities-skylines/references/lessons.md).
@@ -75,7 +76,7 @@ To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` 
 
 ## Playing, developing, and letting it play
 
-The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
+The assistant plays. It uses the mod and its tools as they are, keeps a notebook for each city, and does not start building tools behind your back. If something is missing, it may propose **developer
 mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
 
 If you would rather watch, or be away for a while, ask for **autonomous mode**: "go ahead, manage the city for me". The assistant may also offer it as an answer to click. You agree on a goal, how long, and what it must still ask you about, such as loans or

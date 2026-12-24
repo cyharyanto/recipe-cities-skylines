@@ -267,7 +267,7 @@ namespace ClaudeBridge
             District d = Singleton<DistrictManager>.instance.m_districts.m_buffer[0];
             ZoneManager z = Singleton<ZoneManager>.instance;
             SimulationManager sim = Singleton<SimulationManager>.instance;
-            return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") +
+            return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") + " game=" + sim.m_metaData.m_gameInstanceIdentifier +
                 " paused=" + (sim.ForcedSimulationPaused ? "by-a-game-window" : sim.SimulationPaused.ToString()) + " speed=" + sim.SelectedSimulationSpeed +
                 " drives=" + (sim.m_metaData.m_invertTraffic == SimulationMetaData.MetaBool.True ? "left" : "right") +
                 " building=" + session.Permission.State + " screen=" + (session.Permission.Screen ? "Allowed" : "Locked") + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +

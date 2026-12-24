@@ -254,7 +254,7 @@ class SettleTest(unittest.TestCase):
         calm, tight = STATUS.format(paused="False", used=100), STATUS.format(paused="False", used=15000)
         sent = self.play([calm, calm, tight])
         self.assertIn("trouble: electricity", town.settle())
-        self.assertEqual(sent[-1], "time 0")
+        self.assertEqual([line for line in sent if line.startswith("time")][-1], "time 0")
         self.play([tight, tight, STATUS.format(paused="by-a-game-window", used=15000)])
         said = town.settle()
         self.assertIn("window", said)

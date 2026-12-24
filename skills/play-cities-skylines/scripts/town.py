@@ -411,6 +411,17 @@ def wishes(words):
     return out
 
 
+def remember(text):
+    """The city's own notebook keeps what came of each run, so that it does not depend on anyone writing it down."""
+    import notes
+    try:
+        (outcome, status), = city.send(["status"])
+        if outcome == "ok" and notes.city_name(status):
+            notes.went(text, status, city.bridge_root())
+    except (city.Unreachable, city.OutcomeUnknown, OSError):
+        pass   # a lost note is no reason to lose the result
+
+
 def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
     """Lets time run until little moves any more, and pauses it at the first trouble that was not there before.
 
@@ -449,4 +460,5 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
     if paused != "ok" and now["paused"] == "False":
         reason += ". The clock could not be paused and may still run: ask the player to pause the game"
     known = "\nknown before: " + "; ".join(old.values()) if old else ""
+    remember(f"Time ran for {(now['date'] - seen[0]['date']).days} days, then: {reason}\n" + "; ".join(compared(seen[0], now).splitlines()))
     return f"stopped after {(now['date'] - seen[0]['date']).days} days: {reason}\n{compared(seen[0], now)}{known}"

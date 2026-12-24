@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""record.py start [FOLDER]    follows the player from now on: tells them so in the game, then writes down what changes in the city (cities/recordings)
+"""record.py start [FOLDER]    follows the player from now on: tells them so in the game, then writes down what changes in the city (the recordings of its notebook)
 record.py wait [SECONDS]     ends when the player did something and then let go for SECONDS (45), and prints what it was. Run it in the background, again after each time.
 record.py note "TEXT"        adds your own remark to the recording: what the player said, or what you think they are after
 record.py read FILE [MINUTES]    the whole recording, in portions of MINUTES (10)
@@ -20,6 +20,7 @@ from pathlib import Path
 import checkup
 import city
 import ear
+import notes
 
 EVERY = 5              # seconds between two looks, or more in a city that takes long to read
 SHARE = 4              # so many times as long as a look took is left to the game before the next one
@@ -42,7 +43,7 @@ def look(kinds_known=True, root=None):
     status, stats, tiles, districts, lines, loans = (text for _, text in replies)
     said = dict(word.split("=", 1) for word in status.replace("\n", " ").split() if "=" in word)
     now = {
-        "date": said.get("date"), "city": city_name(status), "money": said.get("money"), "stats": dict(line.rsplit(" ", 1) for line in stats.splitlines() if line.count(" ") == 1 and line != "name value"),
+        "date": said.get("date"), "city": notes.city_name(status), "money": said.get("money"), "stats": dict(line.rsplit(" ", 1) for line in stats.splitlines() if line.count(" ") == 1 and line != "name value"),
         "capacities": {k: list(v) for k, v in checkup.read_stats(stats)[0].items()},
         "clock": {"time": "paused" if said.get("paused") != "False" else "speed " + said.get("speed", "?")},
         "road": {row[0]: row[1:4] for row in city.listing("map-roads", root=root)},
@@ -59,10 +60,6 @@ def look(kinds_known=True, root=None):
         now["view"] = {"view": (view,)}
         now["zone"] = {(row[1], row[2]): (row[3],) for row in city.listing("map-zones", root=root)}
     return now
-
-
-def city_name(status):
-    return status.split("city=", 1)[-1].split(" date=", 1)[0]
 
 
 def compare(was, now):
@@ -218,7 +215,8 @@ def start(folder, root):
     if city.recording(root):
         return "already recording: " + marker(root).read_text()
     (_, status), = city.send(["status"], root)
-    name = "".join(c if c.isalnum() else "-" for c in city_name(status))
+    name = "".join(c if c.isalnum() else "-" for c in notes.city_name(status))
+    folder = folder or notes.open_book(status, root) / "recordings"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder.resolve() / f"{name}-{datetime.datetime.now():%Y%m%d-%H%M%S}.jsonl"
     (outcome, text), = city.say("I'm following along now and keep a record: what you build and change, where you look, and how the city takes it. I touch nothing. "
@@ -285,7 +283,7 @@ def main(argv):
     if verb == "--keep" and len(rest) == 1:
         keep(Path(rest[0]), root)
     elif verb == "start" and len(rest) < 2:
-        print(start(Path(*rest) if rest else Path("cities/recordings"), root))
+        print(start(Path(*rest) if rest else None, root))
     elif verb == "wait" and (not rest or rest[0].isdigit()):
         print(wait(root, *map(int, rest[:1])))
     elif verb == "note" and rest:

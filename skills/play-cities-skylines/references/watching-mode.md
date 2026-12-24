@@ -10,7 +10,7 @@ Only when the player asks for it, or says yes when you offer it. Offer it when t
 
     scripts/record.py start
 
-It tells the player in the game, and writes to `cities/recordings/`, which stays on their computer. While it runs, `city.py` refuses everything that changes the city or moves their view. Then agree in one question on
+It tells the player in the game, and writes to `recordings` in the city's notebook, which stays on their computer. While it runs, `city.py` refuses everything that changes the city or moves their view. Then agree in one question on
 how much they want to hear, and keep to it:
 
     city.py ask "How much shall I say while you play?" "Speak up when something matters" "Only warn me of trouble" "Stay silent, we look at it afterwards"
@@ -52,8 +52,8 @@ since it holds your hands: `scripts/record.py stop`.
 - **Where did it go slowly?** What they did again and again by hand is work that you could take over.
 - **Where were you wrong?** Compare your notes with what came. That is how you learn to speak at the right moment.
 
-What you learn about this player goes into the city's brief, or into `cities/player.md` when it holds for all their cities, and you plan by it from then on. What seems to hold for the game goes to `cities/lessons.md`. In developer mode
-the general ones go into the recipe, with nothing in them that points to the player or their city. The recording itself is theirs: it stays in `cities/`, and you delete it when they ask.
+What you learn about this player goes into the city's brief, or into `player.md` beside the notebooks when it holds for all their cities, and you plan by it from then on. What seems to hold for the game goes to `lessons.md` beside the notebooks. In developer mode
+the general ones go into the recipe, with nothing in them that points to the player or their city. The recording itself is theirs: it stays in the notebook, and you delete it when they ask.
 
 ## End
 

@@ -1,5 +1,11 @@
 # City brief: NAME
 
+## What the player wants, in their words
+
+Newest last; a newer wish counts more than an older one.
+
+## Agreed
+
 Agreed with the player on DATE. Change it only with them, and note why.
 
 - **In their words:**

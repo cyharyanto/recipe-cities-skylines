@@ -13,7 +13,7 @@ Their click is a yes to the mode. Offer it seldom, and not again in the same ses
 
 ## Before you begin: the charter
 
-Write it into the city's brief (`cities/NAME.md`, "Charter"), show it in the game in a few sentences. If they clicked the offer, begin with it at once: say what you take as goal and limits, and that they can change any of it at any time. Otherwise begin when they agree:
+Write it into the city's brief (`brief.md` in its notebook, "Charter"), show it in the game in a few sentences. If they clicked the offer, begin with it at once: say what you take as goal and limits, and that they can change any of it at any time. Otherwise begin when they agree:
 
 - **Goal:** what the city should become, in their words, and how both of you will see that it has.
 - **Horizon:** until when. A date in the game, a size, a time on their clock, or "until I stop you". Say that a long run uses up their plan or credit while they are away.
@@ -25,7 +25,7 @@ If building is locked, they click the button first; the screen has its own quest
 
 ## The round
 
-1. **Remember.** Read the charter, the plan and the last entries of the log. They count, not what you recall.
+1. **Remember.** Read the notebook: the player's wishes, the charter, the plan and the last entries of the log. They count, not what you recall.
 2. **Look**, at the demand bars first: `status`, `problems`, `checkup`, `quarters`, a picture. Did the last step do what you wrote down that it would? If not, find out why before anything new; that is a job for the city doctor.
 3. **Decide on each figure that stands out:** demand, work, traffic, money, services. One line each in the log: the figure and how it moved, and what you do about it, or until when you wait and which value would change your mind.
    A figure that moves the same way in two looks needs an answer, also while it still looks harmless.
@@ -61,7 +61,7 @@ city can carry them.
   want to know what did it.
 - **Bound the mistake.** Save before. Try new things where they can be undone, where few people live, and with money that the city can lose.
 - **Take surprises seriously.** What did you expect that did not come? Find the reason in the game before you try the next thing.
-- **Write down what happened**, in the log first. What seems to hold beyond this city goes to `cities/lessons.md`: what you did, what came, under which circumstances (size of the city, season, mods), and how
+- **Write down what happened**, in the log first. What seems to hold beyond this city goes to `lessons.md` beside the notebooks: what you did, what came, under which circumstances (size of the city, season, mods), and how
   sure you are after one try. Once is an observation; repeat it elsewhere before you call it a rule. In developer mode the good ones go into the recipe's own lessons, those that prove a page wrong first of all.
 - **Correct the page, not only the city.** If the game contradicts these pages, the game is right.
 
@@ -93,9 +93,9 @@ A paused, saved city is always a good place to stop. A running one that nobody w
 
 ## The log
 
-In `cities/NAME-log.md`, newest last, a few lines for each step:
+Write it with `city.py note "..."`, which adds the date and the number of people; it is `log.md` in the notebook. `settle` adds by itself what came of each run. A few lines for each step:
 
-    ## 14 March 2031, stage 6: homes along the upper lane
+    Stage 6: homes along the upper lane
     Why: seniors 24%, families wanted (goal: a town for all ages). Not the west, because the interchange needs it.
     Expect: about 60 households in 8 weeks, power below 80%, happiness back at 80.
     Save before: "Claude 2026-12-24 145700". Cost 14,200, bank 41,000.

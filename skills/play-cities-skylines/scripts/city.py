@@ -19,6 +19,8 @@
   city.py levels [X1 Z1 X2 Z2]         homes, shops, works and offices by level, how happy they are, and what the game says each needs to improve
   city.py chart FIGURE [X1 Z1 X2 Z2] [show=yes]    one figure as a map: traffic, people, seniors, open-jobs, without-work ... or what the game
                                        spreads over the land, such as LandValue or FireDepartment; show=yes opens it in the game
+  city.py notes                        the notebook of the open city: what the player wants, what was decided, what happened last; read it first
+  city.py note ["text" | intent "the player's words"]    writes into it: a step and why, or a wish that lasts. It stays with the city, for every later session
   city.py checkup [MORE_PEOPLE]        the figures side by side, and what more people would use; the verdict is yours
   city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
@@ -372,7 +374,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "levels": 0, "chart": 1, "settle": 0, "wake": 0, "keep": 2, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "levels": 0, "chart": 1, "notes": 0, "note": 1, "settle": 0, "wake": 0, "keep": 2, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -383,6 +385,21 @@ def main(argv):
     if verb == "doing":
         doing(" ".join(rest))
         return 0
+    if verb in ("notes", "note"):
+        import notes
+        try:
+            (_, status), = send(["status"])
+            if verb == "notes":
+                print(notes.show(status, bridge_root()))
+            elif os.environ.get("CITY_LOOK_ONLY"):
+                raise Unreachable("you may only look, so nothing was written")
+            else:
+                wants = rest[0] == "intent" and len(rest) > 1
+                print(notes.note(" ".join(rest[1:] if wants else rest), status, bridge_root(), wants))
+            return 0
+        except (Unreachable, OutcomeUnknown) as e:
+            print(f"unreachable: {e}", file=sys.stderr)
+            return 2
     if verb in JOBS:
         doing(JOBS[verb])
     try:

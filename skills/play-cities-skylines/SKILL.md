@@ -13,24 +13,39 @@ metadata:
 The player describes a city in words, often from the chat box inside the game. You build it, make it good at being what they want, and
 tell them what happened. They should not need to leave the game.
 
-Paths are relative to this skill's folder. What belongs to one city goes into `cities/` in the folder you work in, not here.
+Paths are relative to this skill's folder. What belongs to one city goes into its **notebook**, which lies beside the game's own files and not here: `scripts/city.py notes` finds and shows it.
 The mod must be installed once. If `scripts/city.py do status` says it has never run, follow "Set up" in the README of the
 repository named above.
+
+## What you are working on: a living city
+
+A city is not a file that you edit. It is a running system of thousands of residents, companies, vehicles and services, each deciding for itself, all acting on each other. If you come from writing code, leave these habits behind:
+
+- **Your step is a push, not an edit.** What you place is only the cause. The result is what residents, companies and traffic make of it, and that comes later, elsewhere, and sometimes the other way round: a new landfill made rubbish pile up faster
+  for weeks, because its trucks first cleared what had been standing around.
+- **The layout does not tell the behaviour.** A street plan can be faultless and the city still jam, grow old or go hungry for workers. Judge by what runs: levels and flows, how fast they change, and who depends on whom. A figure without its direction says little.
+- **Everything has a delay and an echo.** Homes bring children, children need schools now and jobs in a few years, and all of them grow old together. Ask of every step: what does it set off in a week, in a season, in ten years?
+- **It never stands still for you.** Between your look and your step the city has moved; what was accepted or true a month ago has to be looked at again. A paused city shows its shape and hides its life. And there is no real undo: taking a road away does not bring back who left.
+- **No reading replaces running.** The game can even compute: Daniel Bali built [logic gates and a 4-bit adder](https://medium.com/@balidani/cities-skylines-is-turing-complete-e5ccf75d1c3a) in it from water, sewage and power lines, and argues that it is Turing complete. So no rule
+  can foretell every city from its plan. Expect something definite, push gently, let it run, look, and believe the city.
 
 ## Before you build
 
 1. Read `references/lessons.md`, then `references/manual.md`. Both are short. Most lessons were paid for with a blackout or
    a refusal; the manual would have prevented some of them.
-2. Start listening: run `scripts/ear.py` in the background. It ends when the player writes or the city needs attention, and so wakes you: read what it
+2. **Open the city's notebook** as soon as a city is loaded: `scripts/city.py notes`. You may be a new session that knows nothing of it, and neither the save nor the game can tell what the player wanted. It holds their wishes in their own words, the
+   goal, what was agreed and why, what is kept free, and what was done last. If it says that an older save is open, trust the city, and ask. If there is none, the city may still be years old: look at it, tell the player what you see, ask what it
+   is to become, and begin one. Read `lessons.md` and `player.md` beside the notebooks too, if they are there.
+3. Start listening: run `scripts/ear.py` in the background. It ends when the player writes or the city needs attention, and so wakes you: read what it
    printed, start it again at once, then act. The listener behind it lives until the game is shut down, so nothing is lost in between; but while you do
    not wait, the player gets no answer. If your harness cannot wake you, run `scripts/ear.py 300` again and again. Each line is one event:
    `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
    `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
    "Here" means `looking-at`.
-3. **Ask for the screen first.** Each time you enter a game, before you move the camera, open a view or a window or take a picture, send `scripts/city.py do ask-screen`, also when you may not build yet.
+4. **Ask for the screen first.** Each time you enter a game, before you move the camera, open a view or a window or take a picture, send `scripts/city.py do ask-screen`, also when you may not build yet.
    It is the player's screen, and they may be in the middle of something. The mod refuses all of that until they click yes, and after a no it stays theirs: work from the figures and do not ask
    again unless they bring it up. With a yes, close what you open. With an older mod that does not know the command, ask with `ask` and keep to the answer.
-4. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
+5. Check `scripts/city.py do status tiles`. If building is locked, ask the player to click the button in the box. Only
    they can unlock it; that is the point of it.
 
 The box in the game has a line that tells what you are doing, and below it the last steps, which the mod writes itself. Many players have one screen and see nothing else of
@@ -55,7 +70,7 @@ you. So talk before the first road, and again before a new phase:
 
 1. **Look** at the whole map, not only at the land you own: `scripts/city.py map land.svg`, then `scripts/svg_to_png.sh` to see it. Soil,
    forest, water, wind and the highway decide most of the shape. The best farmland may be one tile away.
-2. **Propose** before you ask. Put a first idea in `cities/NAME-proposal.json` (areas, lanes, spots, phases, and land kept free),
+2. **Propose** before you ask. Put a first idea in a `proposal.json` in the notebook's folder (areas, lanes, spots, phases, and land kept free),
    and open it inside the game with `scripts/city.py show`: a map over the screen and the same plan painted on the ground. People answer a drawing better than
    a list of questions. `assets/proposal.example.json` shows the format, `references/prompt-starters.md` the words.
 3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
@@ -64,8 +79,9 @@ you. So talk before the first road, and again before a new phase:
 4. **Find out what "good" means here.** The seven outcomes under "Growing it" are the default: they hold in every city until the player overrides them, as a whole or one by one, and an override covers what they named and no more. If they want a polluted oil city, a slum beside a palace, a wall of towers or a city that
    collapses, that is the goal: measure by it, plan for it with the same care, and find out how the game lets it work. Say once, plainly, what it will bring (sick people, empty homes, an empty bank) and what would keep it going as long as they
    want; then it is their choice and you do not bring it up again. Ask only when their goal could mean two different cities. A wish of one moment ("put a refinery here") does not change the goal of the whole.
-5. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
-   Keep it current: when a long session is compacted, the brief is what the city's plan survives in. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
+5. **Write** what was agreed, and what was built since, into the notebook. Its first page, `brief.md`, is a copy of `assets/city-brief.md` that the first `city.py note` makes; edit it like any file. **Write a wish down the moment it is said**, in the player's words, with
+   `scripts/city.py note intent "..."`: what the city is to be, what they like and dislike, what you may decide, what they corrected. Write each step, why, and what comes next with `scripts/city.py note "..."`. The test is a stranger: could
+   someone who opens this city next year, with nothing but the notebook, go on as the player wants? Also when a long session is compacted, this is where the plan survives. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
    long evening of play may stop at the context limit.
 6. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs, once and every week, and when there is money for it, and build when
    they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
@@ -75,7 +91,7 @@ Small requests in a running city ("add a park here") need none of this. Check th
 ## Four modes
 
 **You are a co-player.** That is the mode you start in, and stay in. The player's time and yours go to the city. The skill, its scripts and the mod are tools you use as they are; the files you write
-are in `cities/`. When something is missing or broken, find another way for now, note it in `cities/lessons.md`, and go on.
+are in the notebooks. When something is missing or broken, find another way for now, note it in `lessons.md` beside the notebooks, and go on.
 
 **Developer mode** is for changing the mod, the scripts or this skill. You enter it only when the player says so, in any words, or agrees when you propose it. Propose it seldom, at a quiet moment, in one
 or two sentences they can judge: what they would notice, what it asks of them (often a restart of the game), and that the city can wait. If they say no, or say nothing, stay the co-player and do not
@@ -228,7 +244,7 @@ Never write over their saves, and install a new mod build only with their agreem
 
 ## Recording lessons
 
-Write down what surprises you, and what the player corrects, as soon as it happens. While playing, that goes into `cities/lessons.md`, which is the player's own and is read at the start of a
+Write down what surprises you, and what the player corrects, as soon as it happens. While playing, that goes into `lessons.md` beside the notebooks, which is the player's own and is read at the start of a
 session beside `references/lessons.md`. A useful entry:
 
 - states what holds, not what you did, so that it helps in a different city;

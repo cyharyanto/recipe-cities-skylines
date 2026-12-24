@@ -72,6 +72,7 @@ Only while unlocked:
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   the figures side by side, best and worst years, and what more people would use
     city.py quarters [size=400] [X1 Z1 X2 Z2]                       a table of the city in squares: people, ages, homes, jobs, people without work, the fullest street
+    city.py notes | note "TEXT" | note intent "WORDS"               the city's notebook: shows it (and warns when an older save is open); adds a step; adds a lasting wish of the player
     city.py levels [X1 Z1 X2 Z2]                                    how many homes, shops, works and offices stand at each level, how happy they are, and what the game says holds them back
     city.py chart traffic|people|seniors|open-jobs|without-work|LandValue|... [show=yes]
                                                                     one figure as a map; show=yes opens it in the game for the player
