@@ -70,6 +70,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Two pipes cannot cross in one piece, just like streets: lay two parts that meet on the old one. (live)
 
 ## Roads and zones
+- Never infer which side traffic drives on. `status` says `drives=left` or `right`, and the arrows in the Traffic view show it. From the shape of the ramps
+  alone the assistant was sure of the wrong side, told a helper that it was confirmed, and an interchange was drawn with every slip road against the traffic. A mark
+  such as "assumed" in a helper's report needs a look at the game before anyone calls it settled. (live)
 - Two one-way highway ends can both join one two-way road; the game sorts out the lane directions. (live)
 - Smooth lanes: join curves at the midpoints between bend points. (live)
 - Zone cells appear only after the batch that built the road. Zoning in the same batch finds few or none. (live)

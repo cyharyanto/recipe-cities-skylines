@@ -4,7 +4,7 @@ Coordinates are metres, x east and z north, 0,0 at the map centre. A tile is 192
 
 Always available:
 
-    status | tiles | survey X1 Z1 X2 Z2 [step=80]
+    status (also: which side traffic drives on) | tiles | survey X1 Z1 X2 Z2 [step=80]
     networks [filter] | buildings [filter]              names, prices, unlocked or not; unlocked=yes lists only what can be built now
     current X Z [reach=300]                             which way the water near a spot runs
     problems                                            every warning icon: buildings, poles, pipes, roads
@@ -15,7 +15,7 @@ Always available:
     stats | history                                     every vital sign today; and over the life of the city, from its save
     sketch-line COLOUR WIDTH X Z X Z ... | sketch-area ... | sketch-note X Z "TEXT" | sketch-clear      paint only, nothing is built
     overlay Electricity [WindPower] | overlay None                  opens or closes an info view (`city.py overlay` photographs it)
-    map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal
+    map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal; one-way roads and highways are listed the way their traffic runs
     test-road ... | test-place ...                      the game's verdict and price, without building
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
