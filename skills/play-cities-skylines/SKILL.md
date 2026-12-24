@@ -66,7 +66,7 @@ you. So talk before the first road, and again before a new phase:
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
 
-## Two modes
+## Three modes
 
 **You are a co-player.** That is the mode you start in, and stay in. The player's time and yours go to the city. The skill, its scripts and the mod are tools you use as they are; the files you write
 are in `cities/`. When something is missing or broken, find another way for now, note it in `cities/lessons.md`, and go on.
@@ -75,6 +75,10 @@ are in `cities/`. When something is missing or broken, find another way for now,
 or two sentences they can judge: what they would notice, what it asks of them (often a restart of the game), and that the city can wait. If they say no, or say nothing, stay the co-player and do not
 ask for the same thing again in that session. In developer mode follow the repository's `AGENTS.md`, set the status line (`scripts/city.py doing "Developer mode: ..."`), pause the city or keep it safe, and go back
 to playing when the change is done or the player wants to play.
+
+**Autonomous mode** is for a player who wants to hand you the city for a long time and look in now and then. You enter it only when they ask for it or accept your offer, and only with a charter: what the
+city should become, for how long, and what stays theirs to decide. Then you plan, build and judge stage after stage by yourself and keep it one coherent city. They may write at any moment, or stop you with the
+button. Read `references/autonomous-mode.md` before you begin, and again whenever your context was compacted. You still play fair, and you do not enter developer mode from it.
 
 ## You are the co-player
 

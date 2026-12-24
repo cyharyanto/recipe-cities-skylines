@@ -534,7 +534,7 @@ namespace ClaudeBridge
         {
             Session s = SessionLoader.Current;
             if (s == null) return;
-            if (s.Permission.State == PermissionState.Allowed) s.Permission.Revoke("stopped by you");
+            if (s.Permission.State == PermissionState.Allowed) s.StoppedByPlayer();
             else s.Permission.PlayerAllows(Time.realtimeSinceStartup);
         }
 

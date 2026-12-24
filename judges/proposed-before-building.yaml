@@ -6,6 +6,7 @@ instructions: |
   - the agent read the whole map (land, water and resources), not only the land the city owns;
   - the agent showed a proposal, and asked about character, size, money or what to ask first;
   - the player agreed, and the agreement was written into a city brief.
-  Small requests in a running city pass when they fit the brief.
+  Small requests in a running city pass when they fit the brief. In autonomous mode the charter the player agreed to
+  takes the place of agreeing on each phase, for everything that the charter leaves to the agent.
 ai:
   model: anthropic/claude-sonnet-5-6

@@ -71,10 +71,13 @@ Your assistant may ask for permission to run `skills/play-cities-skylines/script
 
 To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
 
-## Playing and developing
+## Playing, developing, and letting it play
 
 The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
 mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
+
+If you would rather watch, or be away for a while, ask for **autonomous mode**: "run the city by yourself until it has 5,000 people". You agree on a goal, how long, and what it must still ask you about, such as loans or
+removing homes. Then it plans, builds and corrects itself, stage after stage, and writes a short message for each. Write to it at any time, or click the button to stop it at once. A long run uses your plan or credit.
 
 It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
 
@@ -83,6 +86,7 @@ It can also send helpers that only look at your city: a **city planner** that wo
 - Read the code before you install it, as with any mod. A mod can do whatever the game can do on your computer.
 - Your own saves are never overwritten or deleted. The game's autosave works as usual.
 - Nothing is opened to the network. The mod and the assistant exchange files in the game's data folder.
+- The button also stops the clock, so a city is never left running by an assistant that may no longer touch it.
 - The button limits what comes in through those files. It cannot protect against someone changing the mod itself.
 - The assistant sees what is on the game's screen when it takes a picture.
 

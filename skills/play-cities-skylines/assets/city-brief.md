@@ -11,6 +11,14 @@ Agreed with the player on DATE. Change it only with them, and note why.
 - **Money:** (strict budget, loans allowed, or does not matter)
 - **Ask me before:** (for example buying land, loans, demolishing)
 
+## Charter (only for autonomous mode)
+
+- **Goal, and how we see that it is reached:**
+- **Horizon:** (until a date, a size, a time, or until I stop you)
+- **Yours to decide:** (with a reserve in the bank of:)
+- **Mine to decide:** (removing homes, loans, buying land, new kinds of industry, the character of a quarter, unless I say otherwise)
+- **Report:** (one message for each stage)
+
 ## Phases
 Each phase ends in a town that works by itself. For each: what the player will see, what it costs, what unlocks it.
 

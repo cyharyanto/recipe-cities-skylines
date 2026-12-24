@@ -41,6 +41,13 @@ def unread(folder):
     return whole.decode("utf-8", "replace").splitlines(), start + len(whole)
 
 
+def times_written(folder, root):
+    """How often the player has written since the listener began. It only rises, also when someone else reads the messages meanwhile."""
+    log = folder / "events"
+    heard = log.read_bytes().count(b"\n[player ") + log.read_bytes().startswith(b"[player ") if log.exists() else 0
+    return heard + len(list((root / "messages").glob("*.msg")))
+
+
 def news(lines, known=""):
     """What is worth waking for. The state of the bridge is, once it differs from the one that was told last."""
     out = []

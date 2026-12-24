@@ -1,5 +1,6 @@
 """The whole jobs, against a stand-in for the game that records what it was asked."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -224,7 +225,11 @@ class SettleTest(unittest.TestCase):
                 raise city.Unreachable("the city was closed")
             return [("ok", left.pop(0)) if line == "status" else ("ok", "") for line in lines]
 
-        for patch in (mock.patch.object(city, "send", send), mock.patch.object(city, "warnings", lambda: []), mock.patch.object(town.time, "sleep")):
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        self.nest = Path(room.name)
+        for patch in (mock.patch.object(city, "send", send), mock.patch.object(city, "warnings", lambda: []), mock.patch.object(town.time, "sleep"),
+                      mock.patch.object(city, "bridge_root", lambda: self.nest), mock.patch.dict("os.environ", CITY_EAR=str(self.nest))):
             patch.start()
             self.addCleanup(patch.stop)
         return sent
@@ -270,6 +275,32 @@ class SettleTest(unittest.TestCase):
             with self.subTest(word), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
                 self.assertEqual(city.main(["settle", word]), 1)
                 self.assertFalse([line for line in sent if line.startswith("time")])
+
+    def test_the_players_button_ends_it_before_anything_else(self):
+        calm = STATUS.format(paused="False", used=100)
+        self.play([calm, STATUS.format(paused="False", used=15000).replace("Allowed", "Locked")])
+        self.assertIn("pressed the button", town.settle())
+
+    def test_a_clock_that_may_no_longer_be_paused_is_reported(self):
+        calm = STATUS.format(paused="False", used=100)
+        self.play([calm, calm.replace("Allowed", "Locked")])
+        send = city.send
+        with mock.patch.object(city, "send", lambda lines, *a, **k: [("refused", "locked")] if lines == ["time 0"] else send(lines)):
+            self.assertIn("may still run: ask the player to pause", town.settle())
+
+    def test_a_pause_that_was_not_ours_is_respected(self):
+        self.play([STATUS.format(paused="True", used=100), STATUS.format(paused="False", used=100), STATUS.format(paused="True", used=100)])
+        self.assertIn("someone paused", town.settle())
+
+    def test_a_message_ends_it_also_when_another_command_has_read_it(self):
+        calm = STATUS.format(paused="False", used=100)
+        sent = self.play([calm] * 5)
+        def write(_):
+            (self.nest / "events").write_text("[player looking-at=0,0] stop building there\n")
+            (self.nest / "read").write_text("999")
+        with mock.patch.object(town.time, "sleep", write):
+            self.assertIn("the player wrote", town.settle())
+        self.assertEqual(sent[-1], "time 0")
 
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])

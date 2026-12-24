@@ -140,6 +140,13 @@ namespace ClaudeBridge
             Singleton<SimulationManager>.instance.AddAction(delegate { RunSlice(current); });
         }
 
+        /// <summary>The player's button. It stops the clock as well: from here on the assistant may not even pause, so a clock it had started would run on unwatched.</summary>
+        public void StoppedByPlayer()
+        {
+            Permission.Revoke("stopped by you, and the game is paused");
+            Singleton<SimulationManager>.instance.AddAction(delegate { Singleton<SimulationManager>.instance.SimulationPaused = true; });
+        }
+
         private void RunSlice(Batch b)
         {
             try

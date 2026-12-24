@@ -329,6 +329,9 @@ def reading(status):
     out = {name: int(value) for name, value in re.findall(r"([\w%-]+)=(-?\d+)(?=[\s/]|$)", status)}
     out["date"] = datetime.date.fromisoformat(re.search(r"date=(\S+)", status).group(1))
     out["paused"] = re.search(r"paused=(\S+)", status).group(1)
+    building = re.search(r"building=(\S+)", status)
+    if building:
+        out["building"] = building.group(1)
     return out
 
 
@@ -346,10 +349,14 @@ QUIET = "little moved in the last three weeks: people within 3%, happiness not l
 
 
 def why_stop(seen, new_troubles, weeks, people, bank=0):
-    """The reason to stop the clock now, or None. Trouble comes first, because it is what the others would hide."""
+    """The reason to stop the clock now, or None. The player's stop comes first, then trouble, because it is what the others would hide."""
     now, start = seen[-1], seen[0]
+    if now.get("building") == "Locked":
+        return "the player pressed the button to stop you. Build nothing and do not start the clock again until they allow it"
     if new_troubles:
         return "trouble: " + "; ".join(new_troubles)
+    if now["paused"] == "True" and len(seen) > 1:
+        return "someone paused the game. Ask before you let time run again, if it was not you"
     if now["paused"].startswith("by"):
         return "a window of the game holds the time, perhaps a milestone"
     if people and now["population"] >= people:
@@ -401,6 +408,8 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
         if marks.count("Fire") < wake["many"]:
             troubles.pop("warning Fire", None)   # one burning house is work for the fire house, not a reason to stop the city
         return reading(status), troubles
+    root, folder = city.bridge_root(), ear.nest()
+    written = ear.times_written(folder, root)
     now, old = look()
     seen, deadline, reason = [now], time.time() + patience, None
     run([f"time {speed}"])
@@ -410,9 +419,13 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
             now, troubles = look()
             seen.append(now)
             reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people, bank)
+            if ear.times_written(folder, root) > written:
+                reason = "the player wrote something: read it first, with ear.py"
             if not reason and time.time() > deadline:
                 reason = "still changing; run it again to go on"
     finally:
-        city.send(["time 0"])
+        (paused, _), = city.send(["time 0"])
+    if paused != "ok" and now["paused"] == "False":
+        reason += ". The clock could not be paused and may still run: ask the player to pause the game"
     known = "\nknown before: " + "; ".join(old.values()) if old else ""
     return f"stopped after {(now['date'] - seen[0]['date']).days} days: {reason}\n{compared(seen[0], now)}{known}"
