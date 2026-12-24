@@ -16,7 +16,7 @@ import ear
 
 EVERY = 20              # seconds
 # When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
-WAKE = {"full": 85, "demand": 70, "street": 90, "many": 3, "fires": 1, "cash": 3000, "without": [], "ignore": []}
+WAKE = {"full": 85, "demand": 70, "street": 90, "many": 3, "fires": 1, "cash": 3000, "inspect": 13, "without": [], "ignore": []}
 WANTED = {"residential": "homes", "commercial": "shops", "workplace": "workplaces"}   # the game's three demand bars, 0 to 100
 GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
@@ -44,10 +44,10 @@ def choose(folder, words):
         elif name in WAKE and value.isdecimal():
             new[name] = int(value)
         else:
-            raise ValueError(f"not known: {word}. It takes full=PERCENT demand=BAR street=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,... ignore=WARNING,...")
+            raise ValueError(f"not known: {word}. It takes full=PERCENT demand=BAR street=PERCENT many=BUILDINGS fires=BUILDINGS cash=MONEY inspect=WEEKS without=CAPACITY,... ignore=WARNING,...")
     now = {**chosen(folder), **new}
     (folder / "wake").write_text(json.dumps(now))
-    return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, a street is {street}% full, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "") + (f"; never for the warnings {', '.join(now['ignore'])}" if now["ignore"] else "")
+    return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, a street is {street}% full, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; an inspection is due every {now['inspect']} weeks of the game" if now["inspect"] else "; no inspections") + (f"; not for {', '.join(now['without'])}" if now["without"] else "") + (f"; never for the warnings {', '.join(now['ignore'])}" if now["ignore"] else "")
 
 
 def troubles(status, warnings, active, stats="", wake=WAKE, facilities=(), streets=()):

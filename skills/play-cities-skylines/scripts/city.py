@@ -20,7 +20,7 @@
   city.py chart FIGURE [X1 Z1 X2 Z2] [show=yes]    one figure as a map: traffic, people, seniors, open-jobs, without-work ... or what the game
                                        spreads over the land, such as LandValue or FireDepartment; show=yes opens it in the game
   city.py notes                        the notebook of the open city: what the player wants, what was decided, what happened last; read it first
-  city.py note ["text" | intent "the player's words"]    writes into it: a step and why, or a wish that lasts. It stays with the city, for every later session
+  city.py note ["text" | intent "the player's words" | inspection "what became of it"]    writes into it: a step and why, or a wish that lasts. It stays with the city, for every later session
   city.py checkup [MORE_PEOPLE]        the figures side by side, and what more people would use; the verdict is yours
   city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
@@ -394,12 +394,14 @@ def main(argv):
         try:
             (_, status), = send(["status"])
             if verb == "notes":
-                print(notes.show(status, bridge_root()))
+                import ear, health
+                print(notes.show(status, bridge_root(), health.chosen(ear.nest())["inspect"]))
             elif os.environ.get("CITY_LOOK_ONLY"):
                 raise Unreachable("you may only look, so nothing was written")
             else:
                 wants = rest[0] == "intent" and len(rest) > 1
-                print(notes.note(" ".join(rest[1:] if wants else rest), status, bridge_root(), wants))
+                seen = rest[0] == "inspection" and len(rest) > 1
+                print(notes.note((notes.INSPECTION if seen else "") + " ".join(rest[1:] if wants or seen else rest), status, bridge_root(), wants))
             return 0
         except (Unreachable, OutcomeUnknown) as e:
             print(f"unreachable: {e}", file=sys.stderr)

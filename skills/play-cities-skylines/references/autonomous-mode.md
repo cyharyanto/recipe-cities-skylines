@@ -47,7 +47,7 @@ Each step can be sensible and the whole still drift. So about once a year of the
   full: note its figure twice, some weeks apart, and work out when that is.
 - Are the buildings improving? `levels` says how many stand at each level and what holds the rest back.
 - Look for what everything depends on: one avenue, one bridge, one power line.
-- Let a helper look with fresh eyes. Give it the charter and the city, and not your opinion.
+- Let the city inspector look with fresh eyes, more often than this: whenever `settle` says that it is due. The player should not have to be the one who notices.
 
 You may change the way, and write down why. The goal and the limits change only with the player.
 

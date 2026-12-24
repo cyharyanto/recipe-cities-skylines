@@ -58,6 +58,18 @@ class NotesTest(unittest.TestCase):
         notes.went("Time ran for 9 days", status(), self.root)
         self.assertIn("Time ran for 9 days", notes.show(status(), self.root))
 
+    def test_an_inspection_falls_due_by_the_games_calendar_and_not_for_a_later_one(self):
+        self.assertEqual(notes.overdue(status(), self.root, 13), "")   # nobody has begun a notebook
+        notes.note("begun", status(date="2031-01-01"), self.root)
+        self.assertEqual(notes.overdue(status(date="2031-03-01"), self.root, 13), "")
+        self.assertIn("none yet", notes.overdue(status(date="2031-04-10"), self.root, 13))
+        notes.note(notes.INSPECTION + "two proposals, one built", status(date="2031-04-10"), self.root)
+        self.assertEqual(notes.overdue(status(date="2031-06-01"), self.root, 13), "")
+        self.assertIn("the last was 14 weeks ago", notes.overdue(status(date="2031-07-20"), self.root, 13))
+        self.assertIn("none yet", notes.overdue(status(date="2031-04-09"), self.root, 13))   # an older save: that inspection has not happened
+        self.assertEqual(notes.overdue(status(date="2039-01-01"), self.root, 0), "")   # switched off
+        self.assertIn("INSPECTION DUE", notes.show(status(date="2031-07-20"), self.root, 13))
+
     def test_what_a_person_changed_in_the_brief_stays(self):
         notes.note("one", status(), self.root, wants=True)
         page = notes.folder_of(status(), self.root) / "brief.md"

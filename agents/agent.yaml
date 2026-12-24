@@ -5,4 +5,4 @@ ai:
   thinking_level: high
 tools: [read, write, bash]
 skills: [play-cities-skylines]
-subagents: [city-planner, city-doctor]
+subagents: [city-planner, city-doctor, city-inspector]

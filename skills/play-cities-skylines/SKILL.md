@@ -118,10 +118,11 @@ Stay with the player. What takes long goes to a helper in the background, if you
 
 - **The city planner** (`references/city-planner.md`) works out the next stage: compares ways, tests every piece, and returns a drawing, the commands and the price.
 - **The city doctor** (`references/city-doctor.md`) finds the causes of trouble.
+- **The city inspector** (`references/city-inspector.md`) walks through the whole city every few months of the game and proposes improvements before anybody asks. `settle` and `notes` say when it is due; send it then.
 - In developer mode, a new tool or a fix in the mod can be built by a helper too, in a copy of the repository.
 
 Helpers only look at the city. You alone build and speak to the player, so there is one voice, and one hand on the city. Check what a helper brings before you use it: test the plan again, because the city
-has moved on, and settle everything it marks as assumed by looking at the game, never by reasoning. Do not tell the player that something is right before that. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the two pages as your own checklists, in small portions between the player's messages.
+has moved on, and settle everything it marks as assumed by looking at the game, never by reasoning. Do not tell the player that something is right before that. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the three pages as your own checklists, in small portions between the player's messages.
 
 ## What the tools know, and what you decide
 
@@ -262,7 +263,7 @@ becomes a tested command in `scripts/town.py`. When the mod can make a mistake i
 - `references/lessons.md`: before every session, and when something is refused or fails.
 - `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
 - `references/growing.md`: before you propose a phase, and when you judge whether one turned out well.
-- `references/city-doctor.md`: when a warning stays, and after each stage. `references/city-planner.md`: when the next stage is due.
+- `references/city-doctor.md`: when a warning stays, and after each stage. `references/city-planner.md`: when the next stage is due. `references/city-inspector.md`: when `settle` or `notes` says that an inspection is due.
 - `references/commands.md`: before the first command, and when no command seems to fit.
 - `references/prompt-starters.md`: when you propose a shape or report back to the player.
 - `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.

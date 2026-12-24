@@ -87,7 +87,7 @@ session with you afterwards. It learns your way of building from it, and plans t
 
 Ask "where do people have no work?" or "show me the traffic", and it draws your city as a map for that one question, in the game.
 
-It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
+It can also send helpers that only look at your city: a **city planner** that works out the next stage, a **city doctor** that finds the cause of trouble, and a **city inspector** that walks through the city every few months of the game and proposes improvements by itself, while the assistant stays with you in the game.
 
 ## Safety
 

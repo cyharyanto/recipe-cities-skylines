@@ -420,15 +420,17 @@ def wishes(words):
     return out
 
 
-def remember(text):
+def remember(text, weeks=0):
     """The city's own notebook keeps what came of each run, so that it does not depend on anyone writing it down."""
     import notes
     try:
         (outcome, status), = city.send(["status"])
         if outcome == "ok" and notes.city_name(status):
             notes.went(text, status, city.bridge_root())
+            return notes.overdue(status, city.bridge_root(), weeks)
     except (city.Unreachable, city.OutcomeUnknown, OSError):
         pass   # a lost note is no reason to lose the result
+    return ""
 
 
 def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
@@ -469,5 +471,5 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
     if paused != "ok" and now["paused"] == "False":
         reason += ". The clock could not be paused and may still run: ask the player to pause the game"
     known = "\nknown before: " + "; ".join(old.values()) if old else ""
-    remember(f"Time ran for {(now['date'] - seen[0]['date']).days} days, then: {reason}\n" + "; ".join(compared(seen[0], now).splitlines()))
-    return f"stopped after {(now['date'] - seen[0]['date']).days} days: {reason}\n{compared(seen[0], now)}{known}"
+    due = remember(f"Time ran for {(now['date'] - seen[0]['date']).days} days, then: {reason}\n" + "; ".join(compared(seen[0], now).splitlines()), wake["inspect"])
+    return f"stopped after {(now['date'] - seen[0]['date']).days} days: {reason}\n{compared(seen[0], now)}{known}" + (f"\n{due}" if due else "")

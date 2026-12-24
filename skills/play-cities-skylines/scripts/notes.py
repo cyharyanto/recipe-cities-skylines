@@ -13,6 +13,7 @@ import city
 TEMPLATE = Path(__file__).parent.parent / "assets/city-brief.md"
 WANTS = "## What the player wants, in their words"
 ENTRY = re.compile(r"^## (\d{4}-\d\d-\d\d)", re.M)
+INSPECTION = "Inspection: "   # how the log marks one; the time to the next is counted from it
 SHOWN = 6   # the last entries of the log that are shown
 
 
@@ -98,7 +99,22 @@ def entries(folder):
     return [text[a:b].strip() for a, b in zip(starts, starts[1:])]
 
 
-def show(status, root):
+def overdue(status, root, weeks):
+    """Says that somebody should walk through the city again, or nothing. Counted in the game's own days, from the last inspection or, before the first, from the first entry."""
+    today = field(status, "date")
+    past = [(ENTRY.match(e).group(1), e) for e in entries(folder_of(status, root)) if ENTRY.match(e)]
+    past = [(day, e) for day, e in past if day <= today]   # an older save has not seen the later ones
+    if not weeks or not past:
+        return ""
+    last = [day for day, e in past if e.partition("\n")[2].startswith(INSPECTION)]
+    since = (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(max(last) if last else past[0][0])).days // 7
+    if since < weeks:
+        return ""
+    return (f"INSPECTION DUE: {'the last was' if last else 'none yet, and the notebook began'} {since} weeks ago. Send the city inspector (references/city-inspector.md) in the background, "
+            "then write what became of it: city.py note inspection \"...\"")
+
+
+def show(status, root, weeks=0):
     folder = folder_of(status, root)
     if not folder.exists():
         others = sorted(f.name for f in shelf(root).glob("*") if f.is_dir()) if shelf(root).exists() else []
@@ -111,6 +127,8 @@ def show(status, root):
                    "Look at the city itself, and ask the player whether to go another way this time.")
     if field(status, "game") and identity(folder) and identity(folder) != field(status, "game"):
         out.append("CAREFUL: this notebook was begun for another city of the same name.")
+    if overdue(status, root, weeks):
+        out.append(overdue(status, root, weeks))
     brief = folder / "brief.md"
     out.append(brief.read_text(encoding="utf-8").strip() if brief.exists() else "There is no brief yet: what the player wants is not written down.")
     past = [e for e in log if e not in late]
