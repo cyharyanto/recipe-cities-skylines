@@ -55,9 +55,13 @@ class EarTest(unittest.TestCase):
         self.write("[player] new\n", "w")
         self.assertEqual(self.heard(), ["[player] new"])
 
-    def test_the_start_of_the_watcher_wakes_nobody(self):
+    def test_a_city_that_opens_or_closes_wakes_once_but_a_restarted_watcher_does_not(self):
+        self.write("[bridge] state=ready building=locked\n")
+        self.assertEqual(self.heard(), ["[bridge] state=ready building=locked"])
         self.write("[bridge] state=ready building=allowed\n")
         self.assertEqual(self.heard(), [])
+        self.write("[bridge] state=no-city\n")
+        self.assertEqual(self.heard(), ["[bridge] state=no-city"])
 
     def test_unread_messages_are_counted_wherever_they_are(self):
         (self.root / "messages" / "1.msg").write_text("hello")
@@ -90,6 +94,15 @@ class EarTest(unittest.TestCase):
         time.sleep(0.2)
         state = Path(f"/proc/{child}/stat")
         self.assertTrue(not state.exists() or state.read_text().split()[2] == "Z")
+
+    def test_started_before_the_game_it_waits_for_it_only_while_someone_waits_too(self):
+        (self.nest / "attended").touch()
+        asked = []
+        said = self.keep("sleep 300", lambda: asked.append(1) or 5 < len(asked) < 9)
+        self.assertEqual(len(asked), 9)
+        self.assertIn("shut down", said)
+        (self.nest / "attended").unlink()
+        self.assertIn("was not started", self.keep("sleep 300", lambda: False))
 
     def test_a_listener_that_breaks_says_so(self):
         self.assertIn("start ear.py again", self.keep("exit 1", lambda: True))

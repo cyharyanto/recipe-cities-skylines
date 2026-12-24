@@ -17,7 +17,7 @@ import city
 
 HERE = Path(__file__).parent
 CLOSED_AFTER = 60      # seconds without a sign of life before asking Windows whether the game still runs
-NOT_NEWS = "[bridge] state="   # the watcher says this each time it starts
+STATE = "[bridge] state="   # the watcher says this each time it starts, also when nothing has changed
 
 
 def nest():
@@ -41,8 +41,16 @@ def unread(folder):
     return whole.decode("utf-8", "replace").splitlines(), start + len(whole)
 
 
-def news(lines):
-    return [line for line in lines if line.strip() and not line.startswith(NOT_NEWS)]
+def news(lines, known=""):
+    """What is worth waking for. The state of the bridge is, once it differs from the one that was told last."""
+    out = []
+    for line in filter(str.strip, lines):
+        if line.startswith(STATE):
+            if line.split()[1] == known:
+                continue
+            known = line.split()[1]
+        out.append(line)
+    return out, known
 
 
 def attended(folder, within=300):
@@ -87,7 +95,12 @@ def keep(folder, root):
             watcher = subprocess.Popen([HERE / "watch.sh"], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True,
                                        env={**os.environ, "CITY_EAR": str(folder)}, close_fds=True)
             try:
-                while watcher.poll() is None and (silent_for(root) < CLOSED_AFTER or game_runs()):
+                seen = False   # started before the game, it waits for the game, for as long as someone waits with it
+                while watcher.poll() is None:
+                    here = silent_for(root) < CLOSED_AFTER or game_runs()
+                    if not here and (seen or not attended(folder)):
+                        break
+                    seen = seen or here
                     time.sleep(5)
                     if silent_for(root) >= CLOSED_AFTER:
                         time.sleep(15)   # asking Windows is slow, so not at every step
@@ -95,7 +108,7 @@ def keep(folder, root):
                 if watcher.poll() is None:
                     os.killpg(watcher.pid, 15)   # its own group: the watcher and what it started, nothing else
                     watcher.wait()
-                    log.write(b"[game] it was shut down, so the listener has stopped\n")
+                    log.write(b"[game] it was shut down, so the listener has stopped\n" if seen else b"[listener stopped] the game was not started\n")
                 else:
                     log.write(b"[listener stopped] start ear.py again\n")
 
@@ -105,13 +118,17 @@ def wait(folder, patience=None):
     if not alive(folder):
         subprocess.Popen([sys.executable, __file__, "--keep"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     end = time.time() + patience if patience else None
+    told = folder / "state"
+    known = told.read_text() if told.exists() else ""
     while True:
         (folder / "attended").touch()
         lines, position = unread(folder)
-        if news(lines):
+        if news(lines, known)[0]:
             time.sleep(0.5)   # what belongs together arrives together
             lines, position = unread(folder)
-            print("\n".join(news(lines)), flush=True)
+            fresh, known = news(lines, known)
+            print("\n".join(fresh), flush=True)
+            told.write_text(known)
             (folder / "read").write_text(str(position))   # after printing: rather told twice than never
             return 0
         if end and time.time() > end:

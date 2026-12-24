@@ -159,7 +159,6 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 ## Built but not yet tried live
 
-`repay-loan`, `current`, `unlocked=yes`, and the climate in `checkup` pass the offline tests, but nobody has used them in a live game yet. So does the
-chat box that can be resized and scrolled.
+`repay-loan` follows the game's own code and passes the offline tests, but nobody has used it in a live game yet.
 
 Still missing: transit lines, terrain shaping, and finding split networks.

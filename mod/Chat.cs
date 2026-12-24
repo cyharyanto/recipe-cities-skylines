@@ -239,7 +239,7 @@ namespace ClaudeBridge
             entry.relativePosition = new Vector3(Pad, y);
             permission.width = inner;
             permission.relativePosition = new Vector3(Pad, y + Row);
-            note.width = inner - PlanWidth - Pad - Grip;
+            note.width = inner - Grip - (plan.isVisible ? PlanWidth + Pad : 0f);
             note.relativePosition = new Vector3(Pad, y + 2 * Row + 6f);
             plan.relativePosition = new Vector3(wide - Pad - PlanWidth - Grip, y + 2 * Row);
             grip.relativePosition = new Vector3(wide - Grip, high - Grip);
@@ -288,7 +288,11 @@ namespace ClaudeBridge
             }
             title.text = claudeListening ? "Claude" : "Claude (away: messages wait until it is back)";
             note.text = s.Permission.Note ?? "";
-            plan.isVisible = !s.Sketch.Empty;
+            if (plan.isVisible == s.Sketch.Empty)
+            {
+                plan.isVisible = !s.Sketch.Empty;
+                Arrange();   // the note beside it takes the room that the button does not need
+            }
             plan.text = s.Sketch.Hidden ? "Show plan" : "Hide plan";
             permission.isEnabled = s.Permission.State != PermissionState.SavingCheckpoint;
             permission.text = s.Permission.State == PermissionState.Allowed ? "Claude can build. Click to stop"
