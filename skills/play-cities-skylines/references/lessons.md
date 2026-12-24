@@ -13,8 +13,11 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   92% gentle land. (live)
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
 
-- Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
-  `street` now leaves the way on free; when you zone by hand, do the same. (live)
+- Know which streets go on before you zone. Homes across the ends of a first quarter closed both ways into the next one within ten weeks. A year later one plain rectangle of homes closed three more
+  streets, and two homes had to go. A tool that freed every open street end was no cure: it missed a street that only the plan knew about, and it cannot tell a quiet dead end from a street that waits
+  for its next part. Decide what each one is for, zone around it, and look again before time runs. (live)
+- Count homes along the street, not by area. Two stages were promised at 60 homes each and brought 34 and 15, because each small house holds one household. Count what really came after the first stage,
+  and correct the plan with it. (live)
 
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
@@ -59,7 +62,7 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
 - Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
   degree. Use rose 19% in five days in one city, and 29% in four days in another, at 1,200 people, while the wind also fell: five turbines gave 37 MW one week and
-  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` counts the cold. (live + code)
+  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` tells how cold it gets, and you add the margin. (live + code)
 - Short of power and cash? Raising the electricity budget to 120% took capacity from 26,480 to 30,720 within days. It
   raises running costs, so treat it as a bridge to the next turbine. (live)
 

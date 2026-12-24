@@ -57,7 +57,7 @@ public static class ModTest
         Is("a current is named after where it goes", Land.Heading(new UnityEngine.Vector2(1f, 1f)) == "runs north-east" && Land.Heading(new UnityEngine.Vector2(-1f, 0.1f)) == "runs west"
             && Land.Heading(new UnityEngine.Vector2(0f, -1f)) == "runs south" && Land.Heading(new UnityEngine.Vector2(1f, -0.1f)) == "runs east");
         Is("still water has no direction", Land.Heading(UnityEngine.Vector2.zero).Contains("stands still"));
-        Is("raised and sunken forms are told from roads", Catalogue.IsForm("Medium Road Tunnel Bus") && Catalogue.IsForm("Gravel Road Bridge") && !Catalogue.IsForm("Medium Road") && !Catalogue.IsForm("Water Pipe"));
+        Is("a road's raised and sunken forms are found where the game links them", Catalogue.FormFields(typeof(RoadAI)).Count >= 4 && Catalogue.FormFields(typeof(TrainTrackAI)).Count >= 4 && Catalogue.FormFields(typeof(PowerLineAI)).Count == 0);
 
         Place usual = new Place(10f, 70f, 420f, 300f), far = new Place(3000f, 2000f, 900f, 700f);
         Is("the box keeps its place and size", Place.Parse(far.ToString(), usual).Equals(far));

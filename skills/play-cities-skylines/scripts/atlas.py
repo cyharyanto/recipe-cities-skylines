@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 import city
+import style
 import town
 
 KINDS = {"home": "#4caf50", "shop": "#2f80ed", "farm": "#d9a400", "forest": "#1b6e3c", "industry": "#b8651b", "park": "#00a99d", "keep": "#ffffff"}
@@ -140,6 +141,18 @@ def draw(view, land, water, soil, forest, wind, roads, tiles, plan):
     return "\n".join(out + ["</svg>"])
 
 
+def declared_roads(names):
+    """Those that the game itself files under roads. Its own class holds for roads from any content pack or the Workshop; a name would not."""
+    names = sorted(names)
+    out = set()
+    for name, (outcome, text) in zip(names, city.send([f'networks "{name}"' for name in names]) if names else []):
+        for row in text.splitlines()[1:] if outcome == "ok" else []:
+            cells = row.split(" | ")
+            if cells[0] == name and cells[1].startswith("Road/"):
+                out.add(name)
+    return out
+
+
 def make(path, plan):
     view = plan.get("view", [-4800, -4800, 4800, 4800])
     span = max(view[2] - view[0], view[3] - view[1])
@@ -147,8 +160,9 @@ def make(path, plan):
     land, water = read("survey", view, fine)
     soil, forest, wind = (read("resources " + kind, view, coarse)[0] for kind in ("Fertility", "Forest", "Wind"))
     point = lambda text: tuple(map(float, text.split(",")))
-    roads = [(point(r[2]), point(r[3]), "Highway" in r[1]) for r in city.listing("map-roads", view)
-             if not any(word in r[1] for word in ("Pipe", "Power", "Path", "Line", "Pedestrian"))]
+    rows = city.listing("map-roads", view)
+    drawn = declared_roads({r[1] for r in rows})
+    roads = [(point(r[2]), point(r[3]), style.named(r[1], plan.get("main-roads", []))) for r in rows if r[1] in drawn]
     (_, text), = city.send(["tiles"])
     tiles = [(tuple(map(float, row.split()[3:7])), row.split()[2] == "owned") for row in text.splitlines()[1:]]
     tiles.sort(key=lambda t: t[1])

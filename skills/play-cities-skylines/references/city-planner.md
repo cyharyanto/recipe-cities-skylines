@@ -28,7 +28,9 @@ brings, and what it waits for.
    the shape of ramps.
 3. Compare at least two ways that really differ, and say why one is better here.
 4. Test every road and building (`test-road`, `test-place`, or `price` for a whole file). A piece that joins a road which is not built yet can only be tested later; mark it.
-   Streets keep their ends open, plots for parks and services have street frontage, and corridors stay free.
+   Say for each street whether it goes on later, and where to, or ends there. Plots for parks and services have street frontage, and corridors stay free. Write the reason beside
+   everything that is kept free, so that whoever builds the step knows what it protects.
+   Say how many homes and jobs a step brings and how you counted: along the street frontage, with the plots of a quarter that already stands here, and never from the area alone.
 5. Put it in the order in which it should be built: the way in, roads, pipes, power, services, and zoning last.
 
 **What to deliver**

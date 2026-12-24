@@ -296,7 +296,7 @@ namespace ClaudeBridge
             return t.ToString();
         }
 
-        private static string List<T>(SortedDictionary<string, T> all, Args a) where T : PrefabInfo
+        private string List<T>(SortedDictionary<string, T> all, Args a) where T : PrefabInfo
         {
             string filter = a.Word(0, "").ToLowerInvariant();
             bool buildable = a.Agreed("unlocked");
@@ -305,7 +305,7 @@ namespace ClaudeBridge
                 foreach (KeyValuePair<string, T> e in all)
                 {
                     // Raised and sunken forms of a road carry no milestone of their own, so they look unlocked before the road itself is.
-                    if (buildable && (!Catalogue.Unlocked(e.Value) || Catalogue.IsForm(e.Key))) continue;
+                    if (buildable && (!Catalogue.Unlocked(e.Value) || session.Catalogue.IsForm(e.Value))) continue;
                     string service = e.Value.GetService() + "/" + e.Value.GetSubService();
                     if (e.Key.ToLowerInvariant().Contains(filter) || service.ToLowerInvariant().Contains(filter))
                         row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked"));

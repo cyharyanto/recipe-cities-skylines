@@ -10,15 +10,16 @@
   city.py doing ["text"]               the status line in the game: what you are doing now; without text, that you wait for the player
   city.py say "text"                   answer in the game's chat box
   city.py ask "question" "answer" "answer" ... [many=yes]    ask with answers to click; many=yes lets the player tick several
-  city.py street ROAD X,Z X,Z ... [zone=ResidentialLow]     a smooth lane with its pipe, then zoned on both sides
+  city.py street ROAD X,Z X,Z ... [zone=ResidentialLow goes-on=start|end|both|none] [pipe=NAME]     a smooth lane with its pipe, then zoned on both sides; the ends it goes on from stay free
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
-  city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
-  city.py land                         tiles for sale, with their price, how much is gentle, and how much is water
+  city.py checkup [MORE_PEOPLE]        the figures side by side, and what more people would use; the verdict is yours
+  city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
-  city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until the city is stable, stop at the first new trouble, compare, pause
-  city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
+  city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until little moves, stop at the first new trouble, compare, pause
+  city.py wake [full=PERCENT] [many=BUILDINGS] [cash=MONEY]    what should wake you in this city, and stop 'settle'; without words, what holds now
+  city.py style X Z [reach] [homes=NAME] [streets=NAME] [near=NAME]    what stands in a quarter; then the measurements of what you named
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
   city.py first 'place "Regular Park"' X,Z X,Z ...          build at the first spot the game accepts
@@ -167,8 +168,11 @@ def job(verb, rest):
     point = lambda text: tuple(map(float, text.split(",")))
     try:
         if verb == "street":
-            zone = [w[5:] for w in rest if w.startswith("zone=")]
-            print(town.street(rest[0], [point(w) for w in rest[1:] if not w.startswith("zone=")], *zone))
+            said = {k.replace("-", "_"): v for k, _, v in (w.partition("=") for w in rest[1:] if "=" in w)}
+            strange = said.keys() - {"zone", "goes_on", "pipe"}
+            if strange:
+                raise town.Stopped(f"nothing was built; not known: {', '.join(sorted(strange))}")
+            print(town.street(rest[0], [point(w) for w in rest[1:] if "=" not in w], **said))
         elif verb == "map":
             import atlas
             print(atlas.make(rest[0], atlas.load(rest[1]) if len(rest) > 1 else {}))
@@ -184,9 +188,21 @@ def job(verb, rest):
             print(town.wire([point(w) for w in rest]))
         elif verb == "style":
             import style
-            stands = [(n, point(p)) for _, n, p, _ in listing("map-buildings")]
-            print(style.describe(stands, [(n, point(a), point(b)) for _, n, a, b in listing("map-roads")],
-                                 (float(rest[0]), float(rest[1])), float(rest[2]) if len(rest) > 2 else 400))
+            plain, said = [w for w in rest if "=" not in w], {"homes": [], "streets": [], "near": []}
+            for name, _, pattern in (w.partition("=") for w in rest if "=" in w):
+                if name not in said:
+                    raise town.Stopped(f"style does not know '{name}='; it takes homes=, streets= and near=")
+                said[name].append(pattern)
+            where = ([(n, point(p)) for _, n, p, _ in listing("map-buildings")], [(n, point(a), point(b)) for _, n, a, b in listing("map-roads")],
+                     (float(plain[0]), float(plain[1])), float(plain[2]) if len(plain) > 2 else 400)
+            print(style.measure(*where, said["homes"], said["streets"], said["near"]) if any(said.values()) else style.stands(*where))
+        elif verb == "wake":
+            import ear
+            import health
+            try:
+                print(health.choose(ear.nest(), rest))
+            except ValueError as e:
+                raise town.Stopped(str(e))
         elif verb == "checkup":
             import checkup
             (known, stats), = send(["stats"])
@@ -230,7 +246,7 @@ def ask(question, answers, many=False, root=None):
 
 
 # What the status line in the game says while a job runs. The steps below that line come from the mod itself.
-JOBS = {"settle": "Letting time run until the city is stable", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
+JOBS = {"settle": "Letting time run", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
         "checkup": "Checking the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
         "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
 
@@ -297,7 +313,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "wake": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -323,7 +339,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "land", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "wake", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             import ear

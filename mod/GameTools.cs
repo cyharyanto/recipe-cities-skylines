@@ -52,12 +52,28 @@ namespace ClaudeBridge
         public readonly SortedDictionary<string, TreeInfo> Trees = new SortedDictionary<string, TreeInfo>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<PrefabInfo, string> names = new Dictionary<PrefabInfo, string>();
 
-        /// <summary>Whether a network is the bridge, elevated, slope or tunnel form of another one. The road tool picks those by height.</summary>
-        public static bool IsForm(string name)
+        private readonly Dictionary<PrefabInfo, bool> forms = new Dictionary<PrefabInfo, bool>();
+
+        /// <summary>Whether a network is the bridge, elevated, slope, tunnel or connected form of another one. The road tool picks those itself.</summary>
+        public bool IsForm(PrefabInfo p) { return forms.ContainsKey(p); }
+
+        /// <summary>Where a road keeps its other forms. The game links them there for every road, also for one from the Workshop, whatever it is called.</summary>
+        public static List<FieldInfo> FormFields(Type ai)
         {
-            foreach (string word in name.Split(' '))
-                if (word == "Bridge" || word == "Elevated" || word == "Slope" || word == "Tunnel") return true;
-            return false;
+            List<FieldInfo> found = new List<FieldInfo>();
+            foreach (FieldInfo f in ai.GetFields(BindingFlags.Instance | BindingFlags.Public))
+                if (f.FieldType == typeof(NetInfo) && f.DeclaringType != typeof(NetAI)) found.Add(f);   // the base class holds the way back to the road itself
+            return found;
+        }
+
+        private void NoteForms(NetInfo n)
+        {
+            if ((object)n.m_netAI == null) return;
+            foreach (FieldInfo f in FormFields(n.m_netAI.GetType()))
+            {
+                NetInfo form = f.GetValue(n.m_netAI) as NetInfo;
+                if ((object)form != null && (object)form != (object)n) forms[form] = true;
+            }
         }
 
         public Catalogue()
@@ -67,6 +83,7 @@ namespace ClaudeBridge
                 NetInfo n = PrefabCollection<NetInfo>.GetLoaded(i);
                 if (n == null) continue;
                 names[n] = n.name;
+                NoteForms(n);
                 if ((n.m_availableIn & ItemClass.Availability.Game) != 0) Networks[n.name] = n;
             }
             for (uint i = 0; i < PrefabCollection<BuildingInfo>.LoadedCount(); i++)

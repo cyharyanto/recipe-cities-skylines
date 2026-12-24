@@ -1,9 +1,11 @@
 """The city's alarms: they come before a blackout, once, and end only when there is room again."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
+import health
 from health import troubles
 
 ROOM = "x money=9000\nelectricity used/capacity=50/100 water=10/100 sewage=10/100"
@@ -31,6 +33,18 @@ class HealthTest(unittest.TestCase):
     def test_a_start_up_outlet_and_debt_are_told_apart(self):
         self.assertEqual(troubles(ROOM.replace("sewage=10/100", "sewage=10/0"), [], {}), {})
         self.assertIn("money", troubles(ROOM.replace("9000", "-200"), [], {}))
+
+    def test_the_assistant_chooses_what_wakes_it_and_a_slip_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            self.assertEqual(health.chosen(folder), health.WAKE)
+            health.choose(folder, ["full=95", "cash=50000"])
+            wake = health.chosen(folder)
+            self.assertEqual((wake["full"], wake["cash"], wake["many"]), (95, 50000, health.WAKE["many"]))
+            for slip in ("ful=9", "cash=", "--help"):
+                self.assertRaises(ValueError, health.choose, folder, ["many=9", slip])
+            self.assertEqual(health.chosen(folder), wake)
+        self.assertEqual(list(troubles(ROOM.replace("50/100", "90/100"), [], {}, wake=wake)), ["money"])
 
 
 if __name__ == "__main__":

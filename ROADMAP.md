@@ -8,9 +8,9 @@ Each entry says what should be true for the player. The ways to get there are ex
 
 **A fresh assistant can play from this repository alone.** So far the only assistant that has played is the one that wrote it. *For example: a few test cities described in plain words, played with and without the skill, and graded with the judges.*
 
-**A city can keep growing for decades without losing its balance.** This is the heart of the recipe: homes, jobs, services, roads and money grow together, in steps the city can carry. Players of large cities say it is the hardest part. *For example: each step is sized by the tightest limit, drawn on the map with its price, built after the player agrees, and followed by a check before the next one. The check-up already suggests the size of a step; it does not yet look at demand, roads, money or age, or place the step on the map.*
+**A city can keep growing for decades without losing its balance.** This is the heart of the recipe: homes, jobs, services, roads and money grow together, in steps the city can carry. Players of large cities say it is the hardest part. *For example: each step is sized by the tightest limit, drawn on the map with its price, built after the player agrees, and followed by a check before the next one. The check-up gives the figures; the assistant sizes the step and places it on the map.*
 
-**A new quarter looks as if it had always belonged to the city.** Growth keeps the architecture: the block size, the street types and their trees, the kind and height of the buildings, how close homes are to a park and a station. *For example: a proposal that is laid out from the style of a chosen quarter. `style` reads that character already; the assistant still draws the new streets by hand, and the reader does not know yet which trees the player chose for a street.*
+**A new quarter looks as if it had always belonged to the city.** Growth keeps the architecture: the block size, the street types and their trees, the kind and height of the buildings, how close homes are to a park and a station. *For example: a proposal that is laid out from the style of a chosen quarter. `style` measures what the assistant named; it cannot tell yet which trees the player chose for a street.*
 
 **The player knows what to add before a city outgrows it.** The check-up says what is missing for more people, but not yet which buildings would cover it, what they cost, or how a phase of offices differs from one of homes.
 
@@ -40,8 +40,9 @@ Each entry says what should be true for the player. The ways to get there are ex
 - Each effect is followed to what it causes next, to the second order at least and the third where it matters: people and their ages, schooling and jobs, traffic, land value, money, happiness. Loops that strengthen or calm themselves are named.
 - Every link says where it comes from (the game's code, measured in saves, or a guess) and when it would show. A chain is only as sure as its weakest link.
 - The answer names the choice that goes wrong most gently, and the first sign to watch for if the forecast is wrong.
+- The rules a forecast rests on are said openly, and checked first against what this very city did. Mods change how people age, travel and pay; where a rule does not hold, the assistant sets it, or gives no forecast.
 - Forecasts are kept and compared with what the city really did. One that is no better than "it goes on as before" is not shown.
-- *For example: a helper that simulates the city as a society, beside the planner and the city doctor. A player's sequence of saves shows whether it would have predicted what happened. Or the game itself answers: a copy of the save runs ahead with each choice.*
+- *For example: a helper that simulates the city as a society, beside the planner and the city doctor. Or the game itself answers: a copy of the save runs ahead with each choice.*
 
 The [game mechanics page of Cs1Mayor](https://github.com/MinhChien9/cities-skylines-mayor/blob/main/docs/game-mechanics.md) inspired this entry. It collects the rules of the game, number by number; this entry asks what follows when those rules act on each other. Nothing is copied from it.
 

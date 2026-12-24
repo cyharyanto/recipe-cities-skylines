@@ -43,18 +43,23 @@ Only while unlocked:
 
 `scripts/city.py` also does complete jobs, with the order and the checks built in. Prefer them to doing the steps by hand.
 
-    city.py street "Gravel Road" X,Z X,Z ... zone=ResidentialLow    tests all of it, then road, pipe, and zoning last
-    city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it
+    city.py street "Gravel Road" X,Z X,Z ... zone=ResidentialLow goes-on=end    tests all of it, then road, pipe, and zoning last;
+                                                                    goes-on= start, end, both or none: from where you will continue it, so that no home closes it;
+                                                                    pipe=NAME where the pipe is another than Water Pipe
+    city.py map OUT.svg [proposal.json]                             the land from above, with a proposal drawn on it;
+                                                                    "main-roads": ["NAME*"] in the proposal draws those thicker
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
-    city.py settle [WEEKS] [people=N] [bank=N]                      lets time run until the city is stable, stops at new trouble or a milestone,
+    city.py settle [WEEKS] [people=N] [bank=N]                      lets time run until little moves, stops at new trouble or a milestone,
                                                                     pauses and compares; takes up to two minutes, so run it in the background;
                                                                     knowing=NoEducatedWorkers runs on through a warning whose cause is being treated;
                                                                     bank=30000 saves up for the next step
-    city.py land                                                    tiles for sale: price, gentle land, water
+    city.py land                                                    tiles for sale: price, how much slopes less than 4%, water
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
-    city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
-    city.py style X Z [reach]                                       what gives a quarter its character, to continue it in a new one
+    city.py checkup [MORE_PEOPLE]                                   the figures side by side, best and worst years, and what more people would use
+    city.py style X Z [reach]                                       what stands in a quarter, by name and number
+    city.py style X Z [reach] homes=NAME streets=NAME near=NAME     measures what you named: grid, blocks, distances; repeat a word for more names, * stands for anything
+    city.py wake [full=85] [many=3] [cash=3000]                     what wakes you and stops `settle`: a capacity in percent, buildings with one warning, money in the bank
     city.py price plan.txt                                          tests every road and building in a plan and adds up the cost and the upkeep;
                                                                     says what the bank and the weekly balance become, and when the money is back
     city.py ask "Question" "Answer" "Answer" ... [many=yes]         a question with answers to click in the game; many=yes lets the player tick several

@@ -87,6 +87,14 @@ Stay with the player. What takes long goes to a helper in the background, if you
 Helpers only look at the city. You alone build and speak to the player, so there is one voice, and one hand on the city. Check what a helper brings before you use it: test the plan again, because the city
 has moved on, and settle everything it marks as assumed by looking at the game, never by reasoning. Do not tell the player that something is right before that. Tell the player in the game that a helper is at work and on what. Keep the city's brief current, because it is all they know. Without subagents, use the two pages as your own checklists, in small portions between the player's messages.
 
+## What the tools know, and what you decide
+
+The tools know the core of the game and nothing else: what it declares and measures, the sums, and its verdict on a building. They know nothing about the player's mods, content packs, map or taste, because no
+two players have the same. So they list and measure, and **you decide what it means**: look at the picture, read the names, think of the brief, and ask the player when it is a matter of taste. Figures in
+these pages come from a few cities without gameplay mods. Take them as experience, not as limits, and check them against the city in front of you. Ask early which mods change how the game plays.
+
+Decide too what should wake you in this city, with `scripts/city.py wake`: how full a service may get, how little money is little here.
+
 ## The working loop
 
 Work in small rounds. Run everything that takes more than a few seconds in the background, code and tests included, so that you hear the player at once. A city is a live system, so a round is finished when the result was observed, not when the
@@ -96,8 +104,10 @@ commands said ok.
 2. **Test** the uncertain parts first with `test-road` and `test-place`. They cost nothing.
 3. **Build** one coherent piece. A plan stops at its first refusal, so read how many of the commands ran.
 4. **Zone in a separate call** after the roads. The game makes the cells only once the road's batch is over. `street` does this.
+   First decide what the land around the step is for, from the brief, the plan and a picture: which street goes on later and which one ends here, where a park, a station or a railway will come, what
+   stays free and why. Zone around that. Zoning is easy to undo until time runs, so look once more before it does: does anything close a way that the city of later needs?
 5. **Let time run** with `scripts/city.py settle`, in the background, so that messages and alarms still reach you. It stops at new trouble, at a
-   milestone or when the city is stable, and pauses. Then run `scripts/city.py problems` and take a `shot`. Look at the picture: icons and popups
+   milestone or when little moves any more, and pauses. Whether the city has absorbed the step is your judgement. Then run `scripts/city.py problems` and take a `shot`. Look at the picture: icons and popups
    show up there that no list reports.
 6. **Tell** the player what came of it, including your own mistakes.
 
@@ -111,8 +121,8 @@ lines, then zones, then time. Ask `current X Z` which way the river runs: people
 clusters where the player's description asks for them; a full grid is rarely what "town" means. Let the land decide where a grid stops: along a river or a
 hill, `scripts/city.py level X Z` gives a lane that stays at one height.
 
-Curved lanes: `scripts/city.py street ROAD X,Z X,Z ... zone=ResidentialLow` takes a start, some bend points and an end, and
-builds road, pipe and zoning in the right order. Zoning reaches every free cell within 44 m, so keep greens out of reach.
+Curved lanes: `scripts/city.py street ROAD X,Z X,Z ... zone=ResidentialLow goes-on=end` takes a start, some bend points and an end, and
+builds road, pipe and zoning in the right order. `goes-on=` (start, end, both, none) is your decision: from where will this street be continued one day? Zoning reaches every free cell within 44 m, so keep greens out of reach.
 
 ## Keeping it healthy
 
@@ -120,10 +130,11 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
   warning icons can still be close to several limits; icons appear only when it is too late.
 - A warning tells what, not why. When one stays, after each stage, and every few months of the game, let a helper in the background find the cause, if your harness has
   subagents: `references/city-doctor.md` is its brief. It can only look; you decide and treat. Without subagents, take that page as your own checklist.
-- Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
+- `checkup` gives figures and sums, no verdict. Its page for judging them is `references/city-doctor.md`.
+- Before a phase that brings people, run `checkup MORE_PEOPLE`, decide what has to be there first, and build that. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
-- Keep the city's character. Before extending a grown city, run `scripts/city.py style X Z` in the quarter the new one should
-  resemble (ask which), take close pictures, and look at the Transport view. Write it into the brief and continue it: the same
+- Keep the city's character. Before extending a grown city, take close pictures of the quarter the new one should
+  resemble (ask which) and look at the Transport view. `scripts/city.py style X Z` lists what stands there; say what you see as homes, streets and parks, and it measures them. Write it into the brief and continue it: the same
   streets and trees, the same block size, homes as close to a park.
 - Measure, do not guess. Before placing something whose worth depends on the spot (turbines, farms, parks, water), read the
   matching map with `resources` or `overlay`. After building, look at the overlay again to see that it is connected.
@@ -155,7 +166,7 @@ and judge it afterwards, by what must be true for the city:
 `references/growing.md` says how to tell whether each one holds, what breaks it, and how an experienced player reaches it. One mechanism that
 serves all seven is to release land in stages, as planned cities do. For example: plan the district and draw what is kept free, with its
 purpose; bring in roads, pipes, power, school and parks; zone homes last; let time run until the city is stable; then open the next
-stage, large or small, next door or not. `checkup` suggests how large. Another way is fine if all seven still hold, and the player's own way comes
+stage, large or small, next door or not. How large follows from what `checkup` shows and what you know of this city. Another way is fine if all seven still hold, and the player's own way comes
 first.
 
 A hint: a player's old saves are the best teacher of that way. If they keep some, ask whether they would open one or two for you in the game, an early and a late one of the same city.

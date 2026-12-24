@@ -33,8 +33,8 @@ school within 800 m and a fire house and a police station within 1 km.
 - the roads that lead there still flow;
 - the bank can pay for the whole step, services included, and keep a reserve.
 
-If one fails, that comes first. Tell the player what the next step is waiting for. If it is only money, a loan can be good leverage: suggest it with its terms and let the player choose. `settle` lets time run until the city is stable or something
-new goes wrong, pauses it, and compares before and after.
+If one fails, that comes first. Tell the player what the next step is waiting for. If it is only money, a loan can be good leverage: suggest it with its terms and let the player choose. `settle` lets time run until little moves or something
+new goes wrong, pauses it, and compares before and after. You judge whether the step is absorbed.
 
 **What breaks it:** steps sized by habit, limits noticed when they are reached, and looking only at warning icons.
 
@@ -61,7 +61,7 @@ cargo stations and harbours 500 m, water treatment 590 m. Fire houses, police an
 
 **Must hold:** a park, a school and, once the city has them, a station are near enough for everyone, not only on average.
 
-**How to tell:** `style X Z` gives the typical distances in a quarter; the `Entertainment`, `Education` and `Transport` overlays show who is left out.
+**How to tell:** `style X Z` measures the typical distances once you have named the homes, parks and stations; the `Entertainment`, `Education` and `Transport` overlays show who is left out.
 
 **What breaks it:** parks and stations squeezed in where a plot happened to be free; plots kept free without a street beside them; large parks that only one quarter can reach.
 
@@ -85,7 +85,7 @@ before. By the last save, 41% of those gaps held homes or shops, and 26% a new r
 
 **Must hold:** people find work and work finds people, some of the residents are always young families, and the city earns more than it spends.
 
-**How to tell:** `checkup` names the side that is short, the ages, and what has slipped over the years. The weekly balance stays above zero outside building rounds.
+**How to tell:** `checkup` gives jobs and people side by side, the ages, and the best and worst years; you say what is short or has slipped. The weekly balance stays above zero outside building rounds.
 
 **What breaks it:** one kind of zone at a time; loans that outlast their purpose; an ageing city that looks healthy.
 

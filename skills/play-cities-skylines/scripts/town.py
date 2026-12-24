@@ -145,28 +145,20 @@ def way_on(points, width=12):
     return out
 
 
-def keep_the_way_on(points, open_ends):
-    """Clears the zoning beyond the open ends, because homes there would close the street for the next quarter. It leaves
-    alone what is already built on."""
-    kept = 0
-    for end, squares in way_on(points):
-        stands = [name for square in squares for _, name, *_ in city.listing("map-buildings", square)]
-        if end not in open_ends or any(not re.search(r"junction|pole", name, re.I) for name in stands):   # the street's own pipe ends in a joint there
-            continue
-        for square in squares:
-            city.send(["zone Unzoned {:g} {:g} {:g} {:g}".format(*square)])   # refused where there are no cells, which is as good
-        kept += 1
-    return kept
+def street(road, points, zone=None, goes_on=None, pipe="Water Pipe"):
+    """Road, then a pipe under all of it, then zoning. Nothing is built unless the game accepts every part of the road.
 
-
-def street(road, points, zone=None):
-    """Road, then a pipe under all of it, then zoning. Nothing is built unless the game accepts every part of the road."""
+    'goes_on' says which ends the street will be continued from one day: start, end, both or none. Only whoever plans the city knows that, so with
+    zoning it has to be said. The ground beyond those ends stays without zoning."""
+    if zone and goes_on not in ("start", "end", "both", "none"):
+        raise Stopped("nothing was built. Say which ends this street goes on from later, because homes would close them: goes-on=start, end, both or none")
     roads = lane(road, points)
-    open_ends = [end for end in (points[0], points[-1]) if zone and not roads_at(end)]
-    dry = "" if any(pipes_at(p) for piece in pieces(points) for p in (piece[0], piece[2])) else "; its pipe touches no other pipe yet, so join it before anyone moves in"
+    ahead = [squares for (_, squares), which in zip(way_on(points), ("start", "end")) if goes_on in (which, "both")]
+    there = [sorted({name for square in squares for _, name, *_ in city.listing("map-buildings", square)}) for squares in ahead]
+    dry = "" if any(comes_to(p, pipe) for piece in pieces(points) for p in (piece[0], piece[2])) else f"; its pipe touches no other {pipe} yet, so join it before anyone moves in"
     run(["test-" + line for line in roads])
     run(roads)
-    run(lane("Water Pipe", points))
+    run(lane(pipe, points))
     if not zone:
         return "road and pipe built" + dry
     cells = 0
@@ -177,22 +169,21 @@ def street(road, points, zone=None):
             cells += int(re.search(r"changed=(\d+)", text).group(1))
         elif not text.startswith("no zonable cells"):
             raise Stopped(f"road and pipe stand, {cells} cells zoned, then: {text}")
-    kept = keep_the_way_on(points, open_ends)
-    return f"road and pipe built, {cells} cells zoned {zone}" + (f", {kept} open end(s) kept free so that the street can go on" if kept else "") + dry
+    said = ""
+    for squares, names in zip(ahead, there):
+        if names:   # what stands on ground that loses its zoning is torn down by the game
+            said += f"; an end was NOT kept free, because this stands there: {', '.join(names)}"
+            continue
+        for square in squares:
+            city.send(["zone Unzoned {:g} {:g} {:g} {:g}".format(*square)])   # refused where there are no cells, which is as good
+        said += "; an end is kept free"
+    return f"road and pipe built, {cells} cells zoned {zone}" + said + dry
 
 
-def nets_at(point, reach):
-    """The names of what comes to a spot: roads, pipes, lines."""
+def comes_to(point, net, reach=4):
+    """Whether a network of this very name comes to a spot."""
     x, z = point
-    return [name for _, name, *_ in city.listing("map-roads", (x - reach, z - reach, x + reach, z + reach))]
-
-
-def roads_at(point):
-    return [name for name in nets_at(point, 12) if not re.search(r"pipe|power line", name, re.I)]
-
-
-def pipes_at(point):
-    return [name for name in nets_at(point, 4) if re.search(r"pipe", name, re.I)]
+    return any(name == net for _, name, *_ in city.listing("map-roads", (x - reach, z - reach, x + reach, z + reach)))
 
 
 def first(command, spots, build=True):
@@ -226,13 +217,13 @@ def best_sites(building, kind, area, count=3, apart=70):
 
 
 def easy(heights, reach=240, gentle=0.04):
-    """The share of the surveyed land that is dry and gentle enough to build on without a thought for the slope."""
+    """The share of the surveyed land that slopes less than 'gentle'."""
     lies = [lie for lie in (lie_of_the_land(heights, x, z, reach) for x, z in heights) if lie]   # a corner has too few neighbours to tell
     return sum(math.hypot(*lie[1:]) < gentle for lie in lies) / max(1, len(lies))
 
 
 def land(step=160):
-    """The tiles that can be bought now, the one with the most easy land first. Buying stays a decision."""
+    """The tiles that can be bought now, the flattest first. Which one the city needs is a decision."""
     (outcome, text), = city.send(["tiles"])
     if outcome != "ok":
         raise Stopped(text)
@@ -245,7 +236,7 @@ def land(step=160):
             raise Stopped(survey)
         water = survey.count("~")
         heights = grid_values(survey)
-        rows.append((easy(heights), f"tile {x} {z}, x {x1} to {x2}, z {z1} to {z2}: {cost}, {easy(heights):.0%} gentle land, {water / len(heights):.0%} water"))
+        rows.append((easy(heights), f"tile {x} {z}, x {x1} to {x2}, z {z1} to {z2}: {cost}, {easy(heights):.0%} slopes less than 4%, {water / len(heights):.0%} water"))
     return "\n".join(text for _, text in sorted(rows, reverse=True)) or "no tile can be bought now; milestones open more"
 
 
@@ -341,14 +332,17 @@ def reading(status):
     return out
 
 
-def is_stable(seen, weeks=3):
-    """The city has absorbed what was built: over the last weeks people stopped streaming in and are no less happy than before."""
+def little_moves(seen, weeks=3):
+    """Over the last weeks the number of people changed by no more than 3% and they are no less happy. Whether the city has absorbed the last step is for whoever looks at it to say."""
     now = seen[-1]
     then = [r for r in seen if (now["date"] - r["date"]).days >= 7 * weeks]
     if not then:
         return False
     before = then[-1]
-    return now["population"] <= before["population"] * 1.03 and now["happiness"] >= before["happiness"] - 1
+    return abs(now["population"] - before["population"]) <= before["population"] * 0.03 and now["happiness"] >= before["happiness"] - 1
+
+
+QUIET = "little moved in the last three weeks: people within 3%, happiness not lower. Look whether the last step is really absorbed"
 
 
 def why_stop(seen, new_troubles, weeks, people, bank=0):
@@ -363,9 +357,9 @@ def why_stop(seen, new_troubles, weeks, people, bank=0):
     if bank and now["money"] >= bank:
         return f"{now['money']} in the bank"
     if (now["date"] - start["date"]).days >= 7 * weeks:
-        return f"{weeks} weeks are over, and the city is {'stable' if is_stable(seen) else 'still changing'}"
-    if not people and not bank and is_stable(seen):
-        return "the city is stable"
+        return f"{weeks} weeks are over, and {QUIET if little_moves(seen) else 'the city is still changing'}"
+    if not people and not bank and little_moves(seen):
+        return QUIET
     return None
 
 
@@ -391,18 +385,20 @@ def wishes(words):
 
 
 def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
-    """Lets time run until the city has absorbed the last step, and pauses it at the first trouble that was not there before.
+    """Lets time run until little moves any more, and pauses it at the first trouble that was not there before.
 
     'knowing' names warnings whose cause is understood and treated; they do not stop the clock again. 'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
     """
+    import ear
     import health
+    wake = health.chosen(ear.nest())
     def look():
         (outcome, status), (known, stats) = city.send(["status", "stats"])
         if outcome != "ok":
             raise Stopped(status)
         marks = [row.rsplit(" | ", 1)[1] for row in city.warnings() if " | " in row]
-        troubles = health.troubles(status, marks, {}, stats if known == "ok" else "")
-        if marks.count("Fire") < health.MANY:
+        troubles = health.troubles(status, marks, {}, stats if known == "ok" else "", wake)
+        if marks.count("Fire") < wake["many"]:
             troubles.pop("warning Fire", None)   # one burning house is work for the fire house, not a reason to stop the city
         return reading(status), troubles
     now, old = look()

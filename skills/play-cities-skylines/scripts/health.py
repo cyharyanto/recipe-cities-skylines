@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Prints one line when the city starts to need attention, and one when it is over. Used by watch.sh.
+"""Prints one line when a figure of the city reaches what the assistant asked to be woken for, and one when it is over. Used by watch.sh.
 
 It exists because a town left running while Claude is busy elsewhere grows past its power supply within minutes.
 """
+import json
 import re
 import sys
 import time
@@ -11,30 +12,52 @@ from pathlib import Path
 
 import checkup
 import city
+import ear
 
 EVERY = 20              # seconds
-HIGH, CALM = 0.85, 0.78  # share of capacity in use; the gap stops an alarm from flapping
-MANY = 3                # buildings with the same warning; fewer come and go by themselves
-LOW_CASH = 3000
+# When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
+WAKE = {"full": 85, "many": 3, "cash": 3000}
+GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
 
-def troubles(status, warnings, active, stats=""):
-    """What is wrong now, as {kind: sentence}. 'warnings' is one problems text per building, 'active' holds the kinds that were already reported."""
+def chosen(folder):
+    """What the assistant chose, or the start values."""
+    try:
+        return {**WAKE, **json.loads((folder / "wake").read_text())}
+    except (FileNotFoundError, ValueError):
+        return dict(WAKE)
+
+
+def choose(folder, words):
+    """Keeps new values, as in 'full=90 cash=20000', and says what holds now."""
+    new = {}
+    for word in words:
+        name, _, value = word.partition("=")
+        if name not in WAKE or not value.isdecimal():
+            raise ValueError(f"not known: {word}. It takes full=PERCENT many=BUILDINGS cash=MONEY")
+        new[name] = int(value)
+    now = {**chosen(folder), **new}
+    (folder / "wake").write_text(json.dumps(now))
+    return "wakes you when a capacity is {full}% used, {many} buildings carry the same warning, or less than {cash} is in the bank".format(**now)
+
+
+def troubles(status, warnings, active, stats="", wake=WAKE):
+    """What reached the values in 'wake', as {kind: sentence}. 'warnings' is one problems text per building, 'active' holds the kinds that were already reported."""
     found = {}
-    for kind, used, capacity in re.findall(r"(electricity|water|sewage)(?: used/capacity)?=(\d+)/(\d+)", status):
-        used, capacity = int(used), int(capacity)
-        if used and capacity and used / capacity > (CALM if kind in active else HIGH):
-            found[kind] = f"{kind} at {100 * used // capacity}% of capacity ({used} of {capacity})"
-    for name, (used, capacity) in checkup.read_stats(stats)[0].items():
-        known = name in checkup.GROWS and name not in found and name not in ("electricity", "water", "sewage")
-        if known and used and capacity and used / capacity > (CALM if name in active else HIGH):
-            found[name] = f"{checkup.GROWS[name]} at {100 * used // capacity}% of capacity ({used} of {capacity})"
+    limit = lambda kind: (wake["full"] - (GAP if kind in active else 0)) / 100
+    limits = {kind: (int(used), int(capacity)) for kind, used, capacity in re.findall(r"(electricity|water|sewage)(?: used/capacity)?=(\d+)/(\d+)", status)}
+    for name, pair in checkup.read_stats(stats)[0].items():
+        if name in checkup.PER_HEAD:
+            limits.setdefault(name, pair)
+    for name, (used, capacity) in limits.items():
+        if used and capacity and used / capacity > limit(name):
+            found[name] = f"{checkup.PER_HEAD[name]} at {100 * used // capacity}% of capacity ({used} of {capacity})"
     money = re.search(r"money=(-?\d+)", status)
-    if money and int(money.group(1)) < LOW_CASH:
+    if money and int(money.group(1)) < wake["cash"]:
         found["money"] = f"only {money.group(1)} in the bank"
     marks = Counter(p for text in warnings for p in text.split(", ") if p != "None")
     for problem, n in marks.items():
-        if n >= MANY or problem in ("Fire", "MajorProblem", "FatalProblem"):
+        if n >= wake["many"] or problem in ("Fire", "MajorProblem", "FatalProblem"):   # the game's own marks for what cannot wait
             found["warning " + problem] = f"{n} building(s) report {problem}"
     return found
 
@@ -46,7 +69,7 @@ def main():
             (outcome, status), = city.send(["status"], timeout=30)
             (known, stats), = city.send(["stats"], timeout=30)   # an older mod does not know it
             marks = [row.rsplit(" | ", 1)[1] for row in city.warnings() if " | " in row]
-            now = troubles(status, marks, active, stats if known == "ok" else "") if outcome == "ok" else active
+            now = troubles(status, marks, active, stats if known == "ok" else "", chosen(ear.nest())) if outcome == "ok" else active
         except (city.Unreachable, city.OutcomeUnknown):
             now = active   # no city, or a long save: watch.sh reports the bridge's own state
         for kind in now.keys() - active.keys():
