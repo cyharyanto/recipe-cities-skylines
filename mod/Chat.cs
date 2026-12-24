@@ -432,7 +432,7 @@ namespace ClaudeBridge
             permission = Button(body, 0f, 0f, 100f, "");
             permission.eventClick += delegate { PermissionClicked(); };
             screenBack = Button(body, 0f, 0f, ScreenWidth, "Take my screen back");
-            screenBack.tooltip = "Claude may move the camera and open windows. Click to end that; building is not touched.";
+            screenBack.tooltip = "Claude may move the camera, open windows and take pictures. Click to end that. Whether it may build stays as it is.";
             screenBack.isVisible = false;
             screenBack.eventClick += delegate
             {

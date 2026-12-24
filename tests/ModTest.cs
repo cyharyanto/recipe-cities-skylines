@@ -164,7 +164,7 @@ public static class ModTest
         Is("only the click on yes gives the screen, and it does not allow building", view.Screen && view.State == PermissionState.Locked);
         view.Revoke("stopped");
         may = view.AskForTheScreen(); may.Tick(0); may.Answered(); view.TakeScreenBack();
-        Is("the screen can be taken back alone, also while building is locked", !view.Screen && view.State == PermissionState.Locked);
+        Is("the screen can be taken back alone, also while building is locked, and the box says so", !view.Screen && view.Note.Contains("yours") && view.State == PermissionState.Locked);
         Is("the button that stops takes the screen back too", !view.Screen);
 
         string known = Refused(delegate { c.Run("nonsense"); });

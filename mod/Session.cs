@@ -61,7 +61,11 @@ namespace ClaudeBridge
         }
 
         /// <summary>The player takes back the screen alone; building stays as it is.</summary>
-        public void TakeScreenBack() { screen = false; }
+        public void TakeScreenBack()
+        {
+            screen = false;
+            Note = "The screen is yours: Claude cannot move the camera, open windows or take pictures.";
+        }
 
         public void Revoke(string why)
         {
