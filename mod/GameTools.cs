@@ -174,6 +174,20 @@ namespace ClaudeBridge
             return p;
         }
 
+        /// <summary>What the game shows as the cost a week, at a budget of 100%. It counts in its own small unit.</summary>
+        public static string Weekly(int upkeep) { return (upkeep * 0.0016f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); }
+
+        /// <summary>Upkeep goes by length and by form: a bridge costs more to keep than the same road on the ground. A curve's length is taken between its chord and its corner.</summary>
+        private static int Upkeep(NetInfo info, NetTool.ControlPoint start, NetTool.ControlPoint middle, NetTool.ControlPoint end)
+        {
+            float chord = VectorUtils.LengthXZ(end.m_position - start.m_position);
+            float corner = VectorUtils.LengthXZ(middle.m_position - start.m_position) + VectorUtils.LengthXZ(end.m_position - middle.m_position);
+            float length = (chord + corner) / 2f;
+            ToolBase.ToolErrors ignored = ToolBase.ToolErrors.None;
+            NetInfo form = info.m_netAI.GetInfo(Mathf.Min(start.m_elevation, end.m_elevation), Mathf.Max(start.m_elevation, end.m_elevation), length, false, false, corner > chord + 1f, false, ref ignored);
+            return (form ?? info).m_netAI.GetMaintenanceCost(start.m_position, start.m_position + VectorUtils.NormalizeXZ(end.m_position - start.m_position) * length);
+        }
+
         /// <summary>A road, pipe, power line or track. 'bend' is the corner control point of a curve, or null when straight.</summary>
         public string Network(NetInfo info, Vector2 from, Vector2 to, Vector2? bend, float fromHeight, float toHeight, bool replace, bool test)
         {
@@ -194,7 +208,7 @@ namespace ClaudeBridge
 
             ushort node, segment; int cost, rate;
             Check(NetTool.CreateNode(info, start, middle, end, nodes, 1000, true, false, true, true, false, false, 0, out node, out segment, out cost, out rate));
-            string what = "cost=" + Money(cost) + " from=" + At(start.m_position) + " to=" + At(end.m_position) + Replacing(replace);
+            string what = "cost=" + Money(cost) + " upkeep=" + Weekly(Upkeep(info, start, middle, end)) + " from=" + At(start.m_position) + " to=" + At(end.m_position) + Replacing(replace);
             if (test) return what;
             int ignored;
             Check(NetTool.CreateNode(info, start, middle, end, nodes, 1000, false, false, true, true, false, false, 0, out node, out segment, out ignored, out rate));
@@ -221,7 +235,7 @@ namespace ClaudeBridge
                 Internals.RayValid.SetValue(builder, true);
                 builder.SimulationStep();
                 Check((ToolBase.ToolErrors)Internals.Errors.GetValue(builder));
-                string what = "cost=" + Money((int)Internals.Cost.GetValue(builder)) + " at=" + At((Vector3)Internals.Position.GetValue(builder));
+                string what = "cost=" + Money((int)Internals.Cost.GetValue(builder)) + " upkeep=" + Weekly(info.GetMaintenanceCost()) + " at=" + At((Vector3)Internals.Position.GetValue(builder));
                 string promise = info.m_buildingAI.GetConstructionInfo((int)Internals.Rate.GetValue(builder));   // e.g. a turbine's output here
                 if (!string.IsNullOrEmpty(promise)) what += " (" + promise.Replace('\n', ' ') + ")";
                 what += Replacing(replace);

@@ -5,38 +5,134 @@ using UnityEngine;
 
 namespace ClaudeBridge
 {
+    public enum Speaker { Player, Claude, Bridge }
+
+    public class Message
+    {
+        public readonly Speaker Who;
+        public readonly string Text;
+        public readonly Question Asked;   // null when nothing can be clicked
+        public Message(Speaker who, string text, Question asked) { Who = who; Text = text; Asked = asked; }
+    }
+
+    /// <summary>
+    /// A question with answers to click. Only the newest one can be answered, and only once, so that a click never answers something
+    /// the conversation has left behind. Writing an answer instead is always possible.
+    /// </summary>
+    public class Question
+    {
+        public const int Most = 6, Longest = 80;
+        public readonly string Text;
+        public readonly string[] Options;
+        public readonly bool Several;
+        private readonly bool[] ticked;
+        public bool Open { get; private set; }
+
+        public Question(string text, string[] options, bool several)
+        {
+            Text = text;
+            Options = options;
+            Several = several;
+            ticked = new bool[options.Length];
+            Open = true;
+        }
+
+        /// <summary>Reads "one" or "many", the question and its answers, with tabs between them.</summary>
+        public static Question Parse(string raw)
+        {
+            string[] w = raw.Split('\t');
+            for (int i = 0; i < w.Length; i++) w[i] = w[i].Trim();
+            if (w.Length < 4 || (w[0] != "one" && w[0] != "many") || w[1] == "") throw new Refusal("ask takes one or many, a question and at least two answers, with tabs between them");
+            string[] options = new string[w.Length - 2];
+            Array.Copy(w, 2, options, 0, options.Length);
+            if (options.Length > Most) throw new Refusal("at most " + Most + " answers fit; the player can always write another");
+            for (int i = 0; i < options.Length; i++)
+            {
+                if (options[i] == "" || options[i].Length > Longest) throw new Refusal("an answer has 1 to " + Longest + " characters: '" + options[i] + "'");
+                if (Array.IndexOf(options, options[i]) != i) throw new Refusal("two answers are the same: '" + options[i] + "'");
+            }
+            return new Question(w[1].Replace("\\n", "\n"), options, w[0] == "many");
+        }
+
+        public bool Ticked(int i) { return ticked[i]; }
+
+        /// <summary>With one answer to give, ticking it unticks the others.</summary>
+        public void Tick(int i)
+        {
+            bool now = !ticked[i];
+            if (!Several) Array.Clear(ticked, 0, ticked.Length);
+            ticked[i] = now;
+        }
+
+        /// <summary>What is ticked, or null when nothing is.</summary>
+        public string Answer
+        {
+            get
+            {
+                List<string> chosen = new List<string>();
+                for (int i = 0; i < Options.Length; i++) if (ticked[i]) chosen.Add(Options[i]);
+                return chosen.Count == 0 ? null : string.Join("; ", chosen.ToArray());
+            }
+        }
+
+        public void Close() { Open = false; }
+    }
+
     /// <summary>
     /// The conversation of one session. The player's lines are handed to the mailbox with what
     /// "here" means at that moment (where the camera looks), so "a park here" can be understood.
     /// </summary>
     public class Chat
     {
-        private const int KeptLines = 60;
+        private const int KeptMessages = 60;
         private readonly Mailbox mailbox;
-        private readonly Queue<string> lines = new Queue<string>();
+        private readonly List<Message> messages = new List<Message>();
+        private Question open;
 
         public Chat(Mailbox mailbox) { this.mailbox = mailbox; }
         public int Version { get; private set; }
-        public string Transcript { get { return string.Join("\n", lines.ToArray()); } }
+        public IList<Message> Messages { get { return messages.AsReadOnly(); } }
 
         public void PlayerSays(string text, string context)
         {
             text = OneLine(text);
             if (text.Length == 0) return;
             string failure = mailbox.Post("player " + context, text);
-            Add("You: " + text);
-            if (failure != null) Add("(not delivered: " + failure + ")");
+            Add(Speaker.Player, text, null);
+            if (failure != null) Add(Speaker.Bridge, "Not delivered: " + failure, null);
+        }
+
+        /// <summary>Sends what the player ticked, together with the question, so that the answer stands on its own.</summary>
+        public void PlayerAnswers(Question q, string context)
+        {
+            string answer = q.Answer;
+            if (!q.Open || answer == null) return;
+            string failure = mailbox.Post("player " + context, "Answer to \"" + OneLine(q.Text) + "\": " + answer);
+            if (failure != null)
+            {
+                Add(Speaker.Bridge, "Not delivered: " + failure + ". Your question is still open.", null);
+                return;
+            }
+            q.Close();
+            Add(Speaker.Player, answer, null);
         }
 
         /// <summary>Tells Claude about something the player did with the button rather than in words.</summary>
         public void GameSays(string text) { mailbox.Post("game", OneLine(text)); }
 
-        public void ClaudeSays(string text) { Add("Claude: " + text); }
+        public void ClaudeSays(string text) { Add(Speaker.Claude, text, null); }
 
-        private void Add(string line)
+        public void ClaudeAsks(Question q)
         {
-            lines.Enqueue(line);
-            while (lines.Count > KeptLines) lines.Dequeue();
+            if (open != null) open.Close();
+            open = q;
+            Add(Speaker.Claude, q.Text, q);
+        }
+
+        private void Add(Speaker who, string text, Question asked)
+        {
+            messages.Add(new Message(who, text, asked));
+            if (messages.Count > KeptMessages) messages.RemoveAt(0);
             Version++;
         }
 
@@ -99,6 +195,109 @@ namespace ClaudeBridge
         public void ToTheEnd() { Following = true; content = -1f; }
     }
 
+    /// <summary>One message as the player sees it: who speaks, by side, colour and name, then the text, then the answers to click while they are wanted.</summary>
+    public class Card
+    {
+        private const float Edge = 7f, Name = 15f, Between = 4f, Aside = 36f;
+        public readonly Message Message;
+        private readonly UIPanel box;
+        private readonly UILabel name, words;
+        private readonly List<UIButton> answers = new List<UIButton>();
+        private readonly List<UISprite> boxes = new List<UISprite>();
+        private readonly UIButton send;
+
+        public Card(UIComponent parent, Message message, Action<Question> answered)
+        {
+            Message = message;
+            bool player = message.Who == Speaker.Player, claude = message.Who == Speaker.Claude;
+            box = parent.AddUIComponent<UIPanel>();
+            box.backgroundSprite = "GenericPanel";
+            box.color = player ? new Color32(40, 90, 140, 255) : claude ? new Color32(70, 74, 80, 255) : new Color32(130, 60, 50, 255);
+            box.isInteractive = false;
+            name = Panel.Label(box, Edge, 5f, 100f);
+            name.textScale = 0.7f;
+            name.text = player ? "You" : claude ? "Claude" : "Problem";
+            name.textColor = player ? new Color32(170, 215, 255, 255) : claude ? new Color32(255, 200, 110, 255) : new Color32(255, 210, 200, 255);
+            words = Panel.Label(box, Edge, 5f + Name, 100f);
+            words.wordWrap = true;
+            words.autoHeight = true;
+            words.text = message.Text;
+
+            Question q = message.Asked;
+            if (q == null || !q.Open) return;
+            for (int i = 0; i < q.Options.Length; i++)
+            {
+                int which = i;
+                UIButton b = Panel.Button(box, Edge, 0f, 100f, q.Options[i]);
+                b.wordWrap = true;
+                b.textHorizontalAlignment = UIHorizontalAlignment.Left;
+                b.textPadding = new RectOffset(q.Several ? 30 : 10, 6, 4, 2);
+                if (q.Several)
+                {
+                    UISprite tick = b.AddUIComponent<UISprite>();
+                    tick.size = new Vector2(16f, 16f);
+                    tick.isInteractive = false;
+                    boxes.Add(tick);
+                }
+                b.eventClick += delegate
+                {
+                    q.Tick(which);
+                    if (q.Several) ShowTicks();
+                    else answered(q);
+                };
+                answers.Add(b);
+            }
+            if (!q.Several) return;
+            send = Panel.Button(box, Edge, 0f, 120f, "Send answer");
+            send.eventClick += delegate { answered(q); };
+            ShowTicks();
+        }
+
+        private void ShowTicks()
+        {
+            for (int i = 0; i < boxes.Count; i++) boxes[i].spriteName = Message.Asked.Ticked(i) ? "ToggleBaseFocused" : "ToggleBase";
+            send.isEnabled = Message.Asked.Answer != null;
+        }
+
+        /// <summary>Places the card at this height and says how high it is. Asked every frame, because a label knows its height a frame after its text.</summary>
+        public float Arrange(float y, float width)
+        {
+            bool wanted = Message.Asked != null && Message.Asked.Open;
+            float left = Message.Who == Speaker.Player ? Aside : 0f, wide = width - (Message.Who == Speaker.Bridge ? 0f : Aside), inner = wide - 2 * Edge;
+            name.width = words.width = inner;
+            float at = 5f + Name + words.height + Edge;
+            for (int i = 0; i < answers.Count; i++)
+            {
+                UIButton b = answers[i];
+                b.isVisible = wanted;
+                if (!wanted) continue;
+                int lines = Lines(b.text.Length, inner - b.textPadding.horizontal);
+                b.size = new Vector2(inner, 10f + 16f * lines);
+                b.relativePosition = new Vector3(Edge, at);
+                if (i < boxes.Count) boxes[i].relativePosition = new Vector3(8f, (b.height - 16f) / 2f);
+                at += b.height + Between;
+            }
+            if (send != null)
+            {
+                send.isVisible = wanted;
+                send.relativePosition = new Vector3(Edge, at);
+                if (wanted) at += send.height + Between;
+            }
+            box.size = new Vector2(wide, at);
+            box.relativePosition = new Vector3(left, y);
+            return at;
+        }
+
+        /// <summary>How many lines a button needs. Rather one too many than a cut-off answer.</summary>
+        public static int Lines(int letters, float width) { return Math.Max(1, (int)Math.Ceiling(letters * 8.5 / Math.Max(40f, width))); }
+
+        public void Remove()
+        {
+            box.parent.RemoveUIComponent(box);
+            UnityEngine.Object.Destroy(box.gameObject);
+        }
+    }
+
     /// <summary>
     /// The player's side of the bridge, and the only code path that grants permission to build.
     /// It uses the game's own text field: while one has focus, the game itself ignores camera keys
@@ -106,7 +305,7 @@ namespace ClaudeBridge
     /// </summary>
     public class Panel : MonoBehaviour
     {
-        private const float Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f, StepRows = 6f, StepRow = 15f, StepsHeight = StepRows * StepRow + Pad;
+        private const float Gap = 8f, Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f, StepRows = 6f, StepRow = 15f, StepsHeight = StepRows * StepRow + Pad;
         private static readonly Place AtFirst = new Place(10f, 70f, 420f, 300f);
         private readonly Reading reading = new Reading();
         private Place place;
@@ -118,8 +317,9 @@ namespace ClaudeBridge
         private UIScrollbar bar;
         private UISlicedSprite track;
         private UIResizeHandle grip;
-        private UILabel title, transcript, note, doing, steps;
-        private UIPanel strip, stepList;
+        private UILabel title, note, doing, steps;
+        private UIPanel strip, stepList, pages;
+        private readonly List<Card> cards = new List<Card>();
         private UITextField entry;
         private UIButton permission, plan, unfold;
         private int shownSteps = -1;
@@ -189,9 +389,9 @@ namespace ClaudeBridge
             history.autoLayout = false;
             history.scrollWheelDirection = UIOrientation.Vertical;
             history.builtinKeyNavigation = true;   // without it the panel ignores the mouse wheel
-            transcript = Label(history, 0f, 0f, 100f);
-            transcript.wordWrap = true;
-            transcript.autoHeight = true;
+            pages = history.AddUIComponent<UIPanel>();   // the game moves what lies directly in a scrolled panel, so the cards lie in this one
+            pages.isInteractive = false;
+            pages.relativePosition = Vector3.zero;
 
             bar = body.AddUIComponent<UIScrollbar>();
             bar.orientation = UIOrientation.Vertical;
@@ -270,7 +470,6 @@ namespace ClaudeBridge
             stepList.size = steps.size = new Vector2(inner - 12f, StepRows * StepRow);
             history.relativePosition = new Vector3(Pad, top);
             history.size = new Vector2(inner - Bar - 4f, y - top - Pad);
-            transcript.width = history.width;
             bar.size = track.size = new Vector2(Bar, history.height);
             bar.relativePosition = new Vector3(wide - Pad - Bar, top);
             entry.size = new Vector2(inner, Row - 4f);
@@ -293,12 +492,42 @@ namespace ClaudeBridge
         {
             Session s = SessionLoader.Current;
             if (s == null) return;
-            CameraController c = ToolsModifierControl.cameraController;
-            s.Chat.PlayerSays(entry.text, "looking-at=" + Text.N(c.m_targetPosition.x) + "," + Text.N(c.m_targetPosition.z) +
-                " view-size=" + Text.N(c.m_targetSize) + " building=" + s.Permission.State);
+            s.Chat.PlayerSays(entry.text, Here(s));
             entry.text = "";
             reading.ToTheEnd();   // who writes wants to see what they wrote, and the answer
             entry.Focus();
+        }
+
+        private void Answered(Question q)
+        {
+            Session s = SessionLoader.Current;
+            if (s == null) return;
+            s.Chat.PlayerAnswers(q, Here(s));
+            reading.ToTheEnd();
+        }
+
+        private static string Here(Session s)
+        {
+            CameraController c = ToolsModifierControl.cameraController;
+            return "looking-at=" + Text.N(c.m_targetPosition.x) + "," + Text.N(c.m_targetPosition.z) + " view-size=" + Text.N(c.m_targetSize) + " building=" + s.Permission.State;
+        }
+
+        /// <summary>Makes the cards match the conversation: old ones leave at the top, new ones come at the end.</summary>
+        private void Follow(IList<Message> messages)
+        {
+            while (cards.Count > 0 && !messages.Contains(cards[0].Message))
+            {
+                cards[0].Remove();
+                cards.RemoveAt(0);
+            }
+            for (int i = cards.Count; i < messages.Count; i++) cards.Add(new Card(pages, messages[i], Answered));
+        }
+
+        private void Stack()
+        {
+            float y = 0f;
+            foreach (Card card in cards) y += card.Arrange(y, history.width) + Gap;
+            pages.size = new Vector2(history.width, Math.Max(0f, y - Gap));
         }
 
         private static void PermissionClicked()
@@ -348,17 +577,18 @@ namespace ClaudeBridge
             if (shownVersion != s.Chat.Version)
             {
                 shownVersion = s.Chat.Version;
-                transcript.text = s.Chat.Transcript;
+                Follow(s.Chat.Messages);
             }
-            // Asked every frame, because the label's height settles a frame after its text.
-            float at = history.scrollPosition.y, wanted = reading.Position(at, history.height, transcript.height);
+            if (body.isVisible) Stack();
+            // Asked every frame, because the cards' height settles a frame after their text.
+            float at = history.scrollPosition.y, wanted = reading.Position(at, history.height, pages.height);
             if (Mathf.Abs(wanted - at) >= 1f) history.scrollPosition = new Vector2(0f, wanted);
             if (Input.GetKeyDown(KeyCode.Return) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && body.isVisible) entry.Focus();
         }
 
         private void OnDestroy() { if (window != null) Destroy(window.gameObject); }
 
-        private static UILabel Label(UIComponent parent, float x, float y, float width)
+        internal static UILabel Label(UIComponent parent, float x, float y, float width)
         {
             UILabel l = parent.AddUIComponent<UILabel>();
             l.autoSize = false;
@@ -370,7 +600,7 @@ namespace ClaudeBridge
             return l;
         }
 
-        private static UIButton Button(UIComponent parent, float x, float y, float width, string text)
+        internal static UIButton Button(UIComponent parent, float x, float y, float width, string text)
         {
             UIButton b = parent.AddUIComponent<UIButton>();
             b.size = new Vector2(width, 24f);
