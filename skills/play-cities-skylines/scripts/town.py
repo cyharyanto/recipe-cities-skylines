@@ -159,6 +159,36 @@ def keep_the_way_on(points, open_ends):
     return kept
 
 
+def ways_on(segments):
+    """Where streets could still go on: [(the last point before the junction, the junction)] for every street that has no other straight ahead of it.
+
+    A dead end counts, and so do the open sides of a corner or a T. A bend of less than 45 degrees is the street going on."""
+    arms = {}
+    for a, b in segments:
+        if a != b:
+            arms.setdefault(a, []).append(b)
+            arms.setdefault(b, []).append(a)
+
+    def turn(inner, node, other):
+        ahead, off = math.atan2(node[1] - inner[1], node[0] - inner[0]), math.atan2(other[1] - node[1], other[0] - node[0])
+        return abs((off - ahead + math.pi) % (2 * math.pi) - math.pi)
+    return [(inner, node) for node, others in arms.items() for inner in others if all(turn(inner, node, o) >= math.pi / 4 for o in others if o != inner)]
+
+
+def leave_ways_open(area):
+    """After zoning: frees the ground beyond every street in this area that could still go on, so that homes do not close it. Says how many."""
+    x1, x2 = sorted((area[0], area[2]))
+    z1, z2 = sorted((area[1], area[3]))
+    wide = (x1 - ZONE_REACH, z1 - ZONE_REACH, x2 + ZONE_REACH, z2 + ZONE_REACH)
+    ends = [[tuple(map(float, p.split(","))) for p in (a, b)] for _, name, a, b in city.listing("map-roads", wide) if re.search(r"road|street|avenue|lane", name, re.I)]
+    # A listing names every street that touches it, so a junction inside is seen with all its streets; one outside is not, and is left alone.
+    kept = 0
+    for inner, node in ways_on(ends):
+        if x1 - ZONE_REACH <= node[0] <= x2 + ZONE_REACH and z1 - ZONE_REACH <= node[1] <= z2 + ZONE_REACH:
+            kept += keep_the_way_on([inner, node], [node])
+    return kept
+
+
 def street(road, points, zone=None):
     """Road, then a pipe under all of it, then zoning. Nothing is built unless the game accepts every part of the road."""
     roads = lane(road, points)

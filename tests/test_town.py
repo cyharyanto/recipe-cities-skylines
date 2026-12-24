@@ -61,6 +61,27 @@ class TownTest(unittest.TestCase):
         for case in ({"roads": "\n7 | Basic Road | 200,0 | 200,90"}, {"homes": "\n8 | L1 2x2 Detached01 | 220,0 | None"}):
             self.assertTrue(all(x2 <= 0 for _, _, x2, _ in self.cleared(**case)), case)
 
+    def test_streets_can_go_on_at_dead_ends_corners_and_junctions_but_not_through_others(self):
+        def ways(*segments):
+            return sorted((round(b[0] - a[0]) and (1 if b[0] > a[0] else -1), round(b[1] - a[1]) and (1 if b[1] > a[1] else -1)) for a, b in town.ways_on(segments) if b == (0, 0))
+        west, south, east, north = (-90, 0), (0, -90), (90, 0), (0, 90)
+        here = (0, 0)
+        self.assertEqual(ways((west, here)), [(1, 0)])
+        self.assertEqual(ways((west, here), (here, south)), [(0, 1), (1, 0)], "a corner may go on both ways")
+        self.assertEqual(ways((west, here), (here, east), (south, here)), [(0, 1)], "a T may go on once")
+        self.assertEqual(ways((west, here), (here, east), (south, here), (here, north)), [])
+        self.assertEqual(ways((west, here), (here, (85, 30))), [], "a bend is the street going on")
+
+    def test_homes_zoned_by_hand_do_not_close_a_street(self):
+        for stands, freed in (("", True), ("\n8 | L1 2x2 Detached01 | 0,20 | None\n9 | L1 2x2 Detached01 | 0,-110 | None", False)):
+            sent = self.play(lambda line: ("ok", "id | name | a | b\n1 | Basic Road | 0,-90 | 0,0\n2 | Water Pipe | 0,0 | 90,0") if line.startswith("map-roads") else
+                             ("ok", "id | name | x,z | problems" + stands) if line.startswith("map-buildings") else ("ok", "changed=3 usable=4"))
+            with mock.patch("sys.stdout"):
+                self.assertEqual(city.main(["do", "zone ResidentialLow -50 -90 50 50"]), 0)
+            cleared = [b[0].split()[2:] for b in sent if b[0].startswith("zone Unzoned")]
+            self.assertEqual(bool(cleared), freed)
+            self.assertTrue(all(float(z1) >= 0 or float(z2) <= -90 for _, z1, _, z2 in cleared), "only beyond the two ends")
+
     def test_a_street_says_when_its_pipe_is_not_joined(self):
         for pipe, dry in (("", True), ("\n5 | Water Pipe | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
             self.play(lambda line: ("ok", "id | name" + pipe) if line.startswith("map-roads") else ("ok", ""))

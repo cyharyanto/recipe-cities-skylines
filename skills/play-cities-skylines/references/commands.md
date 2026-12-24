@@ -27,7 +27,8 @@ Only while unlocked:
     place "Wind Turbine" X Z [angle=0]                         roadside buildings snap and turn to the road
     ... replace=yes                                     for road, place and upgrade-road (and their tests), after the player agreed to lose
                                                         the buildings that the refusal named
-    zone ResidentialLow X1 Z1 X2 Z2                            Unzoned clears; zoned cells are not repainted
+    zone ResidentialLow X1 Z1 X2 Z2                            Unzoned clears; zoned cells are not repainted. `city.py do` and `run` then free the
+                                                        ground beyond every street that could still go on; ends=closed after the command leaves it zoned
     upgrade-road ID "Gravel Road"                       changes one stretch in place
     plant "NAME" X1 Z1 X2 Z2 [spacing=16]               trees, 10 each; an area without width is a neat row
     district "Name" X1 Z1 X2 Z2                         paints a new district

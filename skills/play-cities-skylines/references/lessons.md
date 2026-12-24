@@ -14,7 +14,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
 
 - Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
-  `street` now leaves the way on free; when you zone by hand, do the same. (live)
+  It happened again a year later, with this lesson written down: one plain rectangle of homes closed three new streets, and two homes stood in the way of the next stage. So the
+  tools do it now: `street`, and every `zone` through `city.py do` or `run`, keep the way on free at dead ends, corners and T junctions. (live)
 
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)

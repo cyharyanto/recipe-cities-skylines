@@ -322,7 +322,7 @@ def main(argv):
             (outcome, reply), = say(" ".join(rest))
             print(reply)
             return 0 if outcome == "ok" else 1
-        text = "\n".join(rest) if verb == "do" else sys.stdin.read() if rest[0] == "-" else Path(rest[0]).read_text()
+        text = "\n".join(w for w in rest if w != "ends=closed") if verb == "do" else sys.stdin.read() if rest[0] == "-" else Path(rest[0]).read_text()
         lines = plan_lines(text)
         if not lines:
             print("nothing to run")
@@ -337,6 +337,12 @@ def main(argv):
     for line, (outcome, reply) in zip(lines, results):
         if outcome != "skipped":
             print(f"[{outcome}] {line}\n{reply}")
+    zoned = [line.split() for line, (outcome, _) in zip(lines, results) if outcome == "ok" and line.startswith("zone ") and not line.startswith("zone Unzoned")]
+    if zoned and "ends=closed" not in rest:
+        import town
+        kept = sum(town.leave_ways_open(tuple(map(float, words[2:6]))) for words in zoned)
+        if kept:
+            print(f"{kept} way(s) on kept free of zoning, so that streets can be continued (ends=closed zones them too)")
     done = sum(outcome == "ok" for outcome, _ in results)
     print(f"{done} of {len(lines)} done")
     return 0 if done == len(lines) else 1
