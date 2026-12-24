@@ -192,12 +192,21 @@ def keep(inner, end):
     """Frees the ground ahead of a street that will go on one day: the street that comes from 'inner' and ends, or meets another, at 'end'."""
     if inner == end:
         raise Stopped("two different points are needed: one on the street, and its end")
+    if not stands_at(end):
+        raise Stopped(f"nothing was changed: no street reaches {end[0]:g},{end[1]:g} today. Name the point where the street ends now, not where it is to go")
     ahead = way_on([inner, end])[-1][1]
     names = standing(ahead)
     if names:   # what stands on ground that loses its zoning is torn down by the game
         raise Stopped(f"nothing was changed, because this stands ahead: {', '.join(names)}")
     free(ahead)
     return f"{ZONE_REACH} m ahead of {end[0]:g},{end[1]:g} are free of zoning"
+
+
+def stands_at(point, reach=6):
+    """Whether any street or path ends or meets another at a spot."""
+    x, z = point
+    rows = city.listing("map-roads", (x - 60, z - 60, x + 60, z + 60))
+    return any(math.dist(point, tuple(map(float, end.split(",")))) <= reach for row in rows for end in row[2:4])
 
 
 def comes_to(point, net, reach=4):

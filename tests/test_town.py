@@ -12,6 +12,9 @@ import town
 LANE = [(0, 0), (100, 0), (100, 100), (200, 100)]
 
 
+STREET = "id | name | a | b\n3 | Any Road | 464,334 | 528,447"
+
+
 class TownTest(unittest.TestCase):
     def play(self, answer):
         """Every batch sent, as lists of commands. A refusal skips the rest of its batch, as in the game."""
@@ -73,7 +76,7 @@ class TownTest(unittest.TestCase):
 
     def test_the_ground_ahead_of_a_diagonal_lane_is_freed_along_the_lane(self):
         import math
-        sent = self.play(lambda line: ("ok", "id | name | x,z | problems" if line.startswith("map-") else ""))
+        sent = self.play(lambda line: ("ok", {"map-roads": STREET, "map-buildings": "id | name | x,z | problems"}.get(line.split()[0], "")))
         town.keep((464, 334), (528, 447))
         squares = [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone")]
         for ahead in range(4, 45, 2):   # every spot that the longer street would cover
@@ -81,8 +84,14 @@ class TownTest(unittest.TestCase):
             x, z = 528 + 64 * k, 447 + 113 * k
             self.assertTrue(any(a <= x <= c and b <= z <= d for a, b, c, d in squares), ahead)
 
+    def test_a_point_where_no_street_ends_is_refused_instead_of_freeing_the_wrong_ground(self):
+        sent = self.play(lambda line: ("ok", STREET if line.startswith("map-roads") else "id | name | x,z | problems"))
+        with self.assertRaisesRegex(town.Stopped, "where the street ends now"):
+            town.keep((528, 447), (592, 560))   # where it is to go, not where it ends
+        self.assertFalse([line for batch in sent for line in batch if line.startswith("zone")])
+
     def test_ground_with_a_building_on_it_is_left_alone(self):
-        sent = self.play(lambda line: ("ok", "id | name | x,z | problems\n8 | Haus Sonne | 540,470 | None"))
+        sent = self.play(lambda line: ("ok", STREET if line.startswith("map-roads") else "id | name | x,z | problems\n8 | Haus Sonne | 540,470 | None"))
         with self.assertRaisesRegex(town.Stopped, "Haus Sonne"):
             town.keep((464, 334), (528, 447))
         self.assertTrue(all(line.startswith("map-") for batch in sent for line in batch))

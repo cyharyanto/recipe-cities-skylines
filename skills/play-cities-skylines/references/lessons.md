@@ -33,6 +33,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
 - One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
   outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
+- Police cover alone did not lift the works: after four weeks all 83 factories that got it were still level 1, like 75 others that did not. The idea had looked certain on the map. Change one thing, keep a quarter as it is beside it, and let the
+  city say. (live)
 - Ask what holds the levels back; nobody warns you. In a town of 5,500 with happiness 85, 239 of 412 older homes had reached level 3 or 4, but not one of 158 factories had left level 1. The game named the reasons: too few services at
   the works, which had no police cover at all, higher land value for the older homes, schooling for the new ones. The player had to ask. (live)
 - Saving up is not standing still. While a town of 3,000 saved for its next stage for fifteen weeks, workplace demand rose from 46 to 73 and unemployment from 6 to 13%, because the teenagers of a family quarter finished
