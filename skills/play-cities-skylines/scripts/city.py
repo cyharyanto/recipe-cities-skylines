@@ -71,8 +71,17 @@ def require_city(root):
         raise Unreachable("no sign of life from the game; load a city first")
 
 
+# All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
+LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
+         "resources", "districts", "test-road", "test-place", "inspect", "milestone"}
+
+
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
     """Runs commands in order. Returns [(outcome, text)], outcome being ok, refused or skipped."""
+    if os.environ.get("CITY_LOOK_ONLY"):
+        barred = [line for line in lines if line.split()[0] not in LOOKS]
+        if barred:
+            raise Unreachable(f"you may only look, so nothing was sent: {barred[0]}")
     root = root or bridge_root()
     require_city(root)
     name = f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}"

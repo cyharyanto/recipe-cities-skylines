@@ -48,6 +48,10 @@ namespace ClaudeBridge
             Value(t, "unemployed-educated", d.m_educated1Data.m_finalUnemployed);
             Value(t, "unemployed-well-educated", d.m_educated2Data.m_finalUnemployed);
             Value(t, "unemployed-highly-educated", d.m_educated3Data.m_finalUnemployed);
+            Value(t, "workers-uneducated", d.m_educated0Data.m_finalEligibleWorkers);
+            Value(t, "workers-educated", d.m_educated1Data.m_finalEligibleWorkers);
+            Value(t, "workers-well-educated", d.m_educated2Data.m_finalEligibleWorkers);
+            Value(t, "workers-highly-educated", d.m_educated3Data.m_finalEligibleWorkers);
             Value(t, "open-jobs-shops", d.m_commercialData.m_finalEmptyCount);
             Value(t, "open-jobs-industry", d.m_industrialData.m_finalEmptyCount);
             Value(t, "open-jobs-offices", d.m_officeData.m_finalEmptyCount);

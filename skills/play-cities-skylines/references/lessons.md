@@ -78,6 +78,16 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Very short roads are allowed on open ground (16 m passed), though a 12 m power line was TooShort. (live)
 - Power line poles cannot stand on a road. A refused line usually needs its end moved a few metres. (live)
 
+## Work and education
+- "Not enough educated workers" is a rule and not a mood. A building compares the schooling its staff has on average with what its level asks for. A small shop of level 1
+  takes anyone; at level 2 it wants 60% with primary and 20% with high school. If the average is more than half a school short, a timer starts, and in
+  the end the shop closes for good. Shops improve with land value, so parks can bring this on. (code + live)
+- Newcomers bring the schooling that fits the level of the house they move into. A young city of new houses fills with adults who never went to school: 80% of those able to
+  work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
+- What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
+  new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- A warning that "needs time" needs a look at its cause first. The player asked for that, and the cause was another one. (live)
+
 ## Time, money and unlocks
 - A milestone window stops time while `paused` still reads False. Read `ForcedSimulationPaused`. (live)
 - Setting the speed also unpauses. (live)

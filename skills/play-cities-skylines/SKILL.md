@@ -92,6 +92,8 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 
 - Run `scripts/city.py checkup` when you open a city, after each phase, and at least every few game months. A city with no
   warning icons can still be close to several limits; icons appear only when it is too late.
+- A warning tells what, not why. When one stays, after each stage, and every few months of the game, let a helper in the background find the cause, if your harness has
+  subagents: `references/city-doctor.md` is its brief. It can only look; you decide and treat. Without subagents, take that page as your own checklist.
 - Before a phase that brings people, run `checkup MORE_PEOPLE` and build what it lists first. Then tell the player in the
   game, in this order: what gives way first, what has slipped, what you would do.
 - Keep the city's character. Before extending a grown city, run `scripts/city.py style X Z` in the quarter the new one should
@@ -166,6 +168,7 @@ Changes to the skill reach other players through a pull request to its repositor
 - `references/lessons.md`: before every session, and when something is refused or fails.
 - `references/manual.md`: before planning a city, and when a service, zone or budget behaves unexpectedly.
 - `references/growing.md`: before you propose a phase, and when you judge whether one turned out well.
+- `references/city-doctor.md`: when a warning stays, and after each stage.
 - `references/commands.md`: before the first command, and when no command seems to fit.
 - `references/prompt-starters.md`: when you propose a shape or report back to the player.
 - `scripts/game_text.py WORDS`: when you meet a building, policy or warning you do not know. It searches the game's own help.
