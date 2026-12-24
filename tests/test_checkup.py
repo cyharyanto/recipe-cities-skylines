@@ -71,6 +71,12 @@ class CheckUp(unittest.TestCase):
         self.assertIn("homes 24, shops 50, workplaces -3", said)
         self.assertLess(said.index("Wanted"), said.index("In use"))
 
+    def test_one_blocked_street_shows_although_the_average_is_good(self):
+        rows = [(str(i), "Lane", "0,0", "9,9", str(i), "0") for i in range(10)] + [("77", "Gate Road", "1,1", "2,2", "96", "0")]
+        said = checkup.report(STATS, streets=rows)
+        self.assertIn("96% Gate Road 1,1 to 2,2", said)
+        self.assertNotIn("1% Lane", said)
+
     def test_an_older_mod_that_tells_less_is_enough(self):
         self.assertIn("10,000 people", checkup.report(STATS))
 

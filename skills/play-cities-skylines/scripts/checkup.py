@@ -85,11 +85,17 @@ def wanted(status):
     return ["", "Wanted, on the demand bars from 0 to 100: homes {}, shops {}, workplaces {}".format(*bars.groups())] if bars else []
 
 
-def report(stats, history="", extra=0, status=""):
+def full_streets(rows, most=5):
+    """The fullest streets by themselves. An average over the whole city stays good while one street that everybody needs is blocked."""
+    worst = sorted(rows, key=lambda row: -int(row[4]))[:most]
+    return ["", "The fullest streets, which the average hides:"] + [f"  {row[4]}% {row[1]} {row[2]} to {row[3]}" for row in worst] if worst else []
+
+
+def report(stats, history="", extra=0, status="", streets=()):
     limits, v = read_stats(stats)
     people = v["population"]
-    out = [f"{people:,} people, happiness {v['happiness']}, health {v['health']}, crime {v['crime']}, traffic flow {v['traffic-flow']}%",
-           *wanted(status), "", "In use, and for how many people it is enough if each uses as much as today:"]
+    out = [f"{people:,} people, happiness {v['happiness']}, health {v['health']}, crime {v['crime']}, traffic flow {v['traffic-flow']}% on average",
+           *wanted(status), *full_streets(streets), "", "In use, and for how many people it is enough if each uses as much as today:"]
     out += [f"  {PER_HEAD[name]}: {100 * share:.0f}% of {limits[name][1]:,}, enough for {lasts:,}" for share, lasts, name in room(limits, people)]
     out += [f"  {label}: {100 * used / capacity:.0f}% full" for name, label in FILLS.items() for used, capacity in [limits.get(name, (0, 0))] if capacity]
     out += [f"  {PER_HEAD.get(name, name)}: {used:,} wanted, and the city has none" for name, (used, capacity) in limits.items() if used and not capacity]

@@ -78,7 +78,7 @@ Only while unlocked:
                                                                     one figure as a map; show=yes opens it in the game for the player
     city.py style X Z [reach]                                       what stands in a quarter, by name and number
     city.py style X Z [reach] homes=NAME streets=NAME near=NAME     measures what you named: grid, blocks, distances; repeat a word for more names, * stands for anything
-    city.py wake [full=85] [demand=70] [many=3] [fires=1] [cash=3000]   what wakes you, and stops `settle`: a capacity in percent, a demand bar, buildings with one warning (one is enough for a building that the city itself runs),
+    city.py wake [full=85] [demand=70] [street=90] [many=3] [fires=1] [cash=3000]   what wakes you, and stops `settle`: a capacity in percent, a demand bar, one crowded street, buildings with one warning (one is enough for a building that the city itself runs),
                                                                     burning buildings, money in the bank; without=garbage-processing leaves out a capacity that may
                                                                     be full here, as when a landfill takes what the recycling centre cannot; ignore=Pollution,NoCustomers
                                                                     silences warnings that belong to the city the player wants

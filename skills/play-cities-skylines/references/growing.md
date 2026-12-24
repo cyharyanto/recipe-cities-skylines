@@ -136,6 +136,8 @@ for the flat parts, let lanes follow the riverbank and the foot of a hill, and g
 - **Money that piles up** is a decision too. Is it saved for something with a name and a price? If not, what does the city ask for that it could pay now?
 - **People without work here, open jobs there.** Is the way between them long or jammed? Then a street or a bus helps more than new jobs. Does their schooling fit the jobs? If not, more of the same jobs
   will stay open.
+- **The average hides the bottleneck.** 94% flow over a whole city was measured while the one road that a third of it needs stood deep red. Judge traffic street by street, follow the fullest one to its cause, and look at a picture with time running: queues
+  tell more than percentages. Then ask where these cars want to go, for example by comparing the ramps to the highway with the bridge to the old town.
 - **One street far fuller than those around it.** Where does its traffic come from and go to? A second way often helps more than a wider one, and widening moves the queue to the next crossing.
 - **Denser homes** are worth it where land value, transit, shops and schools are good and streets have room. They bring many people and, in the unmodded game, few families: a flat asks for a family 1 time in 10,
   a small house 9 times. So they answer "too few workers", not "too old". They change how a quarter looks, so it is the player's decision unless the charter leaves it to you. Begin at a station or along

@@ -33,6 +33,7 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
 - One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
   outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
+- Car parks suit works better than lawns, and the game counts both as parks. (the player)
 - Dense works fill one road. Five works streets, 80 m apart, with some 160 factories behind a single gate took that road from 55 to 77% within five weeks. Leave room between groups of plots and give works a second way out. (live; the
   player's advice for every kind of extraction)
 - Read the ground before you plan a quarter. Five stages were drawn and two built on a tile that was a third forest, with oil and farmland on the tiles next to it, and nobody had looked; the player asked. (live)

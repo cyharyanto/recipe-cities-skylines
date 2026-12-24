@@ -25,7 +25,7 @@
   city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
   city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until little moves, stop at the first new trouble, compare, pause
-  city.py wake [full=PERCENT] [demand=BAR] [many=BUILDINGS] [fires=BUILDINGS] [cash=MONEY] [without=CAPACITY,...] [ignore=WARNING,...]    what should wake you in this city, and stop 'settle'; without words, what holds now
+  city.py wake [full=PERCENT] [demand=BAR] [street=PERCENT] [many=BUILDINGS] [fires=BUILDINGS] [cash=MONEY] [without=CAPACITY,...] [ignore=WARNING,...]    what should wake you in this city, and stop 'settle'; without words, what holds now
   city.py style X Z [reach] [homes=NAME] [streets=NAME] [near=NAME]    what stands in a quarter; then the measurements of what you named
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
@@ -163,12 +163,12 @@ def buildings(root=None):
     return listing("map-buildings", root=root)
 
 
-def listing(command, area=(-4800, -4800, 4800, 4800), root=None):
+def listing(command, area=(-4800, -4800, 4800, 4800), root=None, least=None):
     """All rows of map-buildings, map-roads and the like in an area. The mod caps one listing, so a full area is split until all of it fits, and all parts of one size are asked for together."""
     rows, areas = set(), [tuple(area)]
     while areas:
         smaller = []
-        for (x1, z1, x2, z2), (outcome, text) in zip(areas, send([command + " {:g} {:g} {:g} {:g}".format(*a) for a in areas], root)):
+        for (x1, z1, x2, z2), (outcome, text) in zip(areas, send([command + " {:g} {:g} {:g} {:g}".format(*a) + (f" least={least}" if least is not None else "") for a in areas], root)):
             if outcome != "ok":
                 raise Unreachable(text)
             lines = text.splitlines()[1:]
@@ -270,7 +270,11 @@ def job(verb, rest):
             if known != "ok":
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
-            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0, status))
+            try:
+                streets = listing("map-traffic", (-9000, -9000, 9000, 9000))
+            except Unreachable:   # an older mod
+                streets = ()
+            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0, status, streets))
         elif verb == "land":
             print(town.land())
         elif verb == "level":

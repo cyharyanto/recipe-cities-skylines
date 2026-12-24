@@ -53,6 +53,12 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(troubles(ROOM, ["Pollution"] * 9, {}, wake=wake, facilities={("7", "Pollution"): "Clinic reports Pollution"}), {})
         self.assertIn("warning Water", troubles(ROOM, ["Pollution, Water"] * 3, {}, wake=wake))
 
+    def test_one_full_street_wakes_and_names_the_place(self):
+        row = ("5", "Gate Road", "1,1", "2,2", "93", "60")
+        self.assertIn("1,1 to 2,2", troubles(ROOM, [], {}, streets=[row])["street 5"])
+        self.assertEqual(troubles(ROOM, [], {}, streets=[(*row[:4], "85", "60")]), {})
+        self.assertIn("street 5", troubles(ROOM, [], {"street 5": ""}, streets=[(*row[:4], "85", "60")]))
+
     def test_a_high_demand_bar_wakes_and_does_not_flap(self):
         bars = "\ndemand residential=24 commercial=50 workplace={}"
         self.assertEqual(list(troubles(ROOM + bars.format(72), [], {})), ["demand workplace"])
