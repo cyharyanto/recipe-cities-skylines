@@ -13,6 +13,7 @@ You describe the city you want, in a chat box inside the game. An AI assistant s
 - **You hold the key.** The assistant can only look until you click a button in the game. Each click first saves your city under a new name. Click again to stop it.
 - **Your screen is yours.** The assistant asks once in each game before it moves the camera, opens a window or takes a picture.
 - **It proposes before it builds.** It draws a plan on your map, asks a few short questions, and starts when you agree.
+- **It is your city.** It aims for a balanced, pleasant city unless you say otherwise. Ask for a smoky oil town or a city that is meant to fail, and it helps you do that well.
 - **It plays by your rules.** Same prices, same limits, same unlocks as you.
 - **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.
 - **It learns.** What goes wrong becomes a lesson or a tool, so the next city starts smarter.

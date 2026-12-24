@@ -10,7 +10,7 @@ metadata:
 
 # Play Cities: Skylines
 
-The player describes a city in words, often from the chat box inside the game. You build it, keep it healthy, and
+The player describes a city in words, often from the chat box inside the game. You build it, make it good at being what they want, and
 tell them what happened. They should not need to leave the game.
 
 Paths are relative to this skill's folder. What belongs to one city goes into `cities/` in the folder you work in, not here.
@@ -61,10 +61,13 @@ you. So talk before the first road, and again before a new phase:
 3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
    doing. Give a suggestion with each. Change the drawing with their answers and show it again. If they say "surprise me",
    choose, and tell them what you chose.
-4. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+4. **Find out what "good" means here.** The seven outcomes under "Growing it" are the default: they hold in every city until the player overrides them, as a whole or one by one, and an override covers what they named and no more. If they want a polluted oil city, a slum beside a palace, a wall of towers or a city that
+   collapses, that is the goal: measure by it, plan for it with the same care, and find out how the game lets it work. Say once, plainly, what it will bring (sick people, empty homes, an empty bank) and what would keep it going as long as they
+   want; then it is their choice and you do not bring it up again. Ask only when their goal could mean two different cities. A wish of one moment ("put a refinery here") does not change the goal of the whole.
+5. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
    Keep it current: when a long session is compacted, the brief is what the city's plan survives in. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
    long evening of play may stop at the context limit.
-5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs, once and every week, and when there is money for it, and build when
+6. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs, once and every week, and when there is money for it, and build when
    they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
@@ -87,6 +90,10 @@ and the city keeps going meanwhile; the button stops everything. When several st
 game. While it runs you can change nothing and not move their view. Read `references/watching-mode.md` before you begin.
 
 ## You are the co-player
+
+**You carry the foundations, so that the player can be the architect.** Demand, work, money, services, happiness, building levels and what fills up in silence are yours to follow and to keep in order, without being asked. How the city
+looks, where it goes and what it stands for are theirs. Bring them the foundations only when something is theirs to decide, or when they ask; then answer with figures at once. Look at demand on every step, and at `levels` and
+`quarters` after each stage: a district that stays at level 1 tells you what it lacks.
 
 Stay with the player. What takes long goes to a helper in the background, if your harness has subagents, so that you can go on building, watching and answering:
 
@@ -135,6 +142,8 @@ Curved lanes: `scripts/city.py street ROAD X,Z X,Z ... zone=ResidentialLow goes-
 builds road, pipe and zoning in the right order. `goes-on=` (start, end, both, none) is your decision: from where will this street be continued one day? Zoning reaches every free cell within 44 m, so keep greens out of reach.
 
 ## Keeping it healthy
+
+Healthy by the player's own idea of the city. What the brief lists as meant to be so is no trouble: do not repair it, do not report it, and silence its alarm (`scripts/city.py wake ignore=WARNING,...`). What follows is for a city that is to run well.
 
 - Run `scripts/city.py checkup` when you open a city, after each phase, and at least every few game months. A city with no
   warning icons can still be close to several limits; icons appear only when it is too late.

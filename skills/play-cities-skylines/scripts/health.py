@@ -16,7 +16,7 @@ import ear
 
 EVERY = 20              # seconds
 # When to wake the assistant. It chooses this for the city it plays ('city.py wake'); these hold until it has.
-WAKE = {"full": 85, "demand": 70, "many": 3, "fires": 1, "cash": 3000, "without": []}
+WAKE = {"full": 85, "demand": 70, "many": 3, "fires": 1, "cash": 3000, "without": [], "ignore": []}
 WANTED = {"residential": "homes", "commercial": "shops", "workplace": "workplaces"}   # the game's three demand bars, 0 to 100
 GAP = 7                 # percent below 'full' before an alarm is over, so that it does not flap
 
@@ -39,18 +39,20 @@ def choose(folder, words):
             strange = [k for k in new[name] if k not in checkup.PER_HEAD]
             if strange:
                 raise ValueError(f"not known: {', '.join(strange)}. It can leave out {', '.join(checkup.PER_HEAD)}")
+        elif name == "ignore":   # warnings that belong to this city, as the game calls them
+            new[name] = [k for k in value.split(",") if k]
         elif name in WAKE and value.isdecimal():
             new[name] = int(value)
         else:
-            raise ValueError(f"not known: {word}. It takes full=PERCENT demand=BAR many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,...")
+            raise ValueError(f"not known: {word}. It takes full=PERCENT demand=BAR many=BUILDINGS fires=BUILDINGS cash=MONEY without=CAPACITY,... ignore=WARNING,...")
     now = {**chosen(folder), **new}
     (folder / "wake").write_text(json.dumps(now))
-    return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "")
+    return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "") + (f"; never for the warnings {', '.join(now['ignore'])}" if now["ignore"] else "")
 
 
 def troubles(status, warnings, active, stats="", wake=WAKE, facilities=()):
     """What reached the values in 'wake', as {kind: sentence}. 'warnings' is one problems text per building, 'active' holds the kinds that were already reported."""
-    found = {f"facility {number} {problem}": text for (number, problem), text in dict(facilities).items()}   # one is enough: a full landfill or a dry school serves a whole quarter
+    found = {f"facility {number} {problem}": text for (number, problem), text in dict(facilities).items() if problem not in wake["ignore"]}   # one is enough: a full landfill or a dry school serves a whole quarter
     limit = lambda kind: (wake["full"] - (GAP if kind in active else 0)) / 100
     limits = {kind: (int(used), int(capacity)) for kind, used, capacity in re.findall(r"(electricity|water|sewage)(?: used/capacity)?=(\d+)/(\d+)", status)}
     for name, pair in checkup.read_stats(stats)[0].items():
@@ -68,6 +70,8 @@ def troubles(status, warnings, active, stats="", wake=WAKE, facilities=()):
         found["money"] = f"only {money.group(1)} in the bank"
     marks = Counter(p for text in warnings for p in text.split(", ") if p != "None")
     for problem, n in marks.items():
+        if problem in wake["ignore"]:
+            continue
         if n >= wake["fires" if problem == "Fire" else "many"] or problem in ("MajorProblem", "FatalProblem"):   # the game's own marks for what cannot wait
             found["warning " + problem] = f"{n} building(s) report {problem}"
     return found

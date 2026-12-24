@@ -18,6 +18,41 @@ STEPS = ("#cce3fd", "#84b9f3", "#519ced", "#257de0", "#1757ac", "#0e3d7e")   # o
 WIDTH, SIDE = 1500, 380
 
 
+MOST = 1500   # buildings that are asked one by one; in a larger city evenly spread ones stand for the rest
+
+
+def levels(rows, told):
+    """How far what grew on zones has come, by the game's own classes, and what the game says is missing. 'rows' from 'map-people', 'told' {id: its 'inspect' text}."""
+    kinds = defaultdict(list)
+    for row in rows:
+        if row[0] in told:
+            kinds[row[1].split("/")[0]].append((int(row[2]), told[row[0]]))
+    out = []
+    for kind, some in sorted(kinds.items()):
+        count, missing, moods = defaultdict(int), defaultdict(int), []
+        for level, text in some:
+            count[level] += 1
+            mood = re.search(r"happiness=(\d+)", text)
+            if mood:
+                moods.append(int(mood.group(1)))
+            need = text.partition("to improve: ")[2].strip().split("\n")[0].split(". ")[0].rstrip(".")
+            if need:
+                missing[level, need] += 1
+        out.append(f"{kind}: {len(some)} buildings, " + ", ".join(f"level {n}: {count[n]}" for n in sorted(count)) + (f"; happiness {sum(moods) / len(moods):.0f}" if moods else ""))
+        out += [f"  {n} at level {level}: {need}" for (level, need), n in sorted(missing.items(), key=lambda item: -item[1])[:5]]
+    return "\n".join(out) or "nothing has grown on zones there yet"
+
+
+def look_at_levels(area=None):
+    rows = [row for row in city.listing("map-people", area or (-9000, -9000, 9000, 9000)) if row[1].split("/")[0] in city.ZONED]
+    step = -(-len(rows) // MOST) or 1
+    asked, told = rows[::step], {}
+    for i in range(0, len(asked), 80):
+        part = asked[i:i + 80]
+        told.update({row[0]: text for row, (outcome, text) in zip(part, city.send(["inspect " + row[0] for row in part])) if outcome == "ok"})
+    return (f"asked {len(asked)} of {len(rows)} buildings\n" if step > 1 else "") + levels(asked, told)
+
+
 def read_people(rows):
     """[(id, kind, (x, z), {figure: number})] from 'map-people'."""
     out = []

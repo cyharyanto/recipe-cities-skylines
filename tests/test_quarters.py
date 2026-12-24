@@ -42,6 +42,14 @@ class Quarters(unittest.TestCase):
         self.assertEqual(len(quarters.table([], []).splitlines()), 3)
         self.assertRaises(quarters.town.Stopped, quarters.around, [], [])
 
+    def test_levels_tell_how_far_each_kind_has_come_and_what_is_missing(self):
+        rows = [("1", "Industrial/IndustrialGeneric", "1"), ("2", "Industrial/IndustrialGeneric", "1"), ("3", "Residential/ResidentialLow", "3"), ("4", "Residential/ResidentialLow", "2")]
+        told = {"1": "level=1 happiness=90 health=1\nto improve: More services. They help.", "2": "level=1 happiness=70\nto improve: More services. They help.", "3": "level=3 happiness=80\nto improve: "}
+        text = quarters.levels(rows, told)
+        self.assertIn("Industrial: 2 buildings, level 1: 2; happiness 80\n  2 at level 1: More services\n", text)
+        self.assertIn("Residential: 1 buildings, level 3: 1; happiness 80", text)   # a building that did not answer is not counted
+        self.assertIn("nothing has grown", quarters.levels([], {}))
+
 
 if __name__ == "__main__":
     unittest.main()

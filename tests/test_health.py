@@ -46,6 +46,13 @@ class HealthTest(unittest.TestCase):
         with mock.patch.object(city, "send", lambda lines, root=None: [("refused", "unknown command"), ("skipped", ""), ("skipped", "")]):
             self.assertEqual(city.facilities(rows, {}), {})   # an older mod
 
+    def test_what_the_player_wants_so_does_not_wake(self):
+        with tempfile.TemporaryDirectory() as d:
+            health.choose(Path(d), ["ignore=Pollution"])
+            wake = health.chosen(Path(d))
+        self.assertEqual(troubles(ROOM, ["Pollution"] * 9, {}, wake=wake, facilities={("7", "Pollution"): "Clinic reports Pollution"}), {})
+        self.assertIn("warning Water", troubles(ROOM, ["Pollution, Water"] * 3, {}, wake=wake))
+
     def test_a_high_demand_bar_wakes_and_does_not_flap(self):
         bars = "\ndemand residential=24 commercial=50 workplace={}"
         self.assertEqual(list(troubles(ROOM + bars.format(72), [], {})), ["demand workplace"])

@@ -2,6 +2,10 @@
 
 **The objective:** a city can keep growing for decades, and at every size it is stable, pleasant and recognisably itself.
 
+**The default, and the player's to override.** The objective and its outcomes hold unless the city's brief says otherwise, so read that first. If the player wants another kind of city, find out for each outcome that their idea touches: is it
+still wanted here, does it not matter, or is the opposite the point? The others go on holding. An oil city may live on nuisance (3) and still need workers who come and stay (6) and roads that carry the tankers (2). A city that is to fail needs none of the seven, but a
+player who can watch it happen. Keep the craft, how to find out, measure, and build in steps, and point it at their goal.
+
 Seven outcomes make that true. Judge a plan by them, not by whether it copies the habits below. For each outcome this page says what
 must hold, how to tell, and how one experienced player gets there. Their way is an example that works, and its numbers are evidence, not
 targets. If the land, the player or the city asks for another way, take it, as long as the outcome holds.

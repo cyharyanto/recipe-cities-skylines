@@ -29,7 +29,7 @@ If building is locked, they click the button first; the screen has its own quest
 2. **Look**, at the demand bars first: `status`, `problems`, `checkup`, `quarters`, a picture. Did the last step do what you wrote down that it would? If not, find out why before anything new; that is a job for the city doctor.
 3. **Decide on each figure that stands out:** demand, work, traffic, money, services. One line each in the log: the figure and how it moved, and what you do about it, or until when you wait and which value would change your mind.
    A figure that moves the same way in two looks needs an answer, also while it still looks harmless.
-4. **Choose** the next step from all seven outcomes in `growing.md`, not only from the loudest warning. "Nothing yet, let it live" is often right. A larger step is a job for the city planner.
+4. **Choose** the next step from the goal in the charter and all seven outcomes in `growing.md` that the player has not overridden, not only from the loudest warning. "Nothing yet, let it live" is often right. A larger step is a job for the city planner.
 5. **Write down** in the log what you do, why it serves the goal, what you expect and by when, and what the land around it is kept for.
 6. **Build:** save, test, build, look, zone last.
 7. **Let time run** with `settle`, in the background. Write what came of it beside what you expected.
@@ -45,6 +45,7 @@ Each step can be sensible and the whole still drift. So about once a year of the
 - Read the log from the beginning. Are you still going to the goal, or only answering the last problem?
 - Compare with the city of a year ago: ages, work, money, traffic, happiness, the land kept free. What gets slowly worse? What only fills up, such as a landfill or a cemetery, gives no warning until it is
   full: note its figure twice, some weeks apart, and work out when that is.
+- Are the buildings improving? `levels` says how many stand at each level and what holds the rest back.
 - Look for what everything depends on: one avenue, one bridge, one power line.
 - Let a helper look with fresh eyes. Give it the charter and the city, and not your opinion.
 

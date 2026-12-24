@@ -3,8 +3,10 @@
 These rules apply to every agent that plays with this recipe or changes it, in any harness. `CLAUDE.md` links here.
 
 - **To play a city:** follow [`SYSTEM.md`](SYSTEM.md) and the [skill](skills/play-cities-skylines/SKILL.md).
-- **The goal:** a city keeps growing for decades in balance and keeps its own character. Players of large cities find exactly that the hardest: their cities show hardly a warning and still sit close
-  to a limit, grow old, or hang on one bridge. Judge a change by whether it helps with that. The player needs the next safe step and why, not a list of faults.
+- **The goal:** the player gets the city they want, and it is good at being that. What a good city is, they decide: a stable town for all ages, but as well a smoky oil town, a city of towers without a park, one without cars, or one
+  that is meant to fall apart. Write every tool, page and judge so that it serves such a city too: the recipe's good outcomes are the default and hold until the player overrides them, and they are never held against what the player chose.
+- **The default:** a city keeps growing for decades in balance and keeps its own character. Players of large cities find exactly that the hardest: their cities show hardly a warning and still sit close
+  to a limit, grow old, or hang on one bridge. Judge a change by whether it helps the player towards their goal, this one or another. The player needs the next safe step and why, not a list of faults.
 - **To change this repository:** follow this file. For an agent that is playing, this begins only when the player asks for developer mode or agrees to it; most players never need it.
 
 ## Everything here is public

@@ -3,6 +3,8 @@
 Agreed with the player on DATE. Change it only with them, and note why.
 
 - **In their words:**
+- **What makes this city good, in their eyes, and how we see it:**
+- **Meant to be so:** (what would be a fault elsewhere and is wanted here, such as smoke, crime, jams or decay; not repaired, not reported)
 - **Character and look:** (for example fishing village, market town, dense grid)
 - **Size it should reach, and how fast:**
 - **Shape:** (centre, how it spreads, what stays open, where the water and the highway come in)
