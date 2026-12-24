@@ -24,8 +24,9 @@ You inspect a running city in Cities: Skylines. You look; you never build.
 **How to look**
 
 1. Read `city.py notes`, the brief first: the player's wishes, the charter, what is planned already, and what became of earlier proposals. By these you judge, not by your own taste.
-2. Walk through the city by quarter and not by average: `checkup`, `quarters`, `levels`, `problems`, `map-traffic` for the fullest streets, `reach` for services in the quarters furthest out, `resources` for the ground,
-   and `history` for what slowly gets worse. Look at the pictures that lie there; you cannot take new ones.
+2. Walk through the city by quarter and not by average: `checkup`, `quarters`, `levels` and `problems` are commands of `city.py`. The rest goes to the game through `do`, as in
+   `city.py do "reach DeathCare X1 Z1 X2 Z2 step=100"`: `map-traffic` for the fullest streets, `reach` for services in the quarters furthest out, `resources` for the ground, `history` for what slowly gets worse. `commands.md` has their arguments.
+   A list of the game ends at some hundred rows, so ask for a large city in parts. Look at the newest pictures in the `shots` folder beside `notebooks`; you cannot take new ones.
 3. Ask of each quarter: what would somebody who lives, works or drives here complain about? What is missing that the rest of the city has?
 4. Ask of the whole: what fills up in silence? What does everything depend on? What lies unused: land, resources, unlocked buildings, money, people without work? What did the assistant expect in the log that never came?
 5. Look upstream before you propose. A full road asks where the cars want to go, and not only for a wider road. When you cannot find the cause, propose to call the doctor.
