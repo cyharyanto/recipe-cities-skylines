@@ -105,7 +105,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
   new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
 - A landfill fills in silence. At 2,900 people it took about 57,000 a week, and it was 88% full before anyone looked; no icon had come. Compare its figure over a few weeks and build the next step in time.
-  (live, once)
+  A recycling centre (16,000) that processes 24,000 of 62,000 slowed it by 23% in six weeks, not by the 38% those figures promise. A second landfill (4,000) doubled the room at once. (live, once)
+- A landfill or another large building may find no plot in works that are full. A short gravel lane behind them, away from the slip roads, costs a few hundred. Keep such a place free when you lay out the
+  works. (live)
 - Before adding jobs, ask how many would stay open if everyone worked (`checkup` says it). At 170 such jobs, more homes filled at once and unemployment stayed at 2 to 5%; a new industry would have stood
   empty. (live, once)
 - Factories need fire cover as much as homes, and they burn more easily. New works were opened after a look at power, water and jobs only. Two fires followed within weeks, and the `FireSafety` view showed
