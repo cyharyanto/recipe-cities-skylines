@@ -119,6 +119,8 @@ namespace ClaudeBridge
                 case "district": return "Draw the district " + first;
                 case "policy": return "Switch " + (w.Count > 3 ? w[2] + " " + w[3] : "a policy");
                 case "remove-road": return "Remove a road, pipe or line";
+                case "line": return "Draw a transport line";
+                case "remove-line": return "Take a transport line away";
                 case "remove-building": return "Remove a building";
                 case "buy-tile": return "Buy land";
                 case "tax": return "Set the " + first + " tax to " + (w.Count > 2 ? w[2] : "?") + "%";

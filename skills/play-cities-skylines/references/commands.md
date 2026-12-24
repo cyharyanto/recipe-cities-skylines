@@ -22,6 +22,8 @@ Always available:
     overlay Electricity [WindPower] | overlay None                  opens or closes an info view (`city.py overlay` photographs it)
     map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal; one-way roads and highways are listed the way their traffic runs
     test-road ... | test-place ...                      the game's verdict, price and weekly upkeep, without building
+    lines                                               every transport line: stops, vehicles, riders, who waits, and what keeps it from running
+    test-line Bus X Z X Z ...                           where its stops would come to stand, and its upkeep, without making it
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
     ask one|many QUESTION ANSWER ANSWER ...             a question with 2 to 6 answers to click; tabs between them, so use `city.py ask`
@@ -38,6 +40,8 @@ Only while unlocked:
     plant "NAME" X1 Z1 X2 Z2 [spacing=16]               trees, 10 each; an area without width is a neat row
     district "Name" X1 Z1 X2 Z2                         paints a new district
     policy DISTRICT Farming on|off                      district 0 is the whole city
+    line Bus X Z X Z ...                                calls at each point in turn and begins again; also Tram, Trolleybus, Metro, Train, Monorail, Ferry
+    remove-line ID
     remove-road ID | remove-building ID | buy-tile X Z
     take-loan BANK | repay-loan BANK                    BANK is 1 to 3
     tax Residential 9 | budget Electricity 100 | time 0..3 | save

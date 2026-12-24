@@ -155,6 +155,8 @@ namespace ClaudeBridge
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });
             Observe("test-road", delegate(Args a) { return Network(a, true); });
             Observe("test-place", delegate(Args a) { return Place(a, true); });
+            Observe("lines", delegate(Args a) { return s.Transit.Lines(); });
+            Observe("test-line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), true); });
             ObserveMain("look", Look);
             ObserveMain("shot", Shot);
             ObserveMain("overlay", Overlay);
@@ -179,6 +181,8 @@ namespace ClaudeBridge
 
             Change("road", delegate(Args a) { return Network(a, false); });
             Change("place", delegate(Args a) { return Place(a, false); });
+            Change("line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), false); });
+            Change("remove-line", delegate(Args a) { return s.Transit.Remove(a.Id(0, Singleton<TransportManager>.instance.m_lines.m_buffer.Length)); });
             Change("zone", delegate(Args a) { return s.Tools.Zone(a.Choice<ItemClass.Zone>(0), a.Area(1)); });
             Change("upgrade-road", delegate(Args a) { return s.Tools.Upgrade(a.Id(0, Singleton<NetManager>.instance.m_segments.m_buffer.Length), Catalogue.Find(s.Catalogue.Networks, a.Word(1)), a.Agreed("replace")); });
             Change("plant", delegate(Args a) { return s.Land.Plant(Catalogue.Find(s.Catalogue.Trees, a.Word(0)), a.Area(1), a.Option("spacing", 16f)); });

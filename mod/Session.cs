@@ -81,6 +81,7 @@ namespace ClaudeBridge
         public readonly Permission Permission = new Permission();
         public readonly Catalogue Catalogue = new Catalogue();
         public readonly GameTools Tools;
+        public readonly Transit Transit;
         public readonly Land Land;
         public readonly Census Census;
         public readonly Sketch Sketch = Sketch.Open();
@@ -98,6 +99,7 @@ namespace ClaudeBridge
         public Session()
         {
             Tools = new GameTools(Catalogue);
+            Transit = new Transit();
             Land = new Land(Catalogue);
             Census = new Census(Catalogue);
             Chat = new Chat(mailbox);

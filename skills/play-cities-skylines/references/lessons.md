@@ -194,4 +194,8 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 `repay-loan` follows the game's own code and passes the offline tests, but nobody has used it in a live game yet.
 
-Still missing: transit lines, terrain shaping, and finding split networks.
+`line`, `test-line`, `lines` and `remove-line` follow the game's own line tool and compile against it, but no line has been drawn with them in a live game yet. How they work: a bus stops on the
+side of the street where the point lies, so going and coming back need a point on each side. Traffic runs on the side that `status` tells. Buses come from a depot that can reach the line, and a
+new line needs some days before the first one. Look at `lines` afterwards: it names what keeps a line from running.
+
+Still missing: terrain shaping, and finding split networks.

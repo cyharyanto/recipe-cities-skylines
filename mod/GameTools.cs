@@ -30,6 +30,9 @@ namespace ClaudeBridge
         public static readonly MethodInfo Construct = typeof(BuildingTool).GetMethod("CreateBuilding", Any, null, Type.EmptyTypes, null);
         public static readonly MethodInfo Demolish = typeof(BulldozeTool).GetMethod("TryDeleteBuilding", Any, null, new Type[] { typeof(ushort) }, null);
 
+        /// <summary>Where a stop would be: which side of the street, which platform.</summary>
+        public static readonly MethodInfo StopPosition = typeof(TransportTool).GetMethod("GetStopPosition", Any);
+
         /// <summary>One bit per building: those the last tested road or building overlaps. The game removes them when it builds.</summary>
         public static readonly FieldInfo Overlapped = typeof(ToolController).GetField("m_collidingBuildings2", Any);
 

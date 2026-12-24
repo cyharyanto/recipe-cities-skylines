@@ -78,7 +78,7 @@ def require_city(root):
 
 # All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
 LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
-         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "inspect", "milestone"}
+         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "lines", "test-line", "inspect", "milestone"}
 
 
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
