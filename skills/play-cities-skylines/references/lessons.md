@@ -21,6 +21,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Count households, not buildings, and look before you explain. Two stages were planned at 60 homes each. The map showed 34 and 15 buildings, so the assistant told the player that each small house holds one
   family. `inspect` says otherwise: one to five households live in a small house, and the stages had 59 and 30. Estimate a new stage from the households along the streets that already stand. (live)
 
+- Ask `milestone` what a goal will open before you promise it. The player was told that 5,000 people would bring offices; nobody had looked, and in none of 40 saves of that size was there an office zone. (live)
+
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
 - Build everything a quarter needs while time stands still, and zone last. A city begun this way reached 440 people in 19 weeks without a

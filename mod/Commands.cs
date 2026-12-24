@@ -531,9 +531,27 @@ namespace ClaudeBridge
         private string Milestone(Args a)
         {
             MilestoneInfo next = Singleton<UnlockManager>.instance.GetCurrentMilestone();
-            if (next == null) return "every milestone is reached";
-            MilestoneInfo.ProgressInfo p = next.GetLocalizedProgress();
-            return p.m_description + " now=" + Text.N(p.m_current) + " needed=" + Text.N(p.m_max);
+            StringBuilder t = new StringBuilder("every milestone is reached");
+            if (next != null)
+            {
+                MilestoneInfo.ProgressInfo p = next.GetLocalizedProgress();
+                t = new StringBuilder(p.m_description + " now=" + Text.N(p.m_current) + " needed=" + Text.N(p.m_max));
+            }
+            UnlockController waits = Singleton<UnlockManager>.instance.m_properties;
+            StillLocked(t, typeof(ItemClass.Zone), waits.m_ZoneMilestones);
+            StillLocked(t, typeof(UnlockManager.Feature), waits.m_FeatureMilestones);
+            return t.ToString();
+        }
+
+        /// <summary>What cannot be used yet, and what the game waits for. Asked from the game, because scenarios and mods change it.</summary>
+        private static void StillLocked(StringBuilder t, Type kinds, MilestoneInfo[] waits)
+        {
+            foreach (object kind in Enum.GetValues(kinds))
+            {
+                int i = Convert.ToInt32(kind);
+                if (i < 0 || waits == null || i >= waits.Length || (object)waits[i] == null || Singleton<UnlockManager>.instance.Unlocked(waits[i])) continue;
+                t.Append("\nlocked: " + kind + " | " + waits[i].GetLocalizedProgress().m_description);
+            }
         }
 
         /// <summary>

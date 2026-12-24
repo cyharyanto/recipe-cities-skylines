@@ -9,7 +9,7 @@ Always available:
     current X Z [reach=300]                             which way the water near a spot runs
     problems                                            every warning icon: buildings, poles, pipes, roads
     loans                                               each bank's offer, its full cost, and what is owed
-    inspect ID | milestone                              a building's state and what it needs to improve; the next goal
+    inspect ID | milestone                              a building's state and what it needs to improve; the next goal, and what each locked zone and feature waits for
     resources Fertility X1 Z1 X2 Z2 [step=120]          also Forest, Oil, Ore, Pollution, Wind; 0 to 255, wind in percent
     districts | trees [filter]
     map-people X1 Z1 X2 Z2                              for each building: its kind and level, homes lived in, ages, people without work, jobs filled and in all
