@@ -30,6 +30,9 @@ namespace ClaudeBridge
         public static readonly MethodInfo Construct = typeof(BuildingTool).GetMethod("CreateBuilding", Any, null, Type.EmptyTypes, null);
         public static readonly MethodInfo Demolish = typeof(BulldozeTool).GetMethod("TryDeleteBuilding", Any, null, new Type[] { typeof(ushort) }, null);
 
+        /// <summary>Where a stop would be: which side of the street, which platform.</summary>
+        public static readonly MethodInfo StopPosition = typeof(TransportTool).GetMethod("GetStopPosition", Any);
+
         /// <summary>One bit per building: those the last tested road or building overlaps. The game removes them when it builds.</summary>
         public static readonly FieldInfo Overlapped = typeof(ToolController).GetField("m_collidingBuildings2", Any);
 
@@ -50,14 +53,32 @@ namespace ClaudeBridge
         public readonly SortedDictionary<string, NetInfo> Networks = new SortedDictionary<string, NetInfo>(StringComparer.OrdinalIgnoreCase);
         public readonly SortedDictionary<string, BuildingInfo> Buildings = new SortedDictionary<string, BuildingInfo>(StringComparer.OrdinalIgnoreCase);
         public readonly SortedDictionary<string, TreeInfo> Trees = new SortedDictionary<string, TreeInfo>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The kinds of line that a player can draw, by the two rules of the game's build menu. Several kinds can share one type: city buses and the coaches between cities are both "Bus", and no city depot serves a coach.</summary>
+        public readonly List<TransportInfo> Lines = new List<TransportInfo>();
         private readonly Dictionary<PrefabInfo, string> names = new Dictionary<PrefabInfo, string>();
 
-        /// <summary>Whether a network is the bridge, elevated, slope or tunnel form of another one. The road tool picks those by height.</summary>
-        public static bool IsForm(string name)
+        private readonly Dictionary<PrefabInfo, bool> forms = new Dictionary<PrefabInfo, bool>();
+
+        /// <summary>Whether a network is the bridge, elevated, slope, tunnel or connected form of another one. The road tool picks those itself.</summary>
+        public bool IsForm(PrefabInfo p) { return forms.ContainsKey(p); }
+
+        /// <summary>Where a road keeps its other forms. The game links them there for every road, also for one from the Workshop, whatever it is called.</summary>
+        public static List<FieldInfo> FormFields(Type ai)
         {
-            foreach (string word in name.Split(' '))
-                if (word == "Bridge" || word == "Elevated" || word == "Slope" || word == "Tunnel") return true;
-            return false;
+            List<FieldInfo> found = new List<FieldInfo>();
+            foreach (FieldInfo f in ai.GetFields(BindingFlags.Instance | BindingFlags.Public))
+                if (f.FieldType == typeof(NetInfo) && f.DeclaringType != typeof(NetAI)) found.Add(f);   // the base class holds the way back to the road itself
+            return found;
+        }
+
+        private void NoteForms(NetInfo n)
+        {
+            if ((object)n.m_netAI == null) return;
+            foreach (FieldInfo f in FormFields(n.m_netAI.GetType()))
+            {
+                NetInfo form = f.GetValue(n.m_netAI) as NetInfo;
+                if ((object)form != null && (object)form != (object)n) forms[form] = true;
+            }
         }
 
         public Catalogue()
@@ -67,6 +88,7 @@ namespace ClaudeBridge
                 NetInfo n = PrefabCollection<NetInfo>.GetLoaded(i);
                 if (n == null) continue;
                 names[n] = n.name;
+                NoteForms(n);
                 if ((n.m_availableIn & ItemClass.Availability.Game) != 0) Networks[n.name] = n;
             }
             for (uint i = 0; i < PrefabCollection<BuildingInfo>.LoadedCount(); i++)
@@ -83,6 +105,13 @@ namespace ClaudeBridge
                 if (t == null) continue;
                 names[t] = t.name;
                 if ((t.m_availableIn & ItemClass.Availability.Game) != 0) Trees[t.name] = t;
+            }
+            for (uint i = 0; i < PrefabCollection<TransportInfo>.LoadedCount(); i++)
+            {
+                TransportInfo l = PrefabCollection<TransportInfo>.GetLoaded(i);
+                if (l == null) continue;
+                names[l] = l.name;
+                if ((l.m_pathVisibility & ItemClass.Availability.Game) != 0 && l.m_placementStyle == ItemClass.Placement.Manual) Lines.Add(l);
             }
         }
 
@@ -279,6 +308,38 @@ namespace ClaudeBridge
             }
             if (usable == 0) throw new Refusal("no zonable cells there; zoning needs a road alongside");
             return "changed=" + changed + " usable=" + usable;
+        }
+
+        private const float Square = 80f;
+
+        /// <summary>
+        /// How many cells of each zone lie in each square of 80 m. A square belongs to the area that holds its middle, so that a
+        /// city read in parts counts each square once.
+        /// </summary>
+        public void Zoned(Rect area, Action<string> row)
+        {
+            ZoneManager zones = Singleton<ZoneManager>.instance;
+            SortedDictionary<string, int> cells = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            for (int id = 1; id < zones.m_blocks.m_buffer.Length; id++)
+            {
+                ZoneBlock b = zones.m_blocks.m_buffer[id];
+                if ((b.m_flags & ZoneBlock.FLAG_CREATED) == 0 || (b.m_flags & ZoneBlock.FLAG_DELETED) != 0) continue;
+                Vector2 across = new Vector2(Mathf.Cos(b.m_angle), Mathf.Sin(b.m_angle)) * 8f, along = new Vector2(across.y, -across.x);
+                for (int r = 0; r < b.RowCount; r++)
+                    for (int c = 0; c < ZoneBlock.COLUMN_COUNT; c++)
+                    {
+                        ItemClass.Zone zone = b.GetZone(c, r);
+                        if ((b.m_valid & (1UL << ((r << 3) | c))) == 0 || zone == ItemClass.Zone.Unzoned) continue;
+                        Vector2 at = VectorUtils.XZ(b.m_position) + (c - 3.5f) * across + (r - 3.5f) * along;
+                        int x = Mathf.FloorToInt(at.x / Square), z = Mathf.FloorToInt(at.y / Square);
+                        if (!area.Contains(new Vector2((x + 0.5f) * Square, (z + 0.5f) * Square))) continue;
+                        string key = (z + 500) * 1000 + x + 500 + " | " + Text.N((x + 0.5f) * Square) + "," + Text.N((z + 0.5f) * Square) + " | " + zone;
+                        int n;
+                        cells.TryGetValue(key, out n);
+                        cells[key] = n + 1;
+                    }
+            }
+            foreach (KeyValuePair<string, int> k in cells) row(k.Key + " | " + k.Value);
         }
 
         /// <summary>Changes one stretch of road, pipe or line to another type of the same service, as the player's upgrade tool does.</summary>

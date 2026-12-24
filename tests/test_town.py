@@ -1,5 +1,6 @@
 """The whole jobs, against a stand-in for the game that records what it was asked."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -9,6 +10,9 @@ import city
 import town
 
 LANE = [(0, 0), (100, 0), (100, 100), (200, 100)]
+
+
+STREET = "id | name | a | b\n3 | Any Road | 464,334 | 528,447"
 
 
 class TownTest(unittest.TestCase):
@@ -35,36 +39,67 @@ class TownTest(unittest.TestCase):
 
     def test_street_pipes_all_of_the_road_and_zones_in_later_batches(self):
         sent = self.play(lambda line: ("ok", "id | name" if line.startswith("map-") else "changed=3 usable=4"))
-        town.street("Gravel Road", LANE, "ResidentialLow")
+        town.street("Gravel Road", LANE, "ResidentialLow", "none")
         sent[:] = [batch for batch in sent if not batch[0].startswith("map-")]
         kinds = [batch[0].split()[0] + " " + batch[0].split('"')[1] if '"' in batch[0] else batch[0].split()[0] for batch in sent]
         self.assertEqual(kinds[:3], ["test-road Gravel Road", "road Gravel Road", "road Water Pipe"])
         self.assertEqual(set(kinds[3:]), {"zone"})
         self.assertEqual([l.replace("Gravel Road", "Water Pipe") for l in sent[1]], sent[2])
 
-    def cleared(self, roads="", homes=""):
+    def zoned(self, goes_on, homes=""):
+        """What a street 200 m long clears after zoning, and what it says."""
         def answer(line):
-            x = float(line.split()[1]) if line.startswith("map-") else 0
-            if line.startswith("map-roads"):
-                return "ok", "id | name | a | b" + (roads if x > 100 else "")
-            return "ok", "id | name | x,z | problems" + (homes if x > 100 else "") if line.startswith("map-buildings") else "changed=3 usable=4"
+            if line.startswith("map-buildings"):
+                return "ok", "id | name | x,z | problems" + (homes if float(line.split()[1]) > 100 else "")
+            return "ok", "id | name | a | b" if line.startswith("map-roads") else "changed=3 usable=4"
         sent = self.play(answer)
-        town.street("Gravel Road", [(0, 0), (200, 0)], "ResidentialLow")
-        return [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone Unzoned")]
+        said = town.street("Gravel Road", [(0, 0), (200, 0)], "ResidentialLow", goes_on)
+        return [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone Unzoned")], said
 
-    def test_a_street_can_go_on_at_its_open_ends(self):
-        squares = self.cleared(homes="\n8 | Water Pipe Junction | 200,0 | None")
-        self.assertTrue(any(x1 > 180 for x1, *_ in squares) and any(x2 < 20 for _, _, x2, _ in squares))
-        self.assertTrue(all(x2 <= 0 or x1 >= 200 for x1, _, x2, _ in squares), "nothing beside the street itself is cleared")
+    def test_a_street_stays_open_at_the_ends_it_was_said_to_go_on_from_and_only_there(self):
+        for goes_on, west, east in (("start", True, False), ("end", False, True), ("both", True, True), ("none", False, False)):
+            squares, _ = self.zoned(goes_on)
+            self.assertEqual((any(x2 <= 0 for _, _, x2, _ in squares), any(x1 >= 200 for x1, *_ in squares)), (west, east), goes_on)
+            self.assertTrue(all(x2 <= 0 or x1 >= 200 for x1, _, x2, _ in squares), "nothing beside the street itself is cleared")
 
-    def test_zoning_stays_where_the_street_ends_at_another_or_homes_stand(self):
-        for case in ({"roads": "\n7 | Basic Road | 200,0 | 200,90"}, {"homes": "\n8 | L1 2x2 Detached01 | 220,0 | None"}):
-            self.assertTrue(all(x2 <= 0 for _, _, x2, _ in self.cleared(**case)), case)
+    def test_nothing_is_built_until_someone_said_whether_the_street_goes_on(self):
+        for unsaid in (None, "", "perhaps"):
+            sent = self.play(lambda line: ("ok", ""))
+            with self.assertRaisesRegex(town.Stopped, "goes on"):
+                town.street("Gravel Road", LANE, "ResidentialLow", unsaid)
+            self.assertEqual(sent, [])
 
-    def test_a_street_says_when_its_pipe_is_not_joined(self):
-        for pipe, dry in (("", True), ("\n5 | Water Pipe | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
+    def test_what_stands_beyond_an_end_keeps_its_ground_and_is_named(self):
+        squares, said = self.zoned("both", "\n8 | Haus Sonne | 220,0 | None")
+        self.assertTrue(squares and all(x2 <= 0 for _, _, x2, _ in squares))
+        self.assertIn("NOT kept free, because this stands there: Haus Sonne", said)
+
+    def test_the_ground_ahead_of_a_diagonal_lane_is_freed_along_the_lane(self):
+        import math
+        sent = self.play(lambda line: ("ok", {"map-roads": STREET, "map-buildings": "id | name | x,z | problems"}.get(line.split()[0], "")))
+        town.keep((464, 334), (528, 447))
+        squares = [tuple(map(float, b[0].split()[2:])) for b in sent if b[0].startswith("zone")]
+        for ahead in range(4, 45, 2):   # every spot that the longer street would cover
+            k = ahead / math.dist((464, 334), (528, 447))
+            x, z = 528 + 64 * k, 447 + 113 * k
+            self.assertTrue(any(a <= x <= c and b <= z <= d for a, b, c, d in squares), ahead)
+
+    def test_a_point_where_no_street_ends_is_refused_instead_of_freeing_the_wrong_ground(self):
+        sent = self.play(lambda line: ("ok", STREET if line.startswith("map-roads") else "id | name | x,z | problems"))
+        with self.assertRaisesRegex(town.Stopped, "where the street ends now"):
+            town.keep((528, 447), (592, 560))   # where it is to go, not where it ends
+        self.assertFalse([line for batch in sent for line in batch if line.startswith("zone")])
+
+    def test_ground_with_a_building_on_it_is_left_alone(self):
+        sent = self.play(lambda line: ("ok", STREET if line.startswith("map-roads") else "id | name | x,z | problems\n8 | Haus Sonne | 540,470 | None"))
+        with self.assertRaisesRegex(town.Stopped, "Haus Sonne"):
+            town.keep((464, 334), (528, 447))
+        self.assertTrue(all(line.startswith("map-") for batch in sent for line in batch))
+
+    def test_a_street_says_when_its_pipe_is_not_joined_whatever_the_pipe_is_called(self):
+        for pipe, dry in (("", True), ("\n5 | Rohr XL | 0,0 | 0,-90", False), ("\n5 | Basic Road | 0,0 | 0,-90", True)):
             self.play(lambda line: ("ok", "id | name" + pipe) if line.startswith("map-roads") else ("ok", ""))
-            self.assertEqual("touches no other pipe" in town.street("Basic Road", [(0, 0), (90, 0)]), dry, pipe)
+            self.assertEqual("touches no other Rohr XL" in town.street("Basic Road", [(0, 0), (90, 0)], pipe="Rohr XL"), dry, pipe)
 
     def test_street_builds_nothing_when_any_part_is_refused(self):
         sent = self.play(lambda line: ("refused", "SlopeTooSteep") if "bend=100,100" in line else ("ok", ""))
@@ -76,6 +111,25 @@ class TownTest(unittest.TestCase):
         sent = self.play(lambda line: ("ok", "cost=1") if " 5 6" in line or " 7 8" in line else ("refused", "ObjectCollision"))
         town.first('place "Regular Park"', [(1, 2), (5, 6), (7, 8)])
         self.assertEqual([b[0] for b in sent if not b[0].startswith("test-")], ['place "Regular Park" 5 6'])
+
+    def test_every_spot_is_tested_once_whether_or_not_the_mod_stops_at_a_refusal(self):
+        for stops in (True, False):
+            asked, messages = [], []
+            def send(lines, *_, **__):
+                messages.append(lines)
+                out = []
+                for line in lines:
+                    if stops and out and out[-1][0] != "ok":
+                        out.append(("skipped", ""))
+                        continue
+                    asked.append(line)
+                    out.append(("ok", "cost=1") if line.endswith(" 9") or line.endswith(" 5") else ("refused", "no"))
+                return out
+            with mock.patch.object(city, "send", send):
+                got = [(n, outcome) for n, outcome, _ in town.tried([f"test-x {i}" for i in range(20)])]
+            self.assertEqual([n for n, outcome in got if outcome == "ok"], [5, 9])
+            self.assertEqual(asked, [f"test-x {i}" for i in range(20)])
+        self.assertEqual(len(messages), 2)   # the newer mod answers sixteen at a time
 
     def test_sites_are_the_strongest_that_fit_and_nothing_is_built(self):
         wind = "columns x from 0 every 100\nz=100: 10 90 0\nz=0: 50 80 70"
@@ -162,8 +216,8 @@ class LandTest(unittest.TestCase):
         with mock.patch.object(city, "send", send):
             first, second = town.land().splitlines()
         self.assertIn("tile 1 2", first)
-        self.assertIn("3900, 100% gentle land, 0% water", first)
-        self.assertIn("0% gentle land, 25% water", second)
+        self.assertIn("3900, 100% slopes less than 4%, 0% water", first)
+        self.assertIn("0% slopes less than 4%, 25% water", second)
 
     def test_flat_land_gives_no_direction(self):
         with self.assertRaisesRegex(town.Stopped, "flat"):
@@ -191,12 +245,13 @@ class SettleTest(unittest.TestCase):
         r = town.reading(STATUS.format(paused="by-a-game-window", used=1))
         self.assertEqual((r["weekly-balance"], r["money"], r["unemployment%"], r["workplace"], r["paused"]), (-16, 49972, 10, 68, "by-a-game-window"))
 
-    def test_stable_means_people_stopped_streaming_in_and_are_no_less_happy(self):
-        self.assertTrue(town.is_stable([day(0), day(21, 102)]))
-        self.assertFalse(town.is_stable([day(0), day(20, 100)]), "too short to know")
-        self.assertFalse(town.is_stable([day(0), day(21, 120)]), "still filling")
-        self.assertFalse(town.is_stable([day(0), day(21, 100, 60)]), "happiness fell")
-        self.assertTrue(town.is_stable([day(0, 100), day(20, 200), day(41, 202)]), "only the last weeks count")
+    def test_little_moves_when_people_stopped_streaming_in_or_out_and_are_no_less_happy(self):
+        self.assertTrue(town.little_moves([day(0), day(21, 102)]))
+        self.assertFalse(town.little_moves([day(0), day(20, 100)]), "too short to know")
+        self.assertFalse(town.little_moves([day(0), day(21, 120)]), "still filling")
+        self.assertFalse(town.little_moves([day(0), day(21, 80)]), "people leave")
+        self.assertFalse(town.little_moves([day(0), day(21, 100, 60)]), "happiness fell")
+        self.assertTrue(town.little_moves([day(0, 100), day(20, 200), day(41, 202)]), "only the last weeks count")
 
     def test_trouble_is_named_before_anything_else(self):
         seen = [day(0), day(60, 500, paused="by-a-game-window")]
@@ -214,7 +269,11 @@ class SettleTest(unittest.TestCase):
                 raise city.Unreachable("the city was closed")
             return [("ok", left.pop(0)) if line == "status" else ("ok", "") for line in lines]
 
-        for patch in (mock.patch.object(city, "send", send), mock.patch.object(city, "warnings", lambda: []), mock.patch.object(town.time, "sleep")):
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        self.nest = Path(room.name)
+        for patch in (mock.patch.object(city, "send", send), mock.patch.object(city, "warnings", lambda: []), mock.patch.object(town.time, "sleep"),
+                      mock.patch.object(city, "bridge_root", lambda: self.nest), mock.patch.dict("os.environ", CITY_EAR=str(self.nest))):
             patch.start()
             self.addCleanup(patch.stop)
         return sent
@@ -223,7 +282,7 @@ class SettleTest(unittest.TestCase):
         calm, tight = STATUS.format(paused="False", used=100), STATUS.format(paused="False", used=15000)
         sent = self.play([calm, calm, tight])
         self.assertIn("trouble: electricity", town.settle())
-        self.assertEqual(sent[-1], "time 0")
+        self.assertEqual([line for line in sent if line.startswith("time")][-1], "time 0")
         self.play([tight, tight, STATUS.format(paused="by-a-game-window", used=15000)])
         said = town.settle()
         self.assertIn("window", said)
@@ -249,7 +308,7 @@ class SettleTest(unittest.TestCase):
     def test_a_city_that_saves_up_runs_on_until_the_money_is_there(self):
         def rich(n, money):
             return dict(day(n), money=money)
-        self.assertIsNone(town.why_stop([rich(0, 100), rich(28, 200)], [], 8, 0, 300), "stable is not enough")
+        self.assertIsNone(town.why_stop([rich(0, 100), rich(28, 200)], [], 8, 0, 300), "standing still is not enough")
         self.assertIn("300 in the bank", town.why_stop([rich(0, 100), rich(28, 300)], [], 8, 0, 300))
         self.assertIn("trouble", town.why_stop([rich(0, 100), rich(28, 300)], ["blackout"], 8, 0, 300))
 
@@ -260,6 +319,22 @@ class SettleTest(unittest.TestCase):
             with self.subTest(word), mock.patch("sys.stdout"), mock.patch("sys.stderr"):
                 self.assertEqual(city.main(["settle", word]), 1)
                 self.assertFalse([line for line in sent if line.startswith("time")])
+
+    def test_the_players_button_ends_it_before_anything_else(self):
+        calm = STATUS.format(paused="False", used=100)
+        self.play([calm, STATUS.format(paused="False", used=15000).replace("Allowed", "Locked")])
+        self.assertIn("pressed the button", town.settle())
+
+    def test_a_clock_that_may_no_longer_be_paused_is_reported(self):
+        calm = STATUS.format(paused="False", used=100)
+        self.play([calm, calm.replace("Allowed", "Locked")])
+        send = city.send
+        with mock.patch.object(city, "send", lambda lines, *a, **k: [("refused", "locked")] if lines == ["time 0"] else send(lines)):
+            self.assertIn("may still run: ask the player to pause", town.settle())
+
+    def test_a_pause_that_was_not_ours_is_respected(self):
+        self.play([STATUS.format(paused="True", used=100), STATUS.format(paused="False", used=100), STATUS.format(paused="True", used=100)])
+        self.assertIn("someone paused", town.settle())
 
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])

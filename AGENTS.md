@@ -3,13 +3,17 @@
 These rules apply to every agent that plays with this recipe or changes it, in any harness. `CLAUDE.md` links here.
 
 - **To play a city:** follow [`SYSTEM.md`](SYSTEM.md) and the [skill](skills/play-cities-skylines/SKILL.md).
+- **The goal:** the player gets the city they want, and it is good at being that. What a good city is, they decide: a stable town for all ages, but as well a smoky oil town, a city of towers without a park, one without cars, or one
+  that is meant to fall apart. Write every tool, page and judge so that it serves such a city too: the recipe's good outcomes are the default and hold until the player overrides them, and they are never held against what the player chose.
+- **The default:** a city keeps growing for decades in balance and keeps its own character. Players of large cities find exactly that the hardest: their cities show hardly a warning and still sit close
+  to a limit, grow old, or hang on one bridge. Judge a change by whether it helps the player towards their goal, this one or another. The player needs the next safe step and why, not a list of faults.
 - **To change this repository:** follow this file. For an agent that is playing, this begins only when the player asks for developer mode or agrees to it; most players never need it.
 
 ## Everything here is public
 
 Files, commit messages, pull requests, issues and logs are public and permanent.
 
-- A player's own cities stay with them: briefs, proposals, pictures, saves, names. Git ignores `cities/` for that reason. Bring only the generic lesson and made-up examples here. The exception is `docs/images/`: a few screenshots for the README, each looked at for private details and shared with the player's yes.
+- A player's own cities stay with them: briefs, proposals, pictures, saves, names. They live in notebooks beside the game's own files, outside this repository; git ignores `cities/` too, where older ones may lie. Bring only the generic lesson and made-up examples here. The exception is `docs/images/`: a few screenshots for the README, each looked at for private details and shared with the player's yes.
 - The game's files and texts are not ours. Never add them, and never code taken from them. Summarise in our own words.
 - Nobody who uses this recipe has to take the game apart. No script, page or agent here asks for it, does it, or names a program for it; `scripts/check.sh` refuses such a step.
   None changes a file of the game or its engine either, not even a copy, or opens saved cities outside the game: mods
@@ -19,6 +23,7 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
   rules in your own words come here. The game's [user agreement](https://legal.paradoxplaza.com/eula) and your local law come first. It allows making and sharing mods free of charge, so this
   recipe stays free.
 - No personal paths, names, credentials or tokens.
+- What a session learns about this recipe belongs here or in the skill, through a pull request, and not in an assistant's private memory: nobody else can read that.
 - Credit the human author only. No "generated with" lines and no AI co-author trailers.
 
 ## How a change gets in
@@ -43,13 +48,20 @@ Files, commit messages, pull requests, issues and logs are public and permanent.
 
 ## What a change has to respect
 
-1. **Structure before advice.** When a mistake can be made impossible by the mod or caught by a tool, do that. Write a warning in the skill only for the rest. A job done by hand twice becomes a tested command.
-2. **The key stays with the player.** Every command is classed as observing or changing in `mod/Commands.cs`, and a test fails until someone has decided which. Changing commands check the player's permission and the unlocks that the game's own panels check.
-3. **Use the game's own tools and rules** instead of copying them. The private members the mod relies on are listed in `Internals`, so that a game update is noticed when a city loads.
-4. **Keep each thread to its own data.** City data belongs to the simulation thread; the camera, the interface and saving to the main thread.
-5. **Test properties, not activity**: what must hold for the player, every refusal included.
-6. **Say how you know.** Lessons are marked live, code, or with their source. A command counts as working once a live game has answered it.
-7. **Write for every reader.** Plain English first, short sentences, technical detail after. Comments explain why, not what.
+1. **Helpers hold the core of the game; the agent decides what things mean.** A program here may rest only on the game's own framework and core mechanics: what holds in every game, whatever mods, content
+   packs, maps and settings the player has. It reads what the game itself declares or measures, does the sums, and carries out what was decided. Everything else is a judgement, and the agent makes it from
+   the brief, the plan, the pictures and the player: whether a building is a home that fits the quarter, whether a street goes on, whether a figure is worrying in this city, what to build next.
+   - Never read a meaning from a name, a shape or a file format, or from a number that was measured in some cities. If a tool needs such a thing, whoever calls it says it, as in `goes-on=` or `homes=`.
+   - Experience from the unmodded game is worth having. It goes into the skill's texts, with where it comes from, and never into code as a verdict.
+   - The player's permission, the game's own verdict on a building, unlocks and prices are core. They stay in the program and never depend on judgement.
+2. **Structure before advice, for the core.** When a mistake against the game's mechanics can be made impossible by the mod or caught by a tool, do that. A job done by hand twice becomes a tested command. Read the
+   manual and measure instead of guessing. For a judgement, make the tool ask for it instead of making it.
+3. **The key stays with the player.** Every command is classed as observing, showing (it takes the player's screen) or changing in `mod/Commands.cs`, and a test fails until someone has decided which. Showing commands need the player's yes for the screen. Changing commands check the player's permission and the unlocks that the game's own panels check.
+4. **Use the game's own tools and rules** instead of copying them. The private members the mod relies on are listed in `Internals`, so that a game update is noticed when a city loads.
+5. **Keep each thread to its own data.** City data belongs to the simulation thread; the camera, the interface and saving to the main thread.
+6. **Test properties, not activity, and behaviour, not only structure.** The city is a running system of many agents, not a data file: a tool that is right on a still picture can be wrong a week later. Think of what moves between two calls, and try it in a running game. Test what must hold for the player, every refusal included.
+7. **Say how you know.** Lessons are marked live, code, or with their source. A command counts as working once a live game has answered it.
+8. **Write for every reader.** Plain English first, short sentences, technical detail after. Comments explain why, not what.
 
 ## Standards this repository follows
 
@@ -79,7 +91,7 @@ against the game you have. Most useful for this mod:
 | What the assistant can do in the game | `mod/Commands.cs` for the list; `GameTools.cs` building; `Land.cs` districts, trees and resources; `Sketch.cs` and `Picture.cs` showing a plan; `Session.cs` permission and saves |
 | A whole job with its checks | `town.py` in the skill's `scripts/` |
 | The map and proposals | `atlas.py` in the skill's `scripts/` |
-| The check-up of a grown city | `mod/Vitals.cs` reads; `checkup.py` in the skill's `scripts/` judges |
+| The check-up of a grown city | `mod/Vitals.cs` reads; `checkup.py` in the skill's `scripts/` does the sums; the skill's texts say how to judge them |
 | The style of a quarter | `style.py` in the skill's `scripts/` |
 | Warnings while playing | `health.py` in the skill's `scripts/` |
 | How to play | the skill; lessons and the manual summary are in its `references/` |

@@ -27,6 +27,7 @@ namespace ClaudeBridge
         public readonly bool Several;
         private readonly bool[] ticked;
         public bool Open { get; private set; }
+        public Action Answered;   // for a question of the mod itself: what the player's click does
 
         public Question(string text, string[] options, bool several)
         {
@@ -114,6 +115,7 @@ namespace ClaudeBridge
                 return;
             }
             q.Close();
+            if (q.Answered != null) q.Answered();
             Add(Speaker.Player, answer, null);
         }
 
@@ -305,7 +307,7 @@ namespace ClaudeBridge
     /// </summary>
     public class Panel : MonoBehaviour
     {
-        private const float Gap = 8f, Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f, StepRows = 6f, StepRow = 15f, StepsHeight = StepRows * StepRow + Pad;
+        private const float Gap = 8f, Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, ScreenWidth = 150f, Grip = 18f, StepRows = 6f, StepRow = 15f, StepsHeight = StepRows * StepRow + Pad;
         private static readonly Place AtFirst = new Place(10f, 70f, 420f, 300f);
         private readonly Reading reading = new Reading();
         private Place place;
@@ -321,7 +323,7 @@ namespace ClaudeBridge
         private UIPanel strip, stepList, pages;
         private readonly List<Card> cards = new List<Card>();
         private UITextField entry;
-        private UIButton permission, plan, unfold;
+        private UIButton permission, screenBack, plan, unfold;
         private int shownSteps = -1;
         private static readonly Color32 Busy = new Color32(200, 130, 30, 255), Idle = new Color32(60, 120, 80, 255), Away = new Color32(110, 110, 110, 255);
         private int shownVersion = -1;
@@ -429,6 +431,14 @@ namespace ClaudeBridge
 
             permission = Button(body, 0f, 0f, 100f, "");
             permission.eventClick += delegate { PermissionClicked(); };
+            screenBack = Button(body, 0f, 0f, ScreenWidth, "Take my screen back");
+            screenBack.tooltip = "Claude may move the camera, open windows and take pictures. Click to end that. Whether it may build stays as it is.";
+            screenBack.isVisible = false;
+            screenBack.eventClick += delegate
+            {
+                Session s = SessionLoader.Current;
+                if (s != null) s.Permission.TakeScreenBack();
+            };
             note = Label(body, 0f, 0f, 100f);
             note.textScale = 0.7f;
             plan = Button(body, 0f, 0f, PlanWidth, "");
@@ -474,7 +484,8 @@ namespace ClaudeBridge
             bar.relativePosition = new Vector3(wide - Pad - Bar, top);
             entry.size = new Vector2(inner, Row - 4f);
             entry.relativePosition = new Vector3(Pad, y);
-            permission.width = inner;
+            permission.width = inner - (screenBack.isVisible ? ScreenWidth + Pad : 0f);
+            screenBack.relativePosition = new Vector3(wide - Pad - ScreenWidth, y + Row);
             permission.relativePosition = new Vector3(Pad, y + Row);
             note.width = inner - Grip - (plan.isVisible ? PlanWidth + Pad : 0f);
             note.relativePosition = new Vector3(Pad, y + 2 * Row + 6f);
@@ -534,7 +545,7 @@ namespace ClaudeBridge
         {
             Session s = SessionLoader.Current;
             if (s == null) return;
-            if (s.Permission.State == PermissionState.Allowed) s.Permission.Revoke("stopped by you");
+            if (s.Permission.State == PermissionState.Allowed) s.StoppedByPlayer();
             else s.Permission.PlayerAllows(Time.realtimeSinceStartup);
         }
 
@@ -570,9 +581,15 @@ namespace ClaudeBridge
                 Arrange();   // the note beside it takes the room that the button does not need
             }
             plan.text = s.Sketch.Hidden ? "Show plan" : "Hide plan";
+            if (screenBack.isVisible != s.Permission.Screen)
+            {
+                screenBack.isVisible = s.Permission.Screen;
+                Arrange();
+            }
             permission.isEnabled = s.Permission.State != PermissionState.SavingCheckpoint;
-            permission.text = s.Permission.State == PermissionState.Allowed ? "Claude can build. Click to stop"
-                : s.Permission.State == PermissionState.Locked ? "Claude can only look. Click to save and let it build"
+            bool narrow = permission.width < 340f;   // beside the other button, or in a small box
+            permission.text = s.Permission.State == PermissionState.Allowed ? (permission.width < 220f ? "Stop Claude" : "Claude can build. Click to stop")
+                : s.Permission.State == PermissionState.Locked ? (narrow ? "Let Claude build" : "Claude can only look. Click to save and let it build")
                 : "Saving a checkpoint first...";
             if (shownVersion != s.Chat.Version)
             {

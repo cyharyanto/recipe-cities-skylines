@@ -124,7 +124,9 @@ namespace ClaudeBridge
     {
         // Observes commands work while locked. Changes commands need the player's permission.
         private enum Switch { Off, On }
-        private enum Effect { Observes, Changes }
+        private enum Leaf { Open, Next, Previous, Close }
+        // Shows commands take the player's screen, so they need its owner's yes, whether building is allowed or not.
+        private enum Effect { Observes, Shows, Changes }
         private class Entry { public Effect Effect; public bool Main, Prose; public Handler Run; }
 
         private const int MaxRows = 400;   // a reply a reader can still use
@@ -137,30 +139,42 @@ namespace ClaudeBridge
             Observe("status", Status);
             Observe("tiles", Tiles);
             Observe("survey", Survey);
-            Observe("networks", delegate(Args a) { return List(s.Catalogue.Networks, a); });
-            Observe("buildings", delegate(Args a) { return List(s.Catalogue.Buildings, a); });
+            // These lists say what a locked thing waits for, and the game puts that into words only on the main thread.
+            ObserveMain("networks", delegate(Args a) { return List(s.Catalogue.Networks, a); });
+            ObserveMain("buildings", delegate(Args a) { return List(s.Catalogue.Buildings, a); });
             Observe("map-roads", MapNetworks);
             Observe("map-buildings", MapBuildings);
             Observe("problems", Problems);
             Observe("loans", Loans);
             Observe("stats", delegate(Args a) { return Vitals.Now(); });
             Observe("history", delegate(Args a) { return Vitals.History(); });
-            Observe("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
+            ObserveMain("trees", delegate(Args a) { return List(s.Catalogue.Trees, a); });
+            Observe("map-people", delegate(Args a) { return Rows(Census.PeopleHeader, delegate(Action<string> row) { s.Census.People(a.Area(0), row); }); });
+            Observe("map-traffic", delegate(Args a) { return Rows(Census.TrafficHeader, delegate(Action<string> row) { s.Census.Traffic(a.Area(0), (int)a.Option("least", 0f), row); }); });
+            Observe("reach", delegate(Args a) { ImmaterialResourceManager.Resource kind = a.Choice<ImmaterialResourceManager.Resource>(0);
+                return Land.Grid(a.Area(1), a.Option("step", 80f), delegate(UnityEngine.Vector3 p) { return Census.Reach(kind, p); }); });
             Observe("resources", delegate(Args a) { return s.Land.Resources(a.Choice<Land.Resource>(0), a.Area(1), a.Option("step", 120f)); });
             Observe("current", delegate(Args a) { return s.Land.Current(a.Point(0), a.Option("reach", 300f)); });
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });
             Observe("test-road", delegate(Args a) { return Network(a, true); });
             Observe("test-place", delegate(Args a) { return Place(a, true); });
-            ObserveMain("look", Look);
-            ObserveMain("shot", Shot);
-            ObserveMain("overlay", Overlay);
-            ObserveMain("sketch-line", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), false); });
-            ObserveMain("sketch-area", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), true); });
-            ObserveMain("sketch-note", delegate(Args a) { return s.Sketch.AddNote(a.Point(0), a.Word(2)); });
-            ObserveMain("picture", delegate(Args a) { return a.Count == 0 ? s.Picture.Close() : s.Picture.Open(a.Word(0)); });
+            Observe("levers", Levers);
+            ObserveMain("view", delegate(Args a) { CameraController c = ToolsModifierControl.cameraController;
+                return Text.N(c.m_targetPosition.x) + "," + Text.N(c.m_targetPosition.z) + " size=" + Text.N(c.m_targetSize); });
+            Observe("map-zones", delegate(Args a) { return Rows("square | x,z | kind | cells", delegate(Action<string> row) { s.Tools.Zoned(a.Area(0), row); }); });
+            Observe("lines", delegate(Args a) { return s.Transit.Lines(); });
+            Observe("test-line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), true); });
+            Show("look", Look);
+            Show("shot", Shot);
+            Show("overlay", Overlay);
+            Show("sketch-line", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), false); });
+            Show("sketch-area", delegate(Args a) { return s.Sketch.Add(a.Word(0), a.Number(1), a.Points(2), true); });
+            Show("sketch-note", delegate(Args a) { return s.Sketch.AddNote(a.Point(0), a.Word(2)); });
+            Show("picture", delegate(Args a) { return a.Count == 0 ? s.Picture.Close() : s.Picture.Open(a.Word(0)); });
             ObserveMain("sketch-clear", delegate(Args a) { s.Sketch.Clear(); return "cleared"; });
             ObserveMain("inspect", Inspect);
             ObserveMain("milestone", Milestone);
+            Show("milestone-window", MilestoneWindow);
             ObserveMain("say", delegate(Args a)
             {
                 if (a.Raw == "") throw new Refusal("nothing to say");
@@ -170,11 +184,19 @@ namespace ClaudeBridge
             table["say"].Prose = true;
             ObserveMain("ask", delegate(Args a) { s.Chat.ClaudeAsks(Question.Parse(a.Raw)); return "asked"; });
             table["ask"].Prose = true;
+            ObserveMain("ask-screen", delegate(Args a)
+            {
+                if (s.Permission.Screen) return "the player has already said yes";
+                s.Chat.ClaudeAsks(s.Permission.AskForTheScreen());
+                return "asked";
+            });
             ObserveMain("doing", delegate(Args a) { s.Activity.Doing(a.Raw, Time.realtimeSinceStartup); return a.Raw == "" ? "waiting for the player" : "shown"; });
             table["doing"].Prose = true;
 
             Change("road", delegate(Args a) { return Network(a, false); });
             Change("place", delegate(Args a) { return Place(a, false); });
+            Change("line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), false); });
+            Change("remove-line", delegate(Args a) { return s.Transit.Remove(a.Id(0, Singleton<TransportManager>.instance.m_lines.m_buffer.Length)); });
             Change("zone", delegate(Args a) { return s.Tools.Zone(a.Choice<ItemClass.Zone>(0), a.Area(1)); });
             Change("upgrade-road", delegate(Args a) { return s.Tools.Upgrade(a.Id(0, Singleton<NetManager>.instance.m_segments.m_buffer.Length), Catalogue.Find(s.Catalogue.Networks, a.Word(1)), a.Agreed("replace")); });
             Change("plant", delegate(Args a) { return s.Land.Plant(Catalogue.Find(s.Catalogue.Trees, a.Word(0)), a.Area(1), a.Option("spacing", 16f)); });
@@ -194,6 +216,7 @@ namespace ClaudeBridge
 
         private void Observe(string n, Handler h) { Add(n, Effect.Observes, false, h); }
         private void ObserveMain(string n, Handler h) { Add(n, Effect.Observes, true, h); }
+        private void Show(string n, Handler h) { Add(n, Effect.Shows, true, h); }
         private void Change(string n, Handler h) { Add(n, Effect.Changes, false, h); }
         private void ChangeMain(string n, Handler h) { Add(n, Effect.Changes, true, h); }
         private void Add(string n, Effect e, bool main, Handler h) { table[n] = new Entry { Effect = e, Main = main, Run = h }; }
@@ -224,6 +247,8 @@ namespace ClaudeBridge
             }
             if (e.Effect == Effect.Changes && session.Permission.State != PermissionState.Allowed)
                 throw new Refusal("building is locked; the player unlocks it with the button at the top left of the game");
+            if (e.Effect == Effect.Shows && !session.Permission.Screen)
+                throw new Refusal("the screen is the player's; ask once with ask-screen, and go on without it until they say yes");
             return e.Run(new Args(line, e.Prose));
         }
 
@@ -243,10 +268,10 @@ namespace ClaudeBridge
             District d = Singleton<DistrictManager>.instance.m_districts.m_buffer[0];
             ZoneManager z = Singleton<ZoneManager>.instance;
             SimulationManager sim = Singleton<SimulationManager>.instance;
-            return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") +
+            return "city=" + sim.m_metaData.m_CityName + " date=" + sim.m_metaData.m_currentDateTime.ToString("yyyy-MM-dd") + " game=" + sim.m_metaData.m_gameInstanceIdentifier +
                 " paused=" + (sim.ForcedSimulationPaused ? "by-a-game-window" : sim.SimulationPaused.ToString()) + " speed=" + sim.SelectedSimulationSpeed +
                 " drives=" + (sim.m_metaData.m_invertTraffic == SimulationMetaData.MetaBool.True ? "left" : "right") +
-                " building=" + session.Permission.State + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +
+                " building=" + session.Permission.State + " screen=" + (session.Permission.Screen ? "Allowed" : "Locked") + " money=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashAmount) +
                 " weekly-balance=" + GameTools.Money(Singleton<EconomyManager>.instance.LastCashDelta) +
                 "\npopulation=" + d.m_populationData.m_finalCount + " happiness=" + d.m_finalHappiness + " unemployment%=" + d.GetUnemployment() + " crime=" + d.m_finalCrimeRate +
                 "\ndemand residential=" + z.m_residentialDemand + " commercial=" + z.m_commercialDemand + " workplace=" + z.m_workplaceDemand +
@@ -296,7 +321,7 @@ namespace ClaudeBridge
             return t.ToString();
         }
 
-        private static string List<T>(SortedDictionary<string, T> all, Args a) where T : PrefabInfo
+        private string List<T>(SortedDictionary<string, T> all, Args a) where T : PrefabInfo
         {
             string filter = a.Word(0, "").ToLowerInvariant();
             bool buildable = a.Agreed("unlocked");
@@ -305,10 +330,10 @@ namespace ClaudeBridge
                 foreach (KeyValuePair<string, T> e in all)
                 {
                     // Raised and sunken forms of a road carry no milestone of their own, so they look unlocked before the road itself is.
-                    if (buildable && (!Catalogue.Unlocked(e.Value) || Catalogue.IsForm(e.Key))) continue;
+                    if (buildable && (!Catalogue.Unlocked(e.Value) || session.Catalogue.IsForm(e.Value))) continue;
                     string service = e.Value.GetService() + "/" + e.Value.GetSubService();
                     if (e.Key.ToLowerInvariant().Contains(filter) || service.ToLowerInvariant().Contains(filter))
-                        row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked"));
+                        row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked" + WaitsFor(e.Value.GetUnlockMilestone())));
                 }
             });
         }
@@ -417,9 +442,27 @@ namespace ClaudeBridge
             ItemClass.Service s = a.Choice<ItemClass.Service>(0);
             if (ItemClass.GetPublicServiceIndex(s) == -1) throw new Refusal(s + " has no budget");
             int percent = a.Whole(1, 50, 150);
-            Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, false);
-            Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, true);
+            foreach (bool night in new bool[] { false, true })
+            {
+                Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, night);
+                // The player's one slider moves both.
+                if (s == ItemClass.Service.FireDepartment) Singleton<EconomyManager>.instance.SetBudget(ItemClass.Service.Disaster, ItemClass.SubService.None, percent, night);
+            }
             return s + " budget=" + percent + "%";
+        }
+
+        /// <summary>What the player has set for the money of the city: every budget by day and night, every tax.</summary>
+        private string Levers(Args a)
+        {
+            EconomyManager e = Singleton<EconomyManager>.instance;
+            StringBuilder t = new StringBuilder("lever | percent, or day/night");
+            foreach (ItemClass.Service s in Enum.GetValues(typeof(ItemClass.Service)))
+                if (ItemClass.GetPublicServiceIndex(s) != -1) t.Append("\nbudget " + s + " | " + e.GetBudget(s, ItemClass.SubService.None, false) + "/" + e.GetBudget(s, ItemClass.SubService.None, true));
+            foreach (ItemClass.SubService s in Enum.GetValues(typeof(ItemClass.SubService)))
+                if (ItemClass.GetPublicSubServiceIndex(s) != -1) t.Append("\nbudget " + s + " | " + e.GetBudget(ItemClass.Service.PublicTransport, s, false) + "/" + e.GetBudget(ItemClass.Service.PublicTransport, s, true));
+            foreach (ItemClass.SubService s in Enum.GetValues(typeof(ItemClass.SubService)))   // the kind alone decides the rate, so any taxed service will do beside it
+                if (ItemClass.GetPrivateSubServiceIndex(s) != -1) t.Append("\ntax " + s + " | " + e.GetTaxRate(ItemClass.Service.Residential, s, ItemClass.Level.None));
+            return t.ToString();
         }
 
         private static readonly UnlockManager.Feature[] Banks = { UnlockManager.Feature.Loans, UnlockManager.Feature.SecondLoan, UnlockManager.Feature.ThirdLoan };
@@ -461,7 +504,8 @@ namespace ClaudeBridge
             int bank = a.Whole(0, 1, Banks.Length) - 1;
             EconomyManager.Loan running;
             if (!Singleton<EconomyManager>.instance.GetLoan(bank, out running) || running.m_length == 0) throw new Refusal("no loan is running at that bank");
-            if (Singleton<EconomyManager>.instance.LastCashAmount < running.m_amountLeft) throw new Refusal("NotEnoughMoney, owed=" + GameTools.Money(running.m_amountLeft));
+            // Asked as the Loans tab asks: the bank would keep a payment that is too small, and the loan with it. The cash that is shown lags behind the real one.
+            if (Singleton<EconomyManager>.instance.PeekResource(EconomyManager.Resource.LoanAmount, running.m_amountLeft) != running.m_amountLeft) throw new Refusal("NotEnoughMoney, owed=" + GameTools.Money(running.m_amountLeft));
             Steps.Finish(Singleton<EconomyManager>.instance.PayLoanNow(bank), "the loan was not cleared");
             return "repaid=" + GameTools.Money(running.m_amountLeft);
         }
@@ -523,9 +567,51 @@ namespace ClaudeBridge
         private string Milestone(Args a)
         {
             MilestoneInfo next = Singleton<UnlockManager>.instance.GetCurrentMilestone();
-            if (next == null) return "every milestone is reached";
-            MilestoneInfo.ProgressInfo p = next.GetLocalizedProgress();
-            return p.m_description + " now=" + Text.N(p.m_current) + " needed=" + Text.N(p.m_max);
+            StringBuilder t = new StringBuilder("every milestone is reached");
+            if (next != null)
+            {
+                MilestoneInfo.ProgressInfo p = next.GetLocalizedProgress();
+                t = new StringBuilder(p.m_description + " now=" + Text.N(p.m_current) + " needed=" + Text.N(p.m_max));
+            }
+            UnlockController waits = Singleton<UnlockManager>.instance.m_properties;
+            StillLocked(t, typeof(ItemClass.Zone), waits.m_ZoneMilestones);
+            StillLocked(t, typeof(UnlockManager.Feature), waits.m_FeatureMilestones);
+            return t.ToString();
+        }
+
+        private static string WaitsFor(MilestoneInfo m)
+        {
+            return (object)m == null || Singleton<UnlockManager>.instance.Unlocked(m) ? "" : ": " + m.GetLocalizedProgress().m_description;
+        }
+
+        /// <summary>What cannot be used yet, and what the game waits for. Asked from the game, because scenarios and mods change it.</summary>
+        private static void StillLocked(StringBuilder t, Type kinds, MilestoneInfo[] waits)
+        {
+            foreach (object kind in Enum.GetValues(kinds))
+            {
+                int i = Convert.ToInt32(kind);
+                if (i < 0 || waits == null || i >= waits.Length || (object)waits[i] == null || Singleton<UnlockManager>.instance.Unlocked(waits[i])) continue;
+                t.Append("\nlocked: " + kind + " | " + waits[i].GetLocalizedProgress().m_description);
+            }
+        }
+
+        /// <summary>
+        /// The window behind the player's milestone button: opened, leafed through and closed. It changes what is shown, never the city.
+        /// While any window holds the game it refuses, because closing this one also lets time run again.
+        /// </summary>
+        private string MilestoneWindow(Args a)
+        {
+            Leaf leaf = a.Choice<Leaf>(0);
+            UIComponent holding = UIView.GetModalComponent();
+            if (holding != null) throw new Refusal("a window holds the game (" + holding.name + "); see to that one first");
+            UnlockingPanel milestones = ToolsModifierControl.unlockingPanel;
+            if (milestones == null) throw new Refusal("the game has no milestone window here");
+            if (leaf == Leaf.Open) { milestones.Show(); return "open; it starts where it was last left"; }
+            if (!milestones.component.isVisible) throw new Refusal("the milestone window is not open");
+            if (leaf == Leaf.Next) milestones.NextMilestone();
+            else if (leaf == Leaf.Previous) milestones.PreviousMilestone();
+            else { milestones.OnClosed(); return "closed"; }
+            return "turned, unless this was the last one; take a shot to read it";
         }
 
         /// <summary>

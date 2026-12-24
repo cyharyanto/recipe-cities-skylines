@@ -11,9 +11,12 @@
 You describe the city you want, in a chat box inside the game. An AI assistant such as Claude Code looks at the map, proposes a plan, builds it, and keeps the city running while you play. You never have to leave the game.
 
 - **You hold the key.** The assistant can only look until you click a button in the game. Each click first saves your city under a new name. Click again to stop it.
+- **Your screen is yours.** The assistant asks once in each game before it moves the camera, opens a window or takes a picture.
 - **It proposes before it builds.** It draws a plan on your map, asks a few short questions, and starts when you agree.
+- **It is your city.** It aims for a balanced, pleasant city unless you say otherwise. Ask for a smoky oil town or a city that is meant to fail, and it helps you do that well.
 - **It plays by your rules.** Same prices, same limits, same unlocks as you.
 - **It watches the city.** It is warned when power, water or money runs short, or when something catches fire.
+- **It remembers.** Your wishes, the plan and the reasons stay in a notebook beside the game. Open the city next month with a new session, and it knows what you wanted.
 - **It learns.** What goes wrong becomes a lesson or a tool, so the next city starts smarter.
 
 It began with one rural town that grew from empty land to 2,800 people, with farms, a seafront, schools and a balanced budget. The lessons from it, mistakes included, are in [`lessons.md`](skills/play-cities-skylines/references/lessons.md).
@@ -71,18 +74,27 @@ Your assistant may ask for permission to run `skills/play-cities-skylines/script
 
 To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
 
-## Playing and developing
+## Playing, developing, and letting it play
 
-The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
+The assistant plays. It uses the mod and its tools as they are, keeps a notebook for each city, and does not start building tools behind your back. If something is missing, it may propose **developer
 mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
 
-It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
+If you would rather watch, or be away for a while, ask for **autonomous mode**: "go ahead, manage the city for me". The assistant may also offer it as an answer to click. You agree on a goal, how long, and what it must still ask you about, such as loans or
+removing homes. Then it plans, builds and corrects itself, stage after stage, and writes a short message for each. Steer it whenever you like by writing in the box: the city keeps going, and your words shape the next step. The button stops everything at once. A long run uses your plan or credit.
+
+If you would rather build yourself, ask for **watching mode**: "follow along while I play". The assistant then changes nothing. It notes what you build and how the city takes it, speaks up as much or as little as you like, and goes through the
+session with you afterwards. It learns your way of building from it, and plans that way the next time. The recording stays on your computer.
+
+Ask "where do people have no work?" or "show me the traffic", and it draws your city as a map for that one question, in the game.
+
+It can also send helpers that only look at your city: a **city planner** that works out the next stage, a **city doctor** that finds the cause of trouble, and a **city inspector** that walks through the city every few months of the game and proposes improvements by itself, while the assistant stays with you in the game.
 
 ## Safety
 
 - Read the code before you install it, as with any mod. A mod can do whatever the game can do on your computer.
 - Your own saves are never overwritten or deleted. The game's autosave works as usual.
 - Nothing is opened to the network. The mod and the assistant exchange files in the game's data folder.
+- The button also stops the clock, so a city is never left running by an assistant that may no longer touch it.
 - The button limits what comes in through those files. It cannot protect against someone changing the mod itself.
 - The assistant sees what is on the game's screen when it takes a picture.
 

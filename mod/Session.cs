@@ -44,8 +44,32 @@ namespace ClaudeBridge
             else if (now > deadline) Revoke("checkpoint save did not finish, so building stays locked");
         }
 
+        /// <summary>
+        /// Whether the assistant may move the view, open windows and take pictures. Its own yes, apart from building: someone may want the
+        /// one without the other. Given only by a click on <see cref="AskForTheScreen"/>, for this session.
+        /// </summary>
+        public bool Screen { get { return screen; } }
+        private volatile bool screen;
+
+        /// <summary>The words are the mod's, so the player always knows what a yes gives.</summary>
+        public Question AskForTheScreen()
+        {
+            Question q = new Question("May I control the screen in this game? I would move the camera, open the game's views and windows, and take pictures of them. You can take it back at any time with the button in this box.",
+                new string[] { "Yes, you may control the screen", "No, leave my screen to me" }, false);
+            q.Answered = delegate { screen = q.Ticked(0); };
+            return q;
+        }
+
+        /// <summary>The player takes back the screen alone; building stays as it is.</summary>
+        public void TakeScreenBack()
+        {
+            screen = false;
+            Note = "The screen is yours: Claude cannot move the camera, open windows or take pictures.";
+        }
+
         public void Revoke(string why)
         {
+            screen = false;
             state = (int)PermissionState.Locked;
             Note = why;
         }
@@ -81,7 +105,9 @@ namespace ClaudeBridge
         public readonly Permission Permission = new Permission();
         public readonly Catalogue Catalogue = new Catalogue();
         public readonly GameTools Tools;
+        public readonly Transit Transit;
         public readonly Land Land;
+        public readonly Census Census;
         public readonly Sketch Sketch = Sketch.Open();
         public Picture Picture;   // a Unity component, so the loader attaches it
         public readonly Chat Chat;
@@ -97,7 +123,9 @@ namespace ClaudeBridge
         public Session()
         {
             Tools = new GameTools(Catalogue);
+            Transit = new Transit(Catalogue);
             Land = new Land(Catalogue);
+            Census = new Census(Catalogue);
             Chat = new Chat(mailbox);
             commands = new Commands(this);
             mailbox.DiscardOldWork();   // work written for an earlier city must not run in this one
@@ -138,6 +166,13 @@ namespace ClaudeBridge
             simulationBusy = true;
             Batch current = batch;
             Singleton<SimulationManager>.instance.AddAction(delegate { RunSlice(current); });
+        }
+
+        /// <summary>The player's button. It stops the clock as well: from here on the assistant may not even pause, so a clock it had started would run on unwatched.</summary>
+        public void StoppedByPlayer()
+        {
+            Permission.Revoke("stopped by you, and the game is paused");
+            Singleton<SimulationManager>.instance.AddAction(delegate { Singleton<SimulationManager>.instance.SimulationPaused = true; });
         }
 
         private void RunSlice(Batch b)
@@ -194,8 +229,9 @@ namespace ClaudeBridge
         {
             LastOk = ok;
             LastText = text;
+            bool asks = Next.TrimStart().StartsWith("test-", StringComparison.Ordinal);   // a test changes nothing, so nothing behind it can depend on it
             results.Add((ok ? "ok\t" : "refused\t") + text.Replace("\r", "").Replace("\n", "\\n"));
-            if (!ok) stopped = true;
+            if (!ok && !asks) stopped = true;
         }
 
         public string Report()

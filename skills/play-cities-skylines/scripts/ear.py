@@ -145,6 +145,16 @@ def show_work(root):
         (root / "working").touch()
 
 
+def first_words(root):
+    """Who meets a city, perhaps in a session that knows nothing of it, hears first where its notebook is."""
+    import notes
+    try:
+        (_, status), = city.send(["status"], root, timeout=20)
+        return notes.pointer(status, root)
+    except (city.Unreachable, city.OutcomeUnknown):
+        return "[notes] look for the notebook of this city as soon as it answers: city.py notes"
+
+
 def wait(folder, patience=None, root=None):
     """Prints what is new and ends. It starts the listener if none runs."""
     if not alive(folder):
@@ -162,6 +172,8 @@ def wait(folder, patience=None, root=None):
             fresh, known = news(lines, known)
             print("\n".join(fresh), flush=True)
             told.write_text(known)
+            if root and any(line.startswith(STATE + "ready") for line in fresh):
+                print(first_words(root), flush=True)
             if any(line.startswith("[player") for line in fresh):
                 city.doing("Reading your message")
             (folder / "read").write_text(str(position))   # after printing: rather told twice than never

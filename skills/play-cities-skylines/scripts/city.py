@@ -10,22 +10,30 @@
   city.py doing ["text"]               the status line in the game: what you are doing now; without text, that you wait for the player
   city.py say "text"                   answer in the game's chat box
   city.py ask "question" "answer" "answer" ... [many=yes]    ask with answers to click; many=yes lets the player tick several
-  city.py street ROAD X,Z X,Z ... [zone=ResidentialLow]     a smooth lane with its pipe, then zoned on both sides
+  city.py street ROAD X,Z X,Z ... [zone=ResidentialLow goes-on=start|end|both|none] [pipe=NAME]     a smooth lane with its pipe, then zoned on both sides; the ends it goes on from stay free
+  city.py keep X,Z X,Z                 frees the ground ahead of a street that will go on: a point on it, then its end
   city.py map OUT.svg [proposal.json]  draw land, water, soil, forest, wind and roads, with a proposal on top
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
-  city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
-  city.py land                         tiles for sale, with their price, how much is gentle, and how much is water
+  city.py quarters [size=400] [X1 Z1 X2 Z2]    who lives and works in each part of the city, and how full its streets are
+  city.py levels [X1 Z1 X2 Z2]         homes, shops, works and offices by level, how happy they are, and what the game says each needs to improve
+  city.py chart FIGURE [X1 Z1 X2 Z2] [show=yes]    one figure as a map: traffic, people, seniors, open-jobs, without-work ... or what the game
+                                       spreads over the land, such as LandValue or FireDepartment; show=yes opens it in the game
+  city.py notes                        the notebook of the open city: what the player wants, what was decided, what happened last; read it first
+  city.py note ["text" | intent "the player's words" | inspection "what became of it"]    writes into it: a step and why, or a wish that lasts. It stays with the city, for every later session
+  city.py checkup [MORE_PEOPLE]        the figures side by side, and what more people would use; the verdict is yours
+  city.py land                         tiles for sale, with their price, how much slopes less than 4%, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
-  city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until the city is stable, stop at the first new trouble, compare, pause
-  city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
+  city.py settle [WEEKS] [people=N] [bank=N] [knowing=WARNING,...]    let time run until little moves, stop at the first new trouble, compare, pause
+  city.py wake [full=PERCENT] [demand=BAR] [street=PERCENT] [many=BUILDINGS] [fires=BUILDINGS] [cash=MONEY] [without=CAPACITY,...] [ignore=WARNING,...]    what should wake you in this city, and stop 'settle'; without words, what holds now
+  city.py style X Z [reach] [homes=NAME] [streets=NAME] [near=NAME]    what stands in a quarter; then the measurements of what you named
   city.py price plan.txt               test a plan's roads and buildings, and add up their cost; builds nothing
   city.py wire X,Z X,Z ...             a power line through these points, moving poles a little where they do not fit
   city.py first 'place "Regular Park"' X,Z X,Z ...          build at the first spot the game accepts
   city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]     the best spots for it; builds nothing
   city.py grid ROAD X Z COLS ROWS W H  print a street grid as plan lines (no game needed)
 
-A plan stops at its first refusal. Exit codes: 0 all done, 1 something refused,
+A plan stops at its first refusal; only a refused test- lets the rest go on, because it changes nothing. Exit codes: 0 all done, 1 something refused,
 2 the game cannot be reached, 3 the outcome is unknown.
 """
 import glob
@@ -74,7 +82,19 @@ def require_city(root):
 
 # All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
 LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
-         "resources", "districts", "test-road", "test-place", "inspect", "milestone"}
+         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "lines", "test-line", "inspect", "milestone",
+         "levers", "view", "map-zones"}
+# While the player is followed (record.py), they play. The assistant may talk, take a picture of what they see and draw a suggestion on the ground, once they gave it the screen.
+BESIDE = LOOKS | {"say", "ask", "ask-screen", "doing", "shot", "sketch-line", "sketch-area", "sketch-note", "sketch-clear"}
+RECORDING_LIVES = 60   # seconds; the recorder renews its sign every second
+
+
+def recording(root):
+    """Whether someone is being followed now."""
+    try:
+        return time.time() - (root / "recording").stat().st_mtime < RECORDING_LIVES
+    except FileNotFoundError:
+        return False
 
 
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
@@ -84,6 +104,9 @@ def send(lines, root=None, timeout=REPLY_TIMEOUT):
         if barred:
             raise Unreachable(f"you may only look, so nothing was sent: {barred[0]}")
     root = root or bridge_root()
+    barred = [line for line in lines if line.split()[0] not in BESIDE]
+    if barred and recording(root):
+        raise Unreachable(f"the player is playing and you follow along, so nothing was sent: {barred[0]}. If they want you to act, stop first: record.py stop")
     require_city(root)
     name = f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}"
     request, reply = root / "in" / f"{name}.req", root / "out" / f"{name}.res"
@@ -140,18 +163,22 @@ def buildings(root=None):
     return listing("map-buildings", root=root)
 
 
-def listing(command, area=(-4800, -4800, 4800, 4800), root=None):
-    """All rows of map-buildings or map-roads in an area. The mod caps one listing, so a full area is split until all of it fits."""
-    (outcome, text), = send([command + " {:g} {:g} {:g} {:g}".format(*area)], root)
-    if outcome != "ok":
-        raise Unreachable(text)
-    lines = text.splitlines()[1:]
-    if lines and lines[-1].startswith("("):   # "(N more not shown; ...)"
-        x1, z1, x2, z2 = area
-        x, z = (x1 + x2) / 2, (z1 + z2) / 2
-        quarters = (x1, z1, x, z), (x, z1, x2, z), (x1, z, x, z2), (x, z, x2, z2)
-        return sorted({row for q in quarters for row in listing(command, q, root)}, key=lambda row: int(row[0]))
-    return [tuple(line.split(" | ")) for line in lines]
+def listing(command, area=(-4800, -4800, 4800, 4800), root=None, least=None):
+    """All rows of map-buildings, map-roads and the like in an area. The mod caps one listing, so a full area is split until all of it fits, and all parts of one size are asked for together."""
+    rows, areas = set(), [tuple(area)]
+    while areas:
+        smaller = []
+        for (x1, z1, x2, z2), (outcome, text) in zip(areas, send([command + " {:g} {:g} {:g} {:g}".format(*a) + (f" least={least}" if least is not None else "") for a in areas], root)):
+            if outcome != "ok":
+                raise Unreachable(text)
+            lines = text.splitlines()[1:]
+            if lines and lines[-1].startswith("("):   # "(N more not shown; ...)"
+                x, z = (x1 + x2) / 2, (z1 + z2) / 2
+                smaller += [(x1, z1, x, z), (x, z1, x2, z), (x1, z, x, z2), (x, z, x2, z2)]
+            else:
+                rows.update(tuple(line.split(" | ")) for line in lines)
+        areas = smaller
+    return sorted(rows, key=lambda row: int(row[0]))
 
 
 def warnings(root=None):
@@ -162,13 +189,37 @@ def warnings(root=None):
     return [" | ".join(row) for row in buildings(root) if row[3] != "None"]
 
 
+ZONED = ("Residential", "Commercial", "Industrial", "Office")   # the game's own classes for what grows on zones; everything else is placed, and run by the city
+
+
+def facilities(rows, kinds, root=None):
+    """The city's own buildings among some warnings, as {(id, warning): sentence}. A fire has its own alarm. 'kinds' remembers the class of each building between two calls."""
+    found = {}
+    marked = [row.split(" | ") for row in rows if row.startswith("building ")]
+    new = [(row[0].split()[1], *map(float, row[2].split(","))) for row in marked if len(row) == 4 and row[0].split()[1] not in kinds]
+    if new:
+        for (number, _, _), (outcome, text) in zip(new, send(["map-people {:g} {:g} {:g} {:g}".format(x - 1, z - 1, x + 1, z + 1) for _, x, z in new], root)):
+            if outcome == "ok":   # an older mod does not know it
+                kinds[number] = next((r.split(" | ")[1] for r in text.splitlines()[1:] if r.split(" | ")[0] == number), "")
+    for row in marked:
+        number = row[0].split()[1]
+        if len(row) == 4 and kinds.get(number) and kinds[number].split("/")[0] not in ZONED:
+            found.update({(number, p): f"{row[1]} at {row[2]} reports {p}" for p in row[3].split(", ") if p not in ("None", "Fire")})
+    return found
+
+
 def job(verb, rest):
     import town
     point = lambda text: tuple(map(float, text.split(",")))
     try:
         if verb == "street":
-            zone = [w[5:] for w in rest if w.startswith("zone=")]
-            print(town.street(rest[0], [point(w) for w in rest[1:] if not w.startswith("zone=")], *zone))
+            said = {k.replace("-", "_"): v for k, _, v in (w.partition("=") for w in rest[1:] if "=" in w)}
+            strange = said.keys() - {"zone", "goes_on", "pipe"}
+            if strange:
+                raise town.Stopped(f"nothing was built; not known: {', '.join(sorted(strange))}")
+            print(town.street(rest[0], [point(w) for w in rest[1:] if "=" not in w], **said))
+        elif verb == "keep":
+            print(town.keep(point(rest[0]), point(rest[1])))
         elif verb == "map":
             import atlas
             print(atlas.make(rest[0], atlas.load(rest[1]) if len(rest) > 1 else {}))
@@ -184,16 +235,46 @@ def job(verb, rest):
             print(town.wire([point(w) for w in rest]))
         elif verb == "style":
             import style
-            stands = [(n, point(p)) for _, n, p, _ in listing("map-buildings")]
-            print(style.describe(stands, [(n, point(a), point(b)) for _, n, a, b in listing("map-roads")],
-                                 (float(rest[0]), float(rest[1])), float(rest[2]) if len(rest) > 2 else 400))
+            plain, said = [w for w in rest if "=" not in w], {"homes": [], "streets": [], "near": []}
+            for name, _, pattern in (w.partition("=") for w in rest if "=" in w):
+                if name not in said:
+                    raise town.Stopped(f"style does not know '{name}='; it takes homes=, streets= and near=")
+                said[name].append(pattern)
+            where = ([(n, point(p)) for _, n, p, _ in listing("map-buildings")], [(n, point(a), point(b)) for _, n, a, b in listing("map-roads")],
+                     (float(plain[0]), float(plain[1])), float(plain[2]) if len(plain) > 2 else 400)
+            print(style.measure(*where, said["homes"], said["streets"], said["near"]) if any(said.values()) else style.stands(*where))
+        elif verb == "wake":
+            import ear
+            import health
+            try:
+                print(health.choose(ear.nest(), rest))
+            except ValueError as e:
+                raise town.Stopped(str(e))
+        elif verb == "levels":
+            import quarters
+            print(quarters.look_at_levels(tuple(map(float, rest)) or None))
+        elif verb in ("quarters", "chart"):
+            import quarters
+            said = dict(w.split("=", 1) for w in rest if "=" in w)
+            plain = [w for w in rest if "=" not in w]
+            figure = plain.pop(0) if verb == "chart" else None
+            area = tuple(map(float, plain)) or None
+            if verb == "quarters":
+                print(quarters.table(*quarters.look(area), float(said.get("size", 400))))
+            else:
+                import atlas
+                print(atlas.picture_of(lambda path: quarters.picture(figure, path, area), figure, said.get("show") == "yes"))
         elif verb == "checkup":
             import checkup
-            (known, stats), = send(["stats"])
+            (_, status), (known, stats) = send(["status", "stats"])
             if known != "ok":
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
-            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
+            try:
+                streets = listing("map-traffic", (-9000, -9000, 9000, 9000))
+            except Unreachable:   # an older mod
+                streets = ()
+            print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0, status, streets))
         elif verb == "land":
             print(town.land())
         elif verb == "level":
@@ -230,8 +311,8 @@ def ask(question, answers, many=False, root=None):
 
 
 # What the status line in the game says while a job runs. The steps below that line come from the mod itself.
-JOBS = {"settle": "Letting time run until the city is stable", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
-        "checkup": "Checking the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
+JOBS = {"settle": "Letting time run", "keep": "Keeping a street open", "street": "Building a street", "wire": "Laying a power line", "price": "Working out a price",
+        "checkup": "Checking the city", "quarters": "Looking at each quarter", "levels": "Seeing how the buildings improve", "chart": "Drawing a map of the city", "style": "Studying a quarter", "map": "Reading the land", "show": "Drawing a plan", "sites": "Looking for the best spot",
         "land": "Comparing land for sale", "level": "Following the slope", "shot": "Taking a look", "overlay": "Taking a look", "run": "Building", "first": "Looking for a spot"}
 
 
@@ -297,7 +378,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "quarters": 0, "levels": 0, "chart": 1, "notes": 0, "note": 1, "settle": 0, "wake": 0, "keep": 2, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1, "ask": 3, "doing": 0}   # least number of arguments
 
 
 def main(argv):
@@ -308,6 +389,23 @@ def main(argv):
     if verb == "doing":
         doing(" ".join(rest))
         return 0
+    if verb in ("notes", "note"):
+        import notes
+        try:
+            (_, status), = send(["status"])
+            if verb == "notes":
+                import ear, health
+                print(notes.show(status, bridge_root(), health.chosen(ear.nest())["inspect"]))
+            elif os.environ.get("CITY_LOOK_ONLY"):
+                raise Unreachable("you may only look, so nothing was written")
+            else:
+                wants = rest[0] == "intent" and len(rest) > 1
+                seen = rest[0] == "inspection" and len(rest) > 1
+                print(notes.note((notes.INSPECTION if seen else "") + " ".join(rest[1:] if wants or seen else rest), status, bridge_root(), wants))
+            return 0
+        except (Unreachable, OutcomeUnknown) as e:
+            print(f"unreachable: {e}", file=sys.stderr)
+            return 2
     if verb in JOBS:
         doing(JOBS[verb])
     try:
@@ -323,7 +421,7 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "land", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "quarters", "levels", "chart", "settle", "wake", "keep", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
             import ear

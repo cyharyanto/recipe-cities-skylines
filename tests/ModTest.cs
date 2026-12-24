@@ -57,7 +57,17 @@ public static class ModTest
         Is("a current is named after where it goes", Land.Heading(new UnityEngine.Vector2(1f, 1f)) == "runs north-east" && Land.Heading(new UnityEngine.Vector2(-1f, 0.1f)) == "runs west"
             && Land.Heading(new UnityEngine.Vector2(0f, -1f)) == "runs south" && Land.Heading(new UnityEngine.Vector2(1f, -0.1f)) == "runs east");
         Is("still water has no direction", Land.Heading(UnityEngine.Vector2.zero).Contains("stands still"));
-        Is("raised and sunken forms are told from roads", Catalogue.IsForm("Medium Road Tunnel Bus") && Catalogue.IsForm("Gravel Road Bridge") && !Catalogue.IsForm("Medium Road") && !Catalogue.IsForm("Water Pipe"));
+        Is("a road's raised and sunken forms are found where the game links them", Catalogue.FormFields(typeof(RoadAI)).Count >= 4 && Catalogue.FormFields(typeof(TrainTrackAI)).Count >= 4 && Catalogue.FormFields(typeof(PowerLineAI)).Count == 0);
+
+        Batch asks = new Batch("id", new List<string>(new string[] { "test-place A 1 2", "test-road B 1 2 3 4", "place A 1 2", "road B 1 2 3 4" }));
+        asks.Record(false, "no"); asks.Record(false, "no");
+        Is("a refused test lets the next one run", !asks.Finished);
+        asks.Record(false, "no");
+        Is("a refused building stops what follows", asks.Finished && asks.Report().Contains("skipped"));
+
+        Is("a line that is switched off says so first", Transit.State(true, false, false, 0, true).StartsWith("switched off"));
+        Is("park policies are told from the others", Land.ForParks(DistrictPolicies.Policies.MainPark)
+            && !Land.ForParks(DistrictPolicies.Policies.Forest) && !Land.ForParks(DistrictPolicies.Policies.SmokeDetectors));
 
         Place usual = new Place(10f, 70f, 420f, 300f), far = new Place(3000f, 2000f, 900f, 700f);
         Is("the box keeps its place and size", Place.Parse(far.ToString(), usual).Equals(far));
@@ -95,6 +105,9 @@ public static class ModTest
         Is("a long answer gets a second line", Card.Lines(10, 300f) == 1 && Card.Lines(80, 250f) > 1);
         Is("upkeep reads as the game shows it", GameTools.Weekly(20000) == "32" && GameTools.Weekly(200) == "0.32");
 
+        Is("a line names the first thing that keeps it from running", Transit.State(false, true, true, 0, false) == "not closed" && Transit.State(true, true, false, 3, false).StartsWith("no way")
+            && Transit.State(true, false, true, 0, false).StartsWith("finding") && Transit.State(true, false, false, 0, false).Contains("depot") && Transit.State(true, false, false, 2, false) == "running");
+
         Activity act = new Activity();
         Is("with nothing said it waits for the player", act.Line(0f, true) == "Waiting for you.");
         act.Doing("Planning Hill Lane", 100f);
@@ -116,31 +129,51 @@ public static class ModTest
         act.Did("status", true, "", "10:03");
         Is("steps are the commands, newest first, repeats counted, refusals told", act.Steps(6) == "10:02  Build High School: refused, NotEnoughMoney\n10:01  Build Basic Road (2 times)");
         Is("only as many steps as asked for", act.Steps(1) == "10:02  Build High School: refused, NotEnoughMoney");
-        foreach (string verb in new string[] { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" })
+        foreach (string verb in new string[] { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "line", "remove-line", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" })
             Is("'" + verb + "' has words for the player", Activity.Describe(verb) != null);
 
         Is("a one-way road is listed the way its traffic runs", !Commands.RunsBack(NetInfo.Direction.Forward, false) && Commands.RunsBack(NetInfo.Direction.Forward, true)
             && Commands.RunsBack(NetInfo.Direction.Backward, false) && !Commands.RunsBack(NetInfo.Direction.Backward, true));
         Is("a two-way road and a pipe have no way", !Commands.RunsBack(NetInfo.Direction.Both, true) && !Commands.RunsBack(NetInfo.Direction.None, true));
 
+        Is("the city's own buildings declare their places to work", Census.WorkFields(typeof(SchoolAI)).Count == 4 && Census.WorkFields(typeof(PowerPlantAI)).Count == 4 && Census.WorkFields(typeof(ParkAI)).Count == 0);
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);
         Is("time alone never grants permission", p.State == PermissionState.Locked);
 
         Commands c = CommandsWithoutAGame();
-        string[] changing = { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" };
+        string[] changing = { "road", "place", "zone", "upgrade-road", "plant", "district", "policy", "line", "remove-line", "remove-road", "remove-building", "buy-tile", "tax", "budget", "take-loan", "repay-loan", "time", "save", "close-milestone" };
         foreach (string verb in changing)
         {
             string why = Refused(delegate { c.Run(verb); });
             Is("locked: '" + verb + "' is refused", why != null && why.StartsWith("building is locked"));
         }
+        string[] showing = { "look", "shot", "overlay", "sketch-line", "sketch-area", "sketch-note", "picture", "milestone-window" };
+        foreach (string verb in showing)
+        {
+            string why = Refused(delegate { c.Run(verb); });
+            Is("without the player's yes '" + verb + "' leaves the screen alone", why != null && why.StartsWith("the screen is the player's"));
+        }
+        Permission view = new Permission();
+        Question may = view.AskForTheScreen();
+        Is("asking is not a yes", !view.Screen);
+        may.Tick(1); may.Answered();
+        Is("a no is a no", !view.Screen);
+        may = view.AskForTheScreen(); may.Tick(0); may.Answered();
+        Is("only the click on yes gives the screen, and it does not allow building", view.Screen && view.State == PermissionState.Locked);
+        view.Revoke("stopped");
+        may = view.AskForTheScreen(); may.Tick(0); may.Answered(); view.TakeScreenBack();
+        Is("the screen can be taken back alone, also while building is locked, and the box says so", !view.Screen && view.Note.Contains("yours") && view.State == PermissionState.Locked);
+        Is("the button that stops takes the screen back too", !view.Screen);
+
         string known = Refused(delegate { c.Run("nonsense"); });
         foreach (string verb in known.Substring(known.IndexOf("known: ") + 7).Split(new string[] { ", " }, StringSplitOptions.None))
         {
             bool listed = Array.IndexOf(changing, verb) >= 0;
-            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-line", "sketch-area", "sketch-note", "sketch-clear", "picture", "stats", "history", "overlay", "test-road", "test-place", "look", "shot", "say", "ask", "current", "doing" }, verb) >= 0;
-            Is("'" + verb + "' is deliberately classed as changing or observing", listed ^ observer);
+            bool observer = Array.IndexOf(new string[] { "status", "tiles", "survey", "networks", "buildings", "map-roads", "map-buildings", "map-people", "map-traffic", "reach", "problems", "loans", "trees", "resources", "districts", "inspect", "milestone", "sketch-clear", "stats", "history", "test-road", "test-place", "lines", "test-line", "levers", "view", "map-zones", "say", "ask", "ask-screen", "current", "doing" }, verb) >= 0;
+            bool shows = Array.IndexOf(showing, verb) >= 0;
+            Is("'" + verb + "' is deliberately classed as changing, showing or observing", (listed ? 1 : 0) + (observer ? 1 : 0) + (shows ? 1 : 0) == 1);
         }
         Console.WriteLine(failed == 0 ? "all passed" : failed + " failed");
         return failed;

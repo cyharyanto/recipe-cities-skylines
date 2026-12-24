@@ -13,8 +13,48 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   92% gentle land. (live)
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
 
-- Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
-  `street` now leaves the way on free; when you zone by hand, do the same. (live)
+- Know which streets go on before you zone. Homes across the ends of a first quarter closed both ways into the next one within ten weeks. A year later one plain rectangle of homes closed three more
+  streets, and two homes had to go. A tool that freed every open street end was no cure: it missed a street that only the plan knew about, and it cannot tell a quiet dead end from a street that waits
+  for its next part. Decide what each one is for, zone around it, and look again before time runs. (live)
+- Free the ground along the street's own direction, with `keep`. For a lane that ran diagonally, a square drawn by hand missed one small house by half a metre, and the next block had to be entered from
+  another side. (live)
+- Count households, not buildings, and look before you explain. Two stages were planned at 60 homes each. The map showed 34 and 15 buildings, so the assistant told the player that each small house holds one
+  family. `inspect` says otherwise: one to five households live in a small house, and the stages had 59 and 30. Estimate a new stage from the households along the streets that already stand. (live)
+
+- Every map has its own milestones. The game scales the population each one needs by the buildable land of the whole map, meaning flat and
+  dry, counted by distance from the starting tile. It is worked out when the city begins, so buying tiles does not move it. A map with little
+  buildable land reaches its milestones with fewer people, and also has less room to grow. A mod or a scenario can change the targets. (the player's hint, code)
+- "Enough power for 6,200 people" was true at 22 degrees. Ten days later it was 14, and use had jumped from 77 to 91%: about 3 MW for each degree in a town of 4,800. Note use and temperature twice, some degrees apart, and
+  work out the coldest day of the climate (`stats` has it) before new homes open in autumn. (live)
+- Fire budget from 100 to 85%: cover grew weaker by about 27% everywhere, but no street that had cover lost it. Small stations at 400 a week each had eaten the surplus of a town with nine of them. (live, measured on 157 spots)
+- After a new landfill or recycling centre, the landfills first fill faster: 10,000 a day instead of 6,150, because more trucks clear what stood at the buildings. Six weeks later it was 5,300, with a fifth more people. Judge such a
+  change only after the backlog is gone. (live)
+- Open homes, shops and work side by side. Works alone, 600 jobs at once for 220 people without work, stood half empty and pulled happiness from 85 to 79 for four weeks; all three together did not. (live)
+- Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
+- One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
+  outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
+- Say that something works when you saw it work, not when the game accepted it. The player was told that the first bus line ran before any bus had come. (live)
+- Keep a bus line short. A loop of 12.8 km got 22 buses, which all set off together from the depot: the road there went from about 40 to 90% full for some weeks, and after six weeks 29 people a week rode while 1,100 waited. Buses cannot turn in the
+  street, so stops on both sides make them drive round blocks; compare `length` in `lines` with the way on the map. (live)
+- When something that looks right does nothing, read the game's own log (`output_log.txt` in `Cities_Data`) early: it named the wrong kind of line at once, after a long search through causes that were all in order. It also lists the mods that are loaded. (live)
+- A line whose stops wait and that has no vehicle after a week will not get one by waiting. Remove it, because the people at its stops go on waiting. (live)
+- People choose a way by what it costs them in time, so one bus line can be packed while another drives empty. Judge each line by itself, not transport as a whole. (the player)
+- A third way over the highway, beside one crowded gate: after four weeks the gate road read 58, 59 and 63% against 70 before, the road behind it fell by about a third, and the new bridge stayed under 7%. People used the new ramp home and still left by the old gate. (live, one reading before)
+- Car parks suit works better than lawns, and the game counts both as parks. (the player)
+- Dense works fill one road. Five works streets, 80 m apart, with some 160 factories behind a single gate took that road from 55 to 77% within five weeks. Leave room between groups of plots and give works a second way out. (live; the
+  player's advice for every kind of extraction)
+- Read the ground before you plan a quarter. Five stages were drawn and two built on a tile that was a third forest, with oil and farmland on the tiles next to it, and nobody had looked; the player asked. (live)
+- Police cover alone did not lift the works: after four weeks all 83 factories that got it were still level 1, like 75 others that did not. The idea had looked certain on the map. Change one thing, keep a quarter as it is beside it, and let the
+  city say. (live)
+- Ask what holds the levels back; nobody warns you. In a town of 5,500 with happiness 85, 239 of 412 older homes had reached level 3 or 4, but not one of 158 factories had left level 1. The game named the reasons: too few services at
+  the works, which had no police cover at all, higher land value for the older homes, schooling for the new ones. The player had to ask. (live)
+- Saving up is not standing still. While a town of 3,000 saved for its next stage for fifteen weeks, workplace demand rose from 46 to 73 and unemployment from 6 to 13%, because the teenagers of a family quarter finished
+  school together. Every report showed it, and the assistant read only the bank. The player had to say: look at demand first, and let figures lead to actions. (live)
+- A colour in the Traffic view is not a measurement. The assistant called an avenue the next bottleneck because it had turned orange; `quarters` then showed it at most a third full. Read the
+  percentages before you build relief or tell the player. (live)
+- So never carry a milestone's number from one map, guide or old save to another: ask `milestone` in the open city, or leaf through
+  its `milestone-window`, before you promise what a goal will open. The player was told that 5,000 people would bring offices; nobody had looked, and the city itself says 7,500. On 24 maps of old saves, the first save with
+  offices had anything from 7,002 to 89,480 people. That spread mixes the map's scale with when each city was saved, so it predicts nothing for a new one. (live + saves)
 
 ## A new map
 - Water, power and their info views open only after the first road joins the highway. Build that road first, then look at the river and place the rest. (live)
@@ -55,11 +95,15 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   21 to 25 in another city. Count on about 60% of what they give in good wind, compare use with the lowest reading, and add power at about 80% of it.
   Waiting until use passed capacity caused two blackouts. A city of more than about 1,500 people should not depend on wind alone: suggest a second
   source, with what it costs and what it pollutes. (live)
-- Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. Wind may explain part of it. (live)
+- Budget does not scale output evenly: at 80% budget, capacity fell from 13,040 to 7,840. A second city confirmed it: from 95 to 80% budget, power fell by 30% within three days, from 131 to 92 MW. In the
+  same days a cold spell raised use from 54 to 70 MW. So save on power in small steps, and with the coldest weather in mind. (live, twice)
+- A fire budget of 130% instead of 100% carried the cover about 80 m further along the streets, and hardly helped where there was none. A quarter that lies beyond needs its own station. (live, once)
+- The weekly balance answers late. After three new buildings and a budget change it fell from 1,272 to 653, and taking the budget back changed nothing: the buildings had caused it. Change one thing, wait
+  at least a full week of the game, and take the change back once, before you name a cause. (live)
 - `test-place` shows the output a turbine is expected to have at that spot. (live)
 - Cold weather raises power use, because homes without a heating network heat with electricity as soon as it is below 20 C, and more with every
   degree. Use rose 19% in five days in one city, and 29% in four days in another, at 1,200 people, while the wind also fell: five turbines gave 37 MW one week and
-  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` counts the cold. (live + code)
+  31 the next. Judge power by the coldest weather and the weakest wind; `checkup` tells how cold it gets, and you add the margin. (live + code)
 - Short of power and cash? Raising the electricity budget to 120% took capacity from 26,480 to 30,720 within days. It
   raises running costs, so treat it as a bridge to the next turbine. (live)
 
@@ -95,6 +139,16 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
   work, at 1,600 people. Schools teach only the young, so this lasts for years. (code + saves)
 - What helps: a library, which gives young and middle-aged adults a small chance to learn as long as they live near it; good services and parks, which lift the houses; and no
   new shops until people have caught up. An abandoned building can be removed; a simple one grows in its place. (code; the effect of the library is not yet measured)
+- A landfill fills in silence. At 2,900 people it took about 57,000 a week, and it was 88% full before anyone looked; no icon had come. Compare its figure over a few weeks and build the next step in time.
+  A recycling centre (16,000) that processes 24,000 of 62,000 slowed it by 23% in six weeks, not by the 38% those figures promise. A second landfill (4,000) doubled the room at once. (live, once)
+- A landfill or another large building may find no plot in works that are full. A short gravel lane behind them, away from the slip roads, costs a few hundred. Keep such a place free when you lay out the
+  works. (live)
+- Before adding jobs, ask how many would stay open if everyone worked (`checkup` says it). At 170 such jobs, more homes filled at once and unemployment stayed at 2 to 5%; a new industry would have stood
+  empty. (live, once)
+- Factories need fire cover as much as homes, and they burn more easily. New works were opened after a look at power, water and jobs only. Two fires followed within weeks, and the `FireSafety` view showed
+  not one covered street in the whole works, coal plant included. Look at every service view for workplaces too, before they fill up: afterwards there was no free plot left along ten spots. (live, once)
+- Families in small houses do turn an ageing town. 89 households in two portions stopped the fall but not the ageing; after 56 more, births rose from 7 to 12 to 15 a week, and the seniors'
+  share went from 26 to 24 to 25% within five months. So births answer at once and the ages only slowly: judge by births first. (live, one city)
 - A new quarter can lack a service without any warning. One stood for eleven weeks without fire cover, 800 m from the only fire house; the game shows it only in the `FireSafety`
   view. Look at the service views (`FireSafety`, `Health`, `CrimeRate`, `Education`) of each new quarter before its homes are zoned. (live)
 - A helper knows only what it is told. The city doctor advised a second source of power that had stood for weeks, because the brief did not mention it. Write what
@@ -191,4 +245,9 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 `repay-loan` follows the game's own code and passes the offline tests, but nobody has used it in a live game yet.
 
-Still missing: transit lines, terrain shaping, and finding split networks.
+`line`, `test-line`, `lines` and `remove-line`: the first bus line drawn with them stood complete and got no bus in a month, while over 1,300 people waited. The mod had picked the coach line between cities, which counts as "Bus" too and
+which no city depot serves. It now takes only the kinds that a player can draw, and names the kind in its answer. With that, the first city bus came within seconds, and 22 were running after two weeks. Other kinds of line are not tried yet. How they work: a bus stops on the
+side of the street where the point lies, so going and coming back need a point on each side. Traffic runs on the side that `status` tells. Buses come from a depot that can reach the line, and a
+new line needs some days before the first one. Look at `lines` afterwards: it names what keeps a line from running.
+
+Still missing: terrain shaping, and finding split networks.
