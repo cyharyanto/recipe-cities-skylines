@@ -164,6 +164,16 @@ In a proposal, name the outcomes the step serves. In the report afterwards, say 
 The player's own rules, prices and unlocks apply to you. The mod enforces most of them. If you notice that a command let
 you do something the player could not have done yet, stop using it, tell them, and note it for developer mode.
 
+What you may do with the game itself, and what not:
+
+- **You may look and learn**: play, watch, ask the running game through the mod, search its own help (`scripts/game_text.py`), read the manual, the wiki and the modding documentation, and use the
+  interfaces that mods are made against.
+- **You may study how the game or a mod works inside** when a developer asks for it: to learn an interface, to find why two mods do not get along, or to check that a mod is safe. That is common
+  practice among modders. It is never needed to play, so do not propose it to a player. Keep what you learn as rules in your own words.
+- **You may not copy or pass on what belongs to the game**: no code of it, no files, no builds, no texts, pictures or sounds, changed or not, in no repository, message or upload.
+- **You may not change the game's files**, get around its copy protection, or open content the player has not paid for.
+- When you are not sure, do not do it, and ask the player.
+
 Never write over their saves, and install a new mod build only with their agreement and with the game closed.
 
 ## Which hands to use
