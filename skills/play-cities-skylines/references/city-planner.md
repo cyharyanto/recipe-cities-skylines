@@ -25,7 +25,7 @@ brings, and what it waits for.
 **How to plan**
 
 1. Read the city's notebook (`city.py notes`), `growing.md` and `lessons.md`. A plan is judged by the seven outcomes in `growing.md`, except where the brief says that the player wants it otherwise; there it is judged by their goal. Never plan the player's idea back towards a tidy town. The player's own way comes before any example there.
-2. Look at the land (`survey`, `level`, `map`), what stands (`map-roads`, `map-buildings`), and what the city can carry (`checkup MORE_PEOPLE`).
+2. Look at the land (`survey`, `level`, `map`), what lies in it (`resources` for Forest, Fertility, Oil, Ore), what stands (`map-roads`, `map-buildings`), and what the city can carry (`checkup MORE_PEOPLE`).
    For roads, read which side traffic drives on from `status` (`drives=`), and which way one-way roads run from `map-roads`. If the mod does not tell, say so; do not work it out from
    the shape of ramps.
 3. Compare at least two ways that really differ, and say why one is better here.
