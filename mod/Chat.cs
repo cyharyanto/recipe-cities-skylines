@@ -43,6 +43,62 @@ namespace ClaudeBridge
         private static string OneLine(string s) { return s.Replace("\r", " ").Replace("\n", " ").Trim(); }
     }
 
+    /// <summary>Where the player put the box and how large they made it. Kept between cities, and always brought back onto the screen.</summary>
+    public struct Place
+    {
+        public const float MinWidth = 300f, MinHeight = 210f;
+        public float X, Y, Width, Height;
+
+        public Place(float x, float y, float width, float height) { X = x; Y = y; Width = width; Height = height; }
+
+        /// <summary>The screen may be smaller than the one the box was placed on.</summary>
+        public Place Within(float screenWidth, float screenHeight)
+        {
+            float w = Clamp(Width, MinWidth, Math.Max(MinWidth, screenWidth)), h = Clamp(Height, MinHeight, Math.Max(MinHeight, screenHeight));
+            return new Place(Clamp(X, 0f, Math.Max(0f, screenWidth - w)), Clamp(Y, 0f, Math.Max(0f, screenHeight - h)), w, h);
+        }
+
+        public override string ToString() { return Text.N(X) + " " + Text.N(Y) + " " + Text.N(Width) + " " + Text.N(Height); }
+
+        /// <summary>Anything that is not four numbers gives the other place, so a damaged file never costs the player the box.</summary>
+        public static Place Parse(string s, Place otherwise)
+        {
+            string[] w = (s ?? "").Split(new char[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            float[] v = new float[4];
+            if (w.Length != 4) return otherwise;
+            for (int i = 0; i < 4; i++)
+                if (!float.TryParse(w[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v[i]) || float.IsNaN(v[i]) || float.IsInfinity(v[i]))
+                    return otherwise;
+            return new Place(v[0], v[1], v[2], v[3]);
+        }
+
+        private static float Clamp(float v, float low, float high) { return Math.Min(high, Math.Max(low, v)); }
+    }
+
+    /// <summary>
+    /// What the player sees of a text that is longer than its window. It follows the newest line until the player scrolls up, and
+    /// follows again once they are back at the end, so reading something older is never interrupted.
+    /// </summary>
+    public class Reading
+    {
+        private const float Near = 6f;   // pixels; the game rounds positions
+        private float view = -1f, content = -1f;
+        public bool Following { get; private set; }
+        public Reading() { Following = true; }
+
+        /// <summary>Where the text should stand now, given where the player left it.</summary>
+        public float Position(float at, float viewHeight, float contentHeight)
+        {
+            float end = Math.Max(0f, contentHeight - viewHeight);
+            if (viewHeight == view && contentHeight == content) Following = at >= end - Near;   // only the player can have moved it
+            view = viewHeight;
+            content = contentHeight;
+            return Following ? end : Math.Min(at, end);
+        }
+
+        public void ToTheEnd() { Following = true; content = -1f; }
+    }
+
     /// <summary>
     /// The player's side of the bridge, and the only code path that grants permission to build.
     /// It uses the game's own text field: while one has focus, the game itself ignores camera keys
@@ -50,8 +106,18 @@ namespace ClaudeBridge
     /// </summary>
     public class Panel : MonoBehaviour
     {
-        private const float Width = 420f, Height = 300f, Pad = 8f, Row = 28f, Title = 32f;
+        private const float Pad = 8f, Row = 28f, Title = 32f, Bar = 12f, PlanWidth = 92f, Grip = 18f;
+        private static readonly Place AtFirst = new Place(10f, 70f, 420f, 300f);
+        private readonly Reading reading = new Reading();
+        private Place place;
+        private float keepPlaceAt = -1f;
         private UIPanel window, body;
+        private UIDragHandle handle;
+        private UIButton fold;
+        private UIScrollablePanel history;
+        private UIScrollbar bar;
+        private UISlicedSprite track;
+        private UIResizeHandle grip;
         private UILabel title, transcript, note;
         private UITextField entry;
         private UIButton permission, plan;
@@ -64,39 +130,57 @@ namespace ClaudeBridge
             window = (UIPanel)UIView.GetAView().AddUIComponent(typeof(UIPanel));
             window.name = "ClaudeChat";
             window.backgroundSprite = "MenuPanel2";
-            window.size = new Vector2(Width, Height);
-            window.relativePosition = new Vector3(10f, 70f);
+            Vector2 screen = UIView.GetAView().GetScreenResolution();
+            place = Place.Parse(Mailbox.Recall("chat-box"), AtFirst).Within(screen.x, screen.y);
+            window.size = new Vector2(place.Width, place.Height);
+            window.relativePosition = new Vector3(place.X, place.Y);
 
-            UIDragHandle handle = window.AddUIComponent<UIDragHandle>();
-            handle.size = new Vector2(Width - Title, Title);
+            handle = window.AddUIComponent<UIDragHandle>();
             handle.relativePosition = Vector3.zero;
             handle.target = window;
-            title = Label(window, Pad, 9f, Width - Title - Pad);
+            title = Label(window, Pad, 9f, 100f);
 
-            UIButton fold = Button(window, Width - Title, 4f, 24f, "-");
+            fold = Button(window, 0f, 4f, 24f, "-");
             fold.eventClick += delegate
             {
-                body.isVisible = !body.isVisible;
-                window.height = body.isVisible ? Height : Title;
-                fold.text = body.isVisible ? "-" : "+";
+                bool open = !body.isVisible;
+                body.isVisible = grip.isVisible = open;
+                window.minimumSize = open ? new Vector2(Place.MinWidth, Place.MinHeight) : Vector2.zero;
+                window.height = open ? place.Height : Title;
+                fold.text = open ? "-" : "+";
             };
 
             body = window.AddUIComponent<UIPanel>();
-            body.size = new Vector2(Width, Height - Title);
             body.relativePosition = new Vector3(0f, Title);
 
-            UIPanel history = body.AddUIComponent<UIPanel>();
-            history.size = new Vector2(Width - 2 * Pad, Height - Title - 3 * Row - 2 * Pad);
+            history = body.AddUIComponent<UIScrollablePanel>();
             history.relativePosition = new Vector3(Pad, Pad);
             history.clipChildren = true;
-            transcript = Label(history, 0f, 0f, history.width);
+            history.autoLayout = false;
+            history.scrollWheelDirection = UIOrientation.Vertical;
+            history.builtinKeyNavigation = true;   // without it the panel ignores the mouse wheel
+            transcript = Label(history, 0f, 0f, 100f);
             transcript.wordWrap = true;
             transcript.autoHeight = true;
 
-            float y = Height - Title - 3 * Row;
+            bar = body.AddUIComponent<UIScrollbar>();
+            bar.orientation = UIOrientation.Vertical;
+            bar.minValue = 0f;
+            bar.value = 0f;
+            bar.incrementAmount = 60f;
+            bar.autoHide = true;
+            track = bar.AddUIComponent<UISlicedSprite>();
+            track.relativePosition = Vector3.zero;
+            track.spriteName = "ScrollbarTrack";
+            bar.trackObject = track;
+            UISlicedSprite thumb = track.AddUIComponent<UISlicedSprite>();
+            thumb.relativePosition = Vector3.zero;
+            thumb.width = Bar;
+            thumb.spriteName = "ScrollbarThumb";
+            bar.thumbObject = thumb;
+            history.verticalScrollbar = bar;
+
             entry = body.AddUIComponent<UITextField>();
-            entry.size = new Vector2(Width - 2 * Pad, Row - 4f);
-            entry.relativePosition = new Vector3(Pad, y);
             entry.normalBgSprite = "TextFieldPanel";
             entry.hoveredBgSprite = "TextFieldPanelHovered";
             entry.selectionSprite = "EmptySprite";
@@ -113,17 +197,58 @@ namespace ClaudeBridge
             entry.submitOnFocusLost = false;   // clicking away must not send a half-written line
             entry.eventTextSubmitted += delegate { Send(); };
 
-            permission = Button(body, Pad, y + Row, Width - 2 * Pad, "");
+            permission = Button(body, 0f, 0f, 100f, "");
             permission.eventClick += delegate { PermissionClicked(); };
-            const float planWidth = 92f;
-            note = Label(body, Pad, y + 2 * Row + 6f, Width - 3 * Pad - planWidth);
+            note = Label(body, 0f, 0f, 100f);
             note.textScale = 0.7f;
-            plan = Button(body, Width - Pad - planWidth, y + 2 * Row, planWidth, "");
+            plan = Button(body, 0f, 0f, PlanWidth, "");
             plan.eventClick += delegate
             {
                 Session s = SessionLoader.Current;
                 if (s != null) s.Sketch.Hidden = !s.Sketch.Hidden;
             };
+
+            grip = window.AddUIComponent<UIResizeHandle>();   // last, so that it lies above the rest
+            grip.size = new Vector2(Grip, Grip);
+            grip.backgroundSprite = "buttonresize";
+            grip.edges = UIResizeHandle.ResizeEdge.Right | UIResizeHandle.ResizeEdge.Bottom;
+            grip.tooltip = "Drag to resize";
+
+            window.minimumSize = new Vector2(Place.MinWidth, Place.MinHeight);
+            window.maximumSize = screen;
+            window.eventSizeChanged += delegate { Arrange(); Moved(); };
+            window.eventPositionChanged += delegate { Moved(); };
+            Arrange();
+        }
+
+        /// <summary>Gives every part its place for the size the window has now.</summary>
+        private void Arrange()
+        {
+            float wide = window.width, high = window.height;
+            handle.size = new Vector2(wide - Title, Title);
+            title.width = wide - Title - Pad;
+            fold.relativePosition = new Vector3(wide - Title, 4f);
+            if (!body.isVisible) return;
+            float inner = wide - 2 * Pad, y = high - Title - 3 * Row;
+            body.size = new Vector2(wide, high - Title);
+            history.size = new Vector2(inner - Bar - 4f, y - 2 * Pad);
+            transcript.width = history.width;
+            bar.size = track.size = new Vector2(Bar, history.height);
+            bar.relativePosition = new Vector3(wide - Pad - Bar, Pad);
+            entry.size = new Vector2(inner, Row - 4f);
+            entry.relativePosition = new Vector3(Pad, y);
+            permission.width = inner;
+            permission.relativePosition = new Vector3(Pad, y + Row);
+            note.width = inner - PlanWidth - Pad - Grip;
+            note.relativePosition = new Vector3(Pad, y + 2 * Row + 6f);
+            plan.relativePosition = new Vector3(wide - Pad - PlanWidth - Grip, y + 2 * Row);
+            grip.relativePosition = new Vector3(wide - Grip, high - Grip);
+        }
+
+        private void Moved()
+        {
+            place = new Place(window.relativePosition.x, window.relativePosition.y, window.width, body.isVisible ? window.height : place.Height);
+            keepPlaceAt = Time.realtimeSinceStartup + 1f;   // once the player has let go, not at every pixel
         }
 
         private void Send()
@@ -134,6 +259,7 @@ namespace ClaudeBridge
             s.Chat.PlayerSays(entry.text, "looking-at=" + Text.N(c.m_targetPosition.x) + "," + Text.N(c.m_targetPosition.z) +
                 " view-size=" + Text.N(c.m_targetSize) + " building=" + s.Permission.State);
             entry.text = "";
+            reading.ToTheEnd();   // who writes wants to see what they wrote, and the answer
             entry.Focus();
         }
 
@@ -155,6 +281,11 @@ namespace ClaudeBridge
                 nextPresence = Time.realtimeSinceStartup + 2f;
                 claudeListening = Mailbox.ClaudeIsListening();
             }
+            if (keepPlaceAt >= 0f && Time.realtimeSinceStartup >= keepPlaceAt)
+            {
+                keepPlaceAt = -1f;
+                Mailbox.Remember("chat-box", place.ToString());
+            }
             title.text = claudeListening ? "Claude" : "Claude (away: messages wait until it is back)";
             note.text = s.Permission.Note ?? "";
             plan.isVisible = !s.Sketch.Empty;
@@ -168,8 +299,9 @@ namespace ClaudeBridge
                 shownVersion = s.Chat.Version;
                 transcript.text = s.Chat.Transcript;
             }
-            // The newest line stays at the bottom edge; the label's height settles a frame after its text.
-            transcript.relativePosition = new Vector3(0f, Mathf.Min(0f, transcript.parent.height - transcript.height));
+            // Asked every frame, because the label's height settles a frame after its text.
+            float at = history.scrollPosition.y, wanted = reading.Position(at, history.height, transcript.height);
+            if (Mathf.Abs(wanted - at) >= 1f) history.scrollPosition = new Vector2(0f, wanted);
             if (Input.GetKeyDown(KeyCode.Return) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && body.isVisible) entry.Focus();
         }
 

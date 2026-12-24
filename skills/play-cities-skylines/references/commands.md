@@ -46,6 +46,7 @@ Only while unlocked:
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
     city.py settle [WEEKS] [people=N]                               lets time run until the city is stable, stops at new trouble or a milestone,
                                                                     pauses and compares; takes up to two minutes, so run it in the background
+    city.py land                                                    tiles for sale: price, gentle land, water
     city.py level X Z [length]                                      a lane that stays at one height, as points for `street`
     city.py checkup [MORE_PEOPLE]                                   what gives way first, what slipped, what to add before growing
     city.py style X Z [reach]                                       what gives a quarter its character, to continue it in a new one
@@ -56,5 +57,6 @@ Only while unlocked:
     city.py problems                                                every warning in the city, however large it is
     city.py overlay Electricity X Z [size] [tilt]                   photographs an info view and closes it again
     scripts/growth.py [NAME] [OUT.svg]                               how the player grew a city, from their saves; without a name, lists them
+    scripts/ear.py                                                    waits for the player or an alarm, prints it, ends; run it in the background
     scripts/game_text.py WORDS                                        searches the installed game's own help
     ./install.sh                                                    builds, tests, and installs; refuses while the game runs

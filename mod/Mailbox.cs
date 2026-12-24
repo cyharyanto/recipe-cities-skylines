@@ -52,6 +52,19 @@ namespace ClaudeBridge
             }
         }
 
+        /// <summary>Small things the player arranged, kept from one city to the next. Losing one is no reason to disturb the game.</summary>
+        public static void Remember(string what, string value)
+        {
+            try { WriteWhole(Path.Combine(Ensure("kept"), what), value); }
+            catch (Exception e) { Debug.LogWarning("[ClaudeBridge] " + what + " not kept: " + e.Message); }
+        }
+
+        public static string Recall(string what)
+        {
+            try { return File.ReadAllText(Path.Combine(Ensure("kept"), what)); }
+            catch (Exception) { return null; }
+        }
+
         /// <summary>The listener refreshes a file while it runs, so the player can see whether anyone is there.</summary>
         public static bool ClaudeIsListening()
         {

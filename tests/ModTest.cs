@@ -51,6 +51,22 @@ public static class ModTest
         Is("still water has no direction", Land.Heading(UnityEngine.Vector2.zero).Contains("stands still"));
         Is("raised and sunken forms are told from roads", Catalogue.IsForm("Medium Road Tunnel Bus") && Catalogue.IsForm("Gravel Road Bridge") && !Catalogue.IsForm("Medium Road") && !Catalogue.IsForm("Water Pipe"));
 
+        Place usual = new Place(10f, 70f, 420f, 300f), far = new Place(3000f, 2000f, 900f, 700f);
+        Is("the box keeps its place and size", Place.Parse(far.ToString(), usual).Equals(far));
+        Is("a damaged file gives the usual box", Place.Parse("1 2 x 4", usual).Equals(usual) && Place.Parse(null, usual).Equals(usual) && Place.Parse("1 2 NaN 4", usual).Equals(usual));
+        Place back = far.Within(1920f, 1080f);
+        Is("the box comes back onto a smaller screen", back.X + back.Width <= 1920f && back.Y + back.Height <= 1080f && back.Width == 900f);
+        Is("the box never gets too small to use", new Place(0f, 0f, 1f, 1f).Within(1920f, 1080f).Width >= Place.MinWidth);
+
+        Reading r = new Reading();
+        Is("the newest line is shown", r.Position(0f, 100f, 300f) == 200f && r.Position(200f, 100f, 400f) == 300f);
+        Is("a player who scrolls up is left alone when a message comes", r.Position(50f, 100f, 400f) == 50f && !r.Following && r.Position(50f, 100f, 500f) == 50f);
+        Is("back at the end, it follows again", r.Position(400f, 100f, 500f) == 400f && r.Following && r.Position(400f, 100f, 600f) == 500f);
+        r.Position(0f, 100f, 600f);
+        r.ToTheEnd();
+        Is("who writes sees the end again", r.Position(0f, 100f, 600f) == 500f);
+        Is("resizing keeps the newest line in view", r.Position(500f, 250f, 600f) == 350f);
+
         Permission p = new Permission();
         Is("permission starts locked", p.State == PermissionState.Locked);
         p.Tick(0f); p.Tick(1e9f);

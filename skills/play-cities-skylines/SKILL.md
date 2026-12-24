@@ -21,8 +21,9 @@ repository named above.
 
 1. Read `references/lessons.md`, then `references/manual.md`. Both are short. Most lessons were paid for with a blackout or
    a refusal; the manual would have prevented some of them.
-2. Start listening: run `scripts/watch.sh` under the Monitor tool with the longest timeout, and start
-   it again when it expires. Without such a tool, run `timeout 300 scripts/watch.sh` again and again; unread messages wait. Each line is one event:
+2. Start listening: run `scripts/ear.py` in the background. It ends when the player writes or the city needs attention, and so wakes you: read what it
+   printed, start it again at once, then act. The listener behind it lives until the game is shut down, so nothing is lost in between; but while you do
+   not wait, the player gets no answer. If your harness cannot wake you, run `scripts/ear.py 300` again and again. Each line is one event:
    `[player looking-at=x,z view-size=.. building=..] text` is the player; `[game]`, `[bridge]`, `[health]` and
    `[game error]` are not. A `[health]` line comes before a blackout or an empty bank, so act on it first.
    "Here" means `looking-at`.
@@ -48,7 +49,9 @@ you. So talk before the first road, and again before a new phase:
 3. **Ask** two or three short questions about what the map cannot tell: character, final size, money, and what to ask about before
    doing. Give a suggestion with each. Change the drawing with their answers and show it again. If they say "surprise me",
    choose, and tell them what you chose.
-4. **Write** what was agreed into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+4. **Write** what was agreed, and what was built since, into a copy of `assets/city-brief.md`, kept as `cities/NAME.md`. Read it at the start of every session.
+   Keep it current: when a long session is compacted, the brief is what the city's plan survives in. In Claude Code, advise the player to leave auto-compact on (`/config`), or a
+   long evening of play may stop at the context limit.
 5. **Price** the first phase with `scripts/city.py price plan.txt`, say what it costs and when there is money for it, and build when
    they agree. Then clear the sketch. Until then the player can hide and show it with the button in the chat box.
 
@@ -56,7 +59,7 @@ Small requests in a running city ("add a park here") need none of this. Check th
 
 ## The working loop
 
-Work in small rounds. A city is a live system, so a round is finished when the result was observed, not when the
+Work in small rounds. Run everything that takes more than a few seconds in the background, code and tests included, so that you hear the player at once. A city is a live system, so a round is finished when the result was observed, not when the
 commands said ok.
 
 1. **Say** in one or two sentences what you are about to do: `scripts/city.py say "..."`. The box is small.
@@ -95,6 +98,9 @@ builds road, pipe and zoning in the right order. Zoning reaches every free cell 
 - Keep power use below about 80% of the *lowest* capacity you have seen. Wind varies.
 - Keep cash for one emergency (a turbine is 6,000) before spending on looks.
 - Build what the demand bars ask for, the highest first.
+- When good growth waits only for money, suggest a loan, with a plan for it first: what it builds and in which order, what it costs a week and in all, how many
+  new people pay it back, and what happens if they do not come. The player decides.
+- Look at the land for sale early, while it is cheap: `scripts/city.py land`. Room decides what shape is still possible.
 - Once the balance is comfortably positive, bring taxes back to 9%: high taxes keep buildings from improving.
 - When people arrive but have no work, connect and zone workplaces before more homes.
 - After each milestone, look at what opened: rubbish, health and education come first.

@@ -13,6 +13,7 @@
   city.py show proposal.json           both in the game: the map as a picture, and the plan painted on the ground
   city.py sketch proposal.json|clear   paint the same proposal on the ground in the game; it is not built
   city.py checkup [MORE_PEOPLE]        what gives way first, what has slipped, and what to add before the city grows
+  city.py land                         tiles for sale, with their price, how much is gentle, and how much is water
   city.py level X Z [length]           points of a lane that stays at the same height, for 'street'; builds nothing
   city.py settle [WEEKS] [people=N]    let time run until the city is stable, stop at the first new trouble, compare, pause
   city.py style X Z [reach]            what gives a quarter its character: homes, streets, trees, blocks, parks, stations
@@ -94,13 +95,14 @@ def send(lines, root=None, timeout=REPLY_TIMEOUT):
     return [(outcome, text.replace("\\n", "\n")) for outcome, text in results]
 
 
-def listen(root, out=print, rounds=None):
+def listen(root, out=print, rounds=None, attended=lambda: True):
     """Hands on the player's messages in order. A message is deleted only after it was printed."""
     inbox = root / "messages"
     beat = 0
     while rounds is None or rounds > 0:
         if root.exists() and time.time() - beat > 5:
-            (root / "listening").touch()   # shown to the player as "Claude" rather than "Claude (away)"
+            if attended():
+                (root / "listening").touch()   # shown to the player as "Claude" rather than "Claude (away)"
             beat = time.time()
         for message in sorted(inbox.glob("*.msg")):
             try:
@@ -112,6 +114,14 @@ def listen(root, out=print, rounds=None):
         if rounds is not None:
             rounds -= 1
         time.sleep(0.25)
+
+
+def unheard(root):
+    """What the player wrote and nobody has read: still with the game, or already with the listener."""
+    import ear
+    folder = ear.nest()
+    (folder / "attended").touch()   # someone is working on the city, so the chat box need not say "away"
+    return len(list((root / "messages").glob("*.msg"))) + sum(line.startswith("[player") for line in ear.unread(folder)[0])
 
 
 def buildings(root=None):
@@ -173,6 +183,8 @@ def job(verb, rest):
                 raise town.Stopped(stats)
             (known, history), = send(["history"])
             print(checkup.report(stats, history if known == "ok" else "", int(rest[0]) if rest else 0))
+        elif verb == "land":
+            print(town.land())
         elif verb == "level":
             print(town.level(*map(float, rest)))
         elif verb == "settle":
@@ -248,7 +260,7 @@ def shot(x, z, size=800, tilt=60, root=None):
     raise OutcomeUnknown("the screenshot never appeared")
 
 
-VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
+VERBS = {"do": 1, "run": 1, "shot": 2, "overlay": 3, "problems": 0, "grid": 7, "street": 3, "wire": 2, "price": 1, "checkup": 0, "settle": 0, "level": 2, "land": 0, "style": 2, "map": 1, "sketch": 1, "show": 1, "first": 2, "sites": 6, "listen": 0, "say": 1}   # least number of arguments
 
 
 def main(argv):
@@ -269,10 +281,12 @@ def main(argv):
         if verb == "problems":
             print("\n".join(warnings()) or "no warnings anywhere in the city")
             return 0
-        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "style", "map", "sketch", "show"):
+        if verb in ("street", "wire", "first", "sites", "price", "checkup", "settle", "level", "land", "style", "map", "sketch", "show"):
             return job(verb, rest)
         if verb == "listen":
-            listen(bridge_root())
+            import ear
+            behind_ear = "CITY_EAR" in os.environ   # it collects for others, so only they can say whether anyone reads
+            listen(bridge_root(), attended=(lambda: ear.attended(ear.nest())) if behind_ear else (lambda: True))
         if verb == "say":
             (outcome, reply), = say(" ".join(rest))
             print(reply)
@@ -299,6 +313,13 @@ def main(argv):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        code = main(sys.argv[1:])
+        try:
+            waiting = unheard(bridge_root())
+        except Unreachable:
+            waiting = 0
+        if waiting:
+            print(f"{waiting} unread message(s) from the player: run scripts/ear.py", file=sys.stderr)
+        sys.exit(code)
     except KeyboardInterrupt:
         sys.exit(130)

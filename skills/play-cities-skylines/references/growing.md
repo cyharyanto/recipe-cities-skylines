@@ -33,7 +33,7 @@ school within 800 m and a fire house and a police station within 1 km.
 - the roads that lead there still flow;
 - the bank can pay for the whole step, services included, and keep a reserve.
 
-If one fails, that comes first. Tell the player what the next step is waiting for. `settle` lets time run until the city is stable or something
+If one fails, that comes first. Tell the player what the next step is waiting for. If it is only money, a loan can be good leverage: suggest it with its terms and let the player choose. `settle` lets time run until the city is stable or something
 new goes wrong, pauses it, and compares before and after.
 
 **What breaks it:** steps sized by habit, limits noticed when they are reached, and looking only at warning icons.

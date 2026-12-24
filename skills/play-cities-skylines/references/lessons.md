@@ -9,6 +9,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Agree on the shape before the first road. We began after one broad answer, and farms, the seaside and the final size
   only came up when roads already stood. The player asked for a conversation and a plan first. (live)
 - Show and ask inside the game. A map sent to the terminal made the player switch windows, which they had asked to avoid. (live)
+- Buy land early in a new city, the player advises: it makes room, and four neighbouring tiles cost only 3,000 to 3,900 at 1,400 people. They differ a lot: from 12 to
+  92% gentle land. (live)
 - Look past the border. Our land had almost no fertile soil, but the tile next to it was full of it. (live)
 
 - Keep the ends of streets open. Homes zoned across the ends of a first quarter closed both ways into the next one within ten weeks.
@@ -88,6 +90,8 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Lay pipes along every road before zoning it. The first building on an unpiped stretch opens with a water warning. (live)
 - The second milestone here came between 1,073 and 1,130 people and opened the fire house, the police station, a second bank
   and new land. Parks, the cemetery and high school stayed locked. The first fire came within days of it. (live)
+- Compare loans by what they cost a week, not by their size. 60,000 over 260 weeks took 254 a week, and 20,000 over 52 weeks took 404. The player
+  advised suggesting a loan as leverage for faster growth, and planning first what it will build, so that it pays for itself. (live for the offers)
 - Swapping a loan for a bigger one is the player's call. Read the weekly balance again afterwards. (live)
 
 - Farms: paint the district and switch Farming on before zoning Industrial inside it, so that ordinary factories do not come
@@ -136,8 +140,10 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 - The save keeps the history of most statistics, at most 256 values each, coarser as the city ages. (code)
 
 ## Tools around the game
-- Run anything that takes long, above all `settle`, in the background. A command in the foreground holds back the player's messages and
-  the alarms until it ends. The player pointed this out. (live)
+- A listener that a tool runs may end with the tool's time limit. It was then left off while the game was paused, and the player's next message waited an
+  answer. Keep the listener itself alive until the game is shut down (`ear.py`), and let only the waiting come and go. (live)
+- Run whatever takes more than a few seconds in the background: `settle`, but also tests, searches and builds. A command in the foreground holds back
+  the player's messages until it ends. The player had to say so twice. (live)
 - A mouse that rests at the edge of the screen scrolls the view away within a second. `shot` and `overlay` aim again in the moment of the picture;
   a bare `look` followed by `shot` may show another place. (live)
 - The map that `show` opens hides the city in your own pictures too. Close it with `picture` before you take one. (live)
@@ -153,6 +159,7 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
 
 ## Built but not yet tried live
 
-`take-loan` and `repay-loan` follow the game's own code and pass the offline tests, but nobody has used them in a live game yet.
+`repay-loan`, `current`, `unlocked=yes`, and the climate in `checkup` pass the offline tests, but nobody has used them in a live game yet. So does the
+chat box that can be resized and scrolled.
 
 Still missing: transit lines, terrain shaping, and finding split networks.
