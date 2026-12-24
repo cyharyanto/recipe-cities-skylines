@@ -186,6 +186,25 @@ def warnings(root=None):
     return [" | ".join(row) for row in buildings(root) if row[3] != "None"]
 
 
+ZONED = ("Residential", "Commercial", "Industrial", "Office")   # the game's own classes for what grows on zones; everything else is placed, and run by the city
+
+
+def facilities(rows, kinds, root=None):
+    """The city's own buildings among some warnings, as {(id, warning): sentence}. A fire has its own alarm. 'kinds' remembers the class of each building between two calls."""
+    found = {}
+    marked = [row.split(" | ") for row in rows if row.startswith("building ")]
+    new = [(row[0].split()[1], *map(float, row[2].split(","))) for row in marked if len(row) == 4 and row[0].split()[1] not in kinds]
+    if new:
+        for (number, _, _), (outcome, text) in zip(new, send(["map-people {:g} {:g} {:g} {:g}".format(x - 1, z - 1, x + 1, z + 1) for _, x, z in new], root)):
+            if outcome == "ok":   # an older mod does not know it
+                kinds[number] = next((r.split(" | ")[1] for r in text.splitlines()[1:] if r.split(" | ")[0] == number), "")
+    for row in marked:
+        number = row[0].split()[1]
+        if len(row) == 4 and kinds.get(number) and kinds[number].split("/")[0] not in ZONED:
+            found.update({(number, p): f"{row[1]} at {row[2]} reports {p}" for p in row[3].split(", ") if p not in ("None", "Fire")})
+    return found
+
+
 def job(verb, rest):
     import town
     point = lambda text: tuple(map(float, text.split(",")))

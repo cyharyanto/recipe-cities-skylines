@@ -48,9 +48,9 @@ def choose(folder, words):
     return "wakes you when a capacity is {full}% used, a demand bar reaches {demand}, {many} buildings carry the same warning, {fires} burn, or less than {cash} is in the bank".format(**now) + (f"; not for {', '.join(now['without'])}" if now["without"] else "")
 
 
-def troubles(status, warnings, active, stats="", wake=WAKE):
+def troubles(status, warnings, active, stats="", wake=WAKE, facilities=()):
     """What reached the values in 'wake', as {kind: sentence}. 'warnings' is one problems text per building, 'active' holds the kinds that were already reported."""
-    found = {}
+    found = {f"facility {number} {problem}": text for (number, problem), text in dict(facilities).items()}   # one is enough: a full landfill or a dry school serves a whole quarter
     limit = lambda kind: (wake["full"] - (GAP if kind in active else 0)) / 100
     limits = {kind: (int(used), int(capacity)) for kind, used, capacity in re.findall(r"(electricity|water|sewage)(?: used/capacity)?=(\d+)/(\d+)", status)}
     for name, pair in checkup.read_stats(stats)[0].items():
@@ -74,13 +74,16 @@ def troubles(status, warnings, active, stats="", wake=WAKE):
 
 
 def main():
-    active = {}
+    active, kinds, before = {}, {}, {}
     while True:
         try:
             (outcome, status), = city.send(["status"], timeout=30)
             (known, stats), = city.send(["stats"], timeout=30)   # an older mod does not know it
-            marks = [row.rsplit(" | ", 1)[1] for row in city.warnings() if " | " in row]
-            now = troubles(status, marks, active, stats if known == "ok" else "", chosen(ear.nest())) if outcome == "ok" else active
+            rows = city.warnings()
+            marks = [row.rsplit(" | ", 1)[1] for row in rows if " | " in row]
+            here = city.facilities(rows, kinds)
+            lasting, before = {k: v for k, v in here.items() if k in before}, here   # a building that was placed a moment ago is not connected yet
+            now = troubles(status, marks, active, stats if known == "ok" else "", chosen(ear.nest()), lasting) if outcome == "ok" else active
         except (city.Unreachable, city.OutcomeUnknown):
             now = active   # no city, or a long save: watch.sh reports the bridge's own state
         for kind in now.keys() - active.keys():

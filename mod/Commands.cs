@@ -332,7 +332,7 @@ namespace ClaudeBridge
                     if (buildable && (!Catalogue.Unlocked(e.Value) || session.Catalogue.IsForm(e.Value))) continue;
                     string service = e.Value.GetService() + "/" + e.Value.GetSubService();
                     if (e.Key.ToLowerInvariant().Contains(filter) || service.ToLowerInvariant().Contains(filter))
-                        row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked"));
+                        row(e.Key + " | " + service + " | " + GameTools.Money(e.Value.GetConstructionCost()) + " | " + (Catalogue.Unlocked(e.Value) ? "unlocked" : "locked" + WaitsFor(e.Value.GetUnlockMilestone())));
                 }
             });
         }
@@ -571,6 +571,11 @@ namespace ClaudeBridge
             StillLocked(t, typeof(ItemClass.Zone), waits.m_ZoneMilestones);
             StillLocked(t, typeof(UnlockManager.Feature), waits.m_FeatureMilestones);
             return t.ToString();
+        }
+
+        private static string WaitsFor(MilestoneInfo m)
+        {
+            return (object)m == null || Singleton<UnlockManager>.instance.Unlocked(m) ? "" : ": " + m.GetLocalizedProgress().m_description;
         }
 
         /// <summary>What cannot be used yet, and what the game waits for. Asked from the game, because scenarios and mods change it.</summary>

@@ -138,6 +138,8 @@ for the flat parts, let lanes follow the riverbank and the foot of a hill, and g
   an avenue, step down in height towards the small houses, and try one block first. Rezoning removes what stands there; new land, or plots that became empty, cost nobody a home.
 - **A service that is full in one corner only** needs a small building there, not a bigger budget everywhere. One that is half empty everywhere can do with less money: go down in small steps, and look again at its
   coverage and at the coldest or busiest time, because budget changes both how much it can do and, a little, how far it reaches: `lessons.md` has what was measured.
+- **What only stores buys time; what processes solves it.** A landfill and a cemetery fill up for good, so each new one is a loan on the future. Recycling, incineration and cremation take the amount away. Compare what comes
+  in each week with what is processed, build the processing as soon as it is unlocked and paid for, and use storage to bridge until then. An incinerator also gives power.
 - **A budget is a lever for weeks, a building for years.** Raise a budget to bridge a shortage, and build when it lasts. Lower it only where nothing else is about to grow.
 - **Many seniors in one quarter** will leave empty homes there at about the same time. Bring families in before, in small portions, and keep its school.
 

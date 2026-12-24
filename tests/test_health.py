@@ -3,8 +3,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/play-cities-skylines/scripts"))
+import city
 import health
 from health import troubles
 
@@ -33,6 +35,16 @@ class HealthTest(unittest.TestCase):
     def test_a_start_up_outlet_and_debt_are_told_apart(self):
         self.assertEqual(troubles(ROOM.replace("sewage=10/100", "sewage=10/0"), [], {}), {})
         self.assertIn("money", troubles(ROOM.replace("9000", "-200"), [], {}))
+
+    def test_one_facility_of_the_city_in_trouble_is_enough(self):
+        rows = ["building 7 | Landfill Site | 5,5 | LandfillFull", "building 8 | House | 9,9 | Water", "building 9 | School | 1,1 | Fire", "node 3 | Power Line | 0,0 | ElectricityNotConnected"]
+        kinds = {"7": "Garbage/None", "8": "Residential/ResidentialLow", "9": "Education/None"}
+        with mock.patch.object(city, "send", lambda lines, root=None: [("ok", "id | kind\n" + f"{i} | {k}") for i, k in kinds.items()]):
+            found = city.facilities(rows, {})
+        self.assertEqual(list(found), [("7", "LandfillFull")])
+        self.assertIn("Landfill Site", troubles(ROOM, ["LandfillFull"], {}, facilities=found)["facility 7 LandfillFull"])
+        with mock.patch.object(city, "send", lambda lines, root=None: [("refused", "unknown command"), ("skipped", ""), ("skipped", "")]):
+            self.assertEqual(city.facilities(rows, {}), {})   # an older mod
 
     def test_a_high_demand_bar_wakes_and_does_not_flap(self):
         bars = "\ndemand residential=24 commercial=50 workplace={}"

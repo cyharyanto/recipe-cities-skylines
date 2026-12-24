@@ -26,7 +26,6 @@ SHARE = 4              # so many times as long as a look took is left to the gam
 VITALS_EVERY = 60      # seconds between two readings of the vital signs
 GONE_AFTER = 90        # seconds without a city before the recording ends by itself; a long save takes less
 LONGEST = 600          # seconds after which 'wait' tells what happened although the player is still busy
-ZONED = ("Residential", "Commercial", "Industrial", "Office")   # the game's own classes for what grows on zones; everything else is placed
 TABLES = ("tiles", "districts", "lines", "loans")
 LATER = ("levers", "view")   # what an older mod does not know
 
@@ -91,7 +90,7 @@ def compare(was, now):
 
 def grown(event):
     """Whether the game's own class says that a building of this kind comes by itself on a zone. With a mod, a player may place such a building by hand."""
-    return event["what"] == "building" and event.get("kind", "").split("/")[0] in ZONED
+    return event["what"] == "building" and event.get("kind", "").split("/")[0] in city.ZONED
 
 
 def players(event):

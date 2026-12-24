@@ -418,13 +418,18 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
     """
     import ear
     import health
-    wake = health.chosen(ear.nest())
+    wake, kinds, before = health.chosen(ear.nest()), {}, None
+
     def look():
+        nonlocal before
         (outcome, status), (known, stats) = city.send(["status", "stats"])
         if outcome != "ok":
             raise Stopped(status)
-        marks = [row.rsplit(" | ", 1)[1] for row in city.warnings() if " | " in row]
-        troubles = health.troubles(status, marks, {}, stats if known == "ok" else "", wake)
+        rows = city.warnings()
+        marks = [row.rsplit(" | ", 1)[1] for row in rows if " | " in row]
+        here = city.facilities(rows, kinds)
+        lasting, before = {k: v for k, v in here.items() if before is None or k in before}, here   # what stood there at the start is known; later it has to last for two looks
+        troubles = health.troubles(status, marks, {}, stats if known == "ok" else "", wake, lasting)
         if marks.count("Fire") < wake["many"]:
             troubles.pop("warning Fire", None)   # one burning house is work for the fire house, not a reason to stop the city
         return reading(status), troubles

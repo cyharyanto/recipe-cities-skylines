@@ -24,6 +24,9 @@ not yet tried), **saves** (measured in a player's saved cities) or **csbridge** 
 - Every map has its own milestones. The game scales the population each one needs by the buildable land of the whole map, meaning flat and
   dry, counted by distance from the starting tile. It is worked out when the city begins, so buying tiles does not move it. A map with little
   buildable land reaches its milestones with fewer people, and also has less room to grow. A mod or a scenario can change the targets. (the player's hint, code)
+- Landfills alone cannot reduce the waste, the player said, and cemeteries are the same: plan for recycling, an incinerator and a crematorium early. A town of 4,300 made 99,600 a week and processed 24,000. (the player, live)
+- One full landfill is a message to the whole city, and a warning in the terminal is none to the player. The old landfill was full for ten weeks; the assistant had seen it, told the clock to run on, and said so only
+  outside the game, until the player asked. A full landfill takes nothing more, so what counts is the room and the way to the next one. Tell the player in the game what an icon means and what you do about it. (live)
 - Saving up is not standing still. While a town of 3,000 saved for its next stage for fifteen weeks, workplace demand rose from 46 to 73 and unemployment from 6 to 13%, because the teenagers of a family quarter finished
   school together. Every report showed it, and the assistant read only the bank. The player had to say: look at demand first, and let figures lead to actions. (live)
 - A colour in the Traffic view is not a measurement. The assistant called an avenue the next bottleneck because it had turned orange; `quarters` then showed it at most a third full. Read the
