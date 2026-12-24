@@ -136,6 +136,9 @@ for the flat parts, let lanes follow the riverbank and the foot of a hill, and g
 - **A budget is a lever for weeks, a building for years.** Raise a budget to bridge a shortage, and build when it lasts. Lower it only where nothing else is about to grow.
 - **Many seniors in one quarter** will leave empty homes there at about the same time. Bring families in before, in small portions, and keep its school.
 
+- **Transit** needs riders before it needs vehicles. In that one player's cities none of the 56 saves below 9,000 people had a line; of 46 between 9,000 and 20,000, ten had; of 94 above, nearly all. The room
+  for it was kept from the start. A line in a small town can still be right where one street carries everything, or because the player would like to see it run: say what it costs a week, and look at its riders.
+
 Change one thing at a time where you can, write down what you expect, and draw the same chart again afterwards.
 
 ## One mechanism that serves all seven: releasing land in stages
