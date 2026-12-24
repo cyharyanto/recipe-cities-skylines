@@ -50,7 +50,7 @@ Only while unlocked:
                                                                     "main-roads": ["NAME*"] in the proposal draws those thicker
     city.py show proposal.json                                      opens the map in the game and paints the plan on the ground
     city.py sketch proposal.json | clear                            the same proposal painted on the ground in the game
-    city.py settle [WEEKS] [people=N] [bank=N]                      lets time run until little moves, stops at new trouble, a milestone, a message from the player or their button,
+    city.py settle [WEEKS] [people=N] [bank=N]                      lets time run until little moves, stops at new trouble, a milestone, or when the player presses their button or pauses the game,
                                                                     pauses and compares; takes up to two minutes, so run it in the background;
                                                                     knowing=NoEducatedWorkers runs on through a warning whose cause is being treated;
                                                                     bank=30000 saves up for the next step

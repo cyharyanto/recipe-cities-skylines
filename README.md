@@ -76,8 +76,8 @@ To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` 
 The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
 mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
 
-If you would rather watch, or be away for a while, ask for **autonomous mode**: "run the city by yourself until it has 5,000 people". You agree on a goal, how long, and what it must still ask you about, such as loans or
-removing homes. Then it plans, builds and corrects itself, stage after stage, and writes a short message for each. Write to it at any time, or click the button to stop it at once. A long run uses your plan or credit.
+If you would rather watch, or be away for a while, ask for **autonomous mode**: "go ahead, manage the city for me". The assistant may also offer it as an answer to click. You agree on a goal, how long, and what it must still ask you about, such as loans or
+removing homes. Then it plans, builds and corrects itself, stage after stage, and writes a short message for each. Steer it whenever you like by writing in the box: the city keeps going, and your words shape the next step. The button stops everything at once. A long run uses your plan or credit.
 
 It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
 

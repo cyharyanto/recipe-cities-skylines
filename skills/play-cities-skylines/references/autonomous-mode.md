@@ -1,11 +1,19 @@
 # Autonomous mode
 
 The player hands you the city for a long time. **What must hold:** when they look in again, after an hour or after twenty years of the game, they find one coherent city that has come closer to what they
-wanted, they can see what you did and why, and nothing happened that they would have wanted to decide.
+wanted, they can see what you did and why, and nothing happened that they would have wanted to decide. Whenever they like, they can steer with a sentence, and the city does not stand still for it.
+
+## Offer it
+
+Some players do not know that they can ask. Where it fits, add it as one of the answers to click: when a plan is agreed, when several stages lie ahead, or when they answer "yes" to one stage after the other.
+
+    city.py ask "Stage 2 is ready, for 14,000. How shall we go on?" "Build stage 2" "Go ahead, manage the city for me and tell me how it goes" "Wait"
+
+Their click is a yes to the mode. Offer it seldom, and not again in the same session after a no.
 
 ## Before you begin: the charter
 
-Write it into the city's brief (`cities/NAME.md`, "Charter"), show it in the game in a few sentences, and begin when the player agrees:
+Write it into the city's brief (`cities/NAME.md`, "Charter"), show it in the game in a few sentences. If they clicked the offer, begin with it at once: say what you take as goal and limits, and that they can change any of it at any time. Otherwise begin when they agree:
 
 - **Goal:** what the city should become, in their words, and how both of you will see that it has.
 - **Horizon:** until when. A date in the game, a size, a time on their clock, or "until I stop you". Say that a long run uses up their plan or credit while they are away.
@@ -23,7 +31,7 @@ If building is locked, they click the button first. A long run also needs a comp
 4. **Write down** in the log what you do, why it serves the goal, what you expect and by when, and what the land around it is kept for.
 5. **Build:** save, test, build, look, zone last.
 6. **Let time run** with `settle`, in the background. Write what came of it beside what you expected.
-7. **Tell** the player in one or two sentences, and go on without waiting.
+7. **Tell** the player in one or two sentences what came of it and what comes next, and go on without waiting. They read it when they like.
 
 Keep something running that wakes you, such as `settle` or `ear.py`. A turn that ends without it ends the mode, and nobody notices.
 
@@ -38,11 +46,18 @@ Each step can be sensible and the whole still drift. So about once a year of the
 
 You may change the way, and write down why. The goal and the limits change only with the player.
 
-## When the player speaks or stops you
+## Steering while you go on
 
-- **A message comes before the next step.** `settle` pauses for it. Finish or undo the piece in hand so that nothing is half connected, answer, and do what they ask. If it changes the goal or a limit, write
-  that into the charter. Then go on, unless they want to play themselves.
-- **The button ends the mode at once.** Send nothing that changes the city. Say where things stand, and what is unfinished. When they allow building again, ask whether you should go on by yourself.
+The player steers when it suits them, and the city keeps going. `ear.py` wakes you as soon as they write; the clock and the piece in hand run on.
+
+- **Read it at once and answer in one line** what it changes and from when: "Yes, more trees: from the next street on."
+- **Work it into the next step.** Finish the piece in hand so that nothing is half connected. If the message speaks against exactly that piece, or time would make it worse, pause and change it now. Which of
+  the two it is, you judge from what they mean, and not from single words.
+- **Keep it.** A wish that lasts goes into the charter with its date, so that it still holds next year and after your context was compacted. Newer words count more than older ones. If two do not fit
+  together, say so and take the newer one for now.
+- **Do not wait for answers.** Where you may decide, decide, say what you chose, and make it easy to turn back. Where it is theirs to decide, ask with `ask` and go on with work that does not depend on it.
+- **The button is the only full stop.** It ends the mode at once and pauses the game. Send nothing that changes the city. Say where things stand and what is unfinished. When they allow building again, ask
+  whether you should go on by yourself.
 - **If they paused the game or built something**, they had a reason. Take it as part of the city, look at what it tells you, and ask if it is not clear.
 
 ## When to stop by yourself
@@ -50,7 +65,7 @@ You may change the way, and write down why. The goal and the limits change only 
 Pause the city, save, and tell the player in the game, when:
 
 - the goal or the horizon is reached;
-- the next sensible step belongs to the player. Ask with `ask`, and meanwhile do only what does not depend on the answer; if nothing is left, wait with the clock stopped;
+- everything sensible that is left belongs to the player, and they have not answered yet;
 - the city gets worse and two attempts to help did not. Say what you tried, and name the save from before it began;
 - the bank reaches the reserve and the city does not earn;
 - the game, the mod or a tool behaves in a way you do not understand.

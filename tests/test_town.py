@@ -292,16 +292,6 @@ class SettleTest(unittest.TestCase):
         self.play([STATUS.format(paused="True", used=100), STATUS.format(paused="False", used=100), STATUS.format(paused="True", used=100)])
         self.assertIn("someone paused", town.settle())
 
-    def test_a_message_ends_it_also_when_another_command_has_read_it(self):
-        calm = STATUS.format(paused="False", used=100)
-        sent = self.play([calm] * 5)
-        def write(_):
-            (self.nest / "events").write_text("[player looking-at=0,0] stop building there\n")
-            (self.nest / "read").write_text("999")
-        with mock.patch.object(town.time, "sleep", write):
-            self.assertIn("the player wrote", town.settle())
-        self.assertEqual(sent[-1], "time 0")
-
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])
         with self.assertRaises(city.Unreachable):

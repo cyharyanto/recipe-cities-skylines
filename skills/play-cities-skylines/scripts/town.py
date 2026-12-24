@@ -408,8 +408,6 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
         if marks.count("Fire") < wake["many"]:
             troubles.pop("warning Fire", None)   # one burning house is work for the fire house, not a reason to stop the city
         return reading(status), troubles
-    root, folder = city.bridge_root(), ear.nest()
-    written = ear.times_written(folder, root)
     now, old = look()
     seen, deadline, reason = [now], time.time() + patience, None
     run([f"time {speed}"])
@@ -419,8 +417,6 @@ def settle(weeks=8, people=0, speed=3, patience=100, knowing=(), bank=0):
             now, troubles = look()
             seen.append(now)
             reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people, bank)
-            if ear.times_written(folder, root) > written:
-                reason = "the player wrote something: read it first, with ear.py"
             if not reason and time.time() > deadline:
                 reason = "still changing; run it again to go on"
     finally:
