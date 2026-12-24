@@ -6,8 +6,8 @@ Seven outcomes make that true. Judge a plan by them, not by whether it copies th
 must hold, how to tell, and how one experienced player gets there. Their way is an example that works, and its numbers are evidence, not
 targets. If the land, the player or the city asks for another way, take it, as long as the outcome holds.
 
-The evidence is 202 saves of that player, 2018 to 2026: some sixty cities, from the first road to 94,000 people. `scripts/growth.py NAME`
-reads the saves of the player you are with. Their own habits come before these.
+The evidence is 202 saves of that player, 2018 to 2026: some sixty cities, from the first road to 94,000 people. The habits of the
+player you are with come before these; the skill says how their old saves can show them.
 
 ## 1. People move into a quarter that already works
 
@@ -49,7 +49,7 @@ saves, schools in 34. The size of each addition was sound, a third to a half mor
 
 **Must hold:** homes are out of reach of noise, dirt and heavy traffic, and stay so when either side grows.
 
-**How to tell:** the `NoisePollution` and `Pollution` overlays are clear where people live. The `siting` line of `growth.py` shows the same for a saved city.
+**How to tell:** the `NoisePollution` and `Pollution` overlays are clear where people live.
 
 **What breaks it:** a factory or a highway that is fine today, with homes zoned towards it tomorrow.
 

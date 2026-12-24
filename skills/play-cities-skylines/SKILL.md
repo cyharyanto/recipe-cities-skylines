@@ -151,7 +151,11 @@ and judge it afterwards, by what must be true for the city:
 serves all seven is to release land in stages, as planned cities do. For example: plan the district and draw what is kept free, with its
 purpose; bring in roads, pipes, power, school and parks; zone homes last; let time run until the city is stable; then open the next
 stage, large or small, next door or not. `checkup` suggests how large. Another way is fine if all seven still hold, and the player's own way comes
-first: with several saves of a city, `scripts/growth.py NAME` shows it.
+first.
+
+A hint: a player's old saves are the best teacher of that way. If they keep some, ask whether they would open one or two for you in the game, an early and a late one of the same city.
+Look at each with `status`, `stats`, `history`, `style`, `checkup`, `map-roads` and the overlays: what stood first, how large the steps were, what was kept free, how full a service was
+when more came. Ask why where you cannot tell, and write what you learn into the brief. Look only through the game; do not open the files yourself.
 
 In a proposal, name the outcomes the step serves. In the report afterwards, say which ones you checked, how, and which one does not hold yet.
 
