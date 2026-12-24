@@ -351,10 +351,10 @@ def compared(first, last):
     return "\n".join(f"{label}: {first[key]} -> {last[key]}" for label, key in SHOWN if key in first and key in last)
 
 
-def settle(weeks=8, people=0, speed=3, patience=100):
+def settle(weeks=8, people=0, speed=3, patience=100, knowing=()):
     """Lets time run until the city has absorbed the last step, and pauses it at the first trouble that was not there before.
 
-    'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
+    'knowing' names warnings whose cause is understood and treated; they do not stop the clock again. 'patience' is in real seconds. The clock is always stopped at the end, also after an error, so that a city never runs on unwatched.
     """
     import health
     def look():
@@ -374,7 +374,7 @@ def settle(weeks=8, people=0, speed=3, patience=100):
             time.sleep(2)
             now, troubles = look()
             seen.append(now)
-            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old], weeks, people)
+            reason = why_stop(seen, [text for kind, text in troubles.items() if kind not in old and not any(word in kind for word in knowing)], weeks, people)
             if not reason and time.time() > deadline:
                 reason = "still changing; run it again to go on"
     finally:

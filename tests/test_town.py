@@ -223,6 +223,15 @@ class SettleTest(unittest.TestCase):
             with mock.patch.object(city, "warnings", lambda: next(seen)):
                 self.assertIn(reason, town.settle())
 
+    def test_a_warning_that_is_understood_does_not_stop_the_city_again(self):
+        calm, window = STATUS.format(paused="False", used=100), STATUS.format(paused="by-a-game-window", used=100)
+        rows = [f"building {i} | Shop | 0,0 | NoEducatedWorkers" for i in range(3)]
+        for knowing, reason in (((), "trouble: 3 building"), (("NoEducatedWorkers",), "window")):
+            self.play([calm, window])
+            seen = iter([[], rows])
+            with mock.patch.object(city, "warnings", lambda: next(seen)):
+                self.assertIn(reason, town.settle(knowing=knowing))
+
     def test_settle_never_leaves_the_clock_running_after_an_error(self):
         sent = self.play([STATUS.format(paused="False", used=100)])
         with self.assertRaises(city.Unreachable):

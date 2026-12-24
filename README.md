@@ -71,6 +71,13 @@ Your assistant may ask for permission to run `skills/play-cities-skylines/script
 
 To remove it, turn the mod off, or close the game and delete the `ClaudeBridge` folder from the game's `Addons/Mods` folder.
 
+## Playing and developing
+
+The assistant plays. It uses the mod and its tools as they are, keeps its notes in `cities/`, and does not start building tools behind your back. If something is missing, it may propose **developer
+mode** now and then, or you can ask for it: "go into developer mode and make the box larger". Then it changes the recipe itself, which often needs a restart of the game. Say "back to playing" when you have had enough.
+
+It can also send helpers that only look at your city: a **city planner** that works out the next stage, and a **city doctor** that finds the cause of trouble, while the assistant stays with you in the game.
+
 ## Safety
 
 - Read the code before you install it, as with any mod. A mod can do whatever the game can do on your computer.
