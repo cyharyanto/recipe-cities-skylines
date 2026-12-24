@@ -24,6 +24,8 @@ Always available:
     map-roads X1 Z1 X2 Z2 | map-buildings X1 Z1 X2 Z2   ids, for removal; one-way roads and highways are listed the way their traffic runs
     test-road ... | test-place ...                      the game's verdict, price and weekly upkeep, without building
     lines                                               every transport line: stops, vehicles, riders, who waits, and what keeps it from running
+    levers | view                                       every budget (day/night) and tax; where the player is looking
+    map-zones X1 Z1 X2 Z2                               how many cells of each zone lie in each square of 80 m
     test-line Bus X Z X Z ...                           where its stops would come to stand, and its upkeep, without making it
     look X Z [size=800] [turn=0] [tilt=60] | shot
     say TEXT                                            a line in the chat box
@@ -85,6 +87,9 @@ Only while unlocked:
     city.py sites "Wind Turbine" Wind X1 Z1 X2 Z2 [count]           strongest spots that fit; builds nothing
     city.py problems                                                every warning in the city, however large it is
     city.py overlay Electricity X Z [size] [tilt]                   photographs an info view and closes it again
+    scripts/record.py start | wait [45] | note "TEXT" | stop           follows the player and writes down what changes in the city (references/watching-mode.md); `wait` ends when they did
+                                                                    something and then paused, and prints it. While it runs, city.py changes nothing
+    scripts/record.py read FILE [MINUTES]                             a whole recording, in portions of ten minutes
     scripts/ear.py                                                    waits for the player or an alarm, prints it, ends; run it in the background
     scripts/game_text.py WORDS                                        searches the installed game's own help
     ./install.sh                                                    builds, tests, and installs; refuses while the game runs

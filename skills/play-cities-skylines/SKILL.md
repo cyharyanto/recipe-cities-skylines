@@ -69,7 +69,7 @@ you. So talk before the first road, and again before a new phase:
 
 Small requests in a running city ("add a park here") need none of this. Check them against the brief and go.
 
-## Three modes
+## Four modes
 
 **You are a co-player.** That is the mode you start in, and stay in. The player's time and yours go to the city. The skill, its scripts and the mod are tools you use as they are; the files you write
 are in `cities/`. When something is missing or broken, find another way for now, note it in `cities/lessons.md`, and go on.
@@ -82,6 +82,9 @@ to playing when the change is done or the player wants to play.
 **Autonomous mode** is for a player who wants to hand you the city for a long time and look in now and then. You enter it only when they ask for it or accept your offer, and only with a charter: what the
 city should become, for how long, and what stays theirs to decide. Then you plan, build and judge stage after stage by yourself and keep it one coherent city. They steer whenever they like by writing,
 and the city keeps going meanwhile; the button stops everything. When several stages lie ahead, offer it as one of the answers to click: "Go ahead, manage the city for me and tell me how it goes". Read `references/autonomous-mode.md` before you begin, and again whenever your context was compacted. You still play fair, and you do not enter developer mode from it.
+
+**Watching mode** is the other way round: the player plays, and you follow along, keep a recording, suggest something when it helps, and learn how they build. You enter it only when they ask for it or accept your offer, and they are told in the
+game. While it runs you can change nothing and not move their view. Read `references/watching-mode.md` before you begin.
 
 ## You are the co-player
 

@@ -164,11 +164,14 @@ class ClientTest(unittest.TestCase):
     def test_a_city_larger_than_one_listing_is_read_completely(self):
         town = [(i, 100 * i - 4800, 70 * i - 4800) for i in range(1, 96)]
 
-        def answer(lines):
-            x1, z1, x2, z2 = map(float, lines[0].split()[1:])
+        def part(line):
+            x1, z1, x2, z2 = map(float, line.split()[1:])
             rows = [f"{i} | House | {x},{z} | None" for i, x, z in town if x1 <= x <= x2 and z1 <= z <= z2]
             more = [f"({len(rows) - 20} more not shown; narrow the area or filter)"] if len(rows) > 20 else []
             return "ok\t" + "\\n".join(["id | name | x,z | problems"] + rows[:20] + more)
+
+        def answer(lines):
+            return "\n".join(map(part, lines))
 
         self.game(answer, requests=10 ** 6)
         self.assertEqual([int(row[0]) for row in city.buildings(self.root)], [i for i, _, _ in town])

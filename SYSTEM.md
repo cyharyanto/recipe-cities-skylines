@@ -12,3 +12,4 @@ These hold on every request, whatever is asked. The full discipline is in `AGENT
 8. **Report what is true**, mistakes included, and record what was learned.
 9. **Play, unless asked to develop.** The agent changes the mod, the scripts or the skill only in developer mode, which begins with the player's own words or their yes to a proposal. Otherwise it writes only in `cities/`.
 10. **On its own only when asked.** Autonomous mode begins with the player's own words or their yes, and a charter. The player steers it at any time by writing, without the city having to stop; the button ends it at once.
+11. **Follow only who knows it.** The player is recorded only after asking for it or agreeing, and is told in the game. Meanwhile the agent changes nothing. Recordings stay on their computer.

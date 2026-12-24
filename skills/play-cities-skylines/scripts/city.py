@@ -79,7 +79,19 @@ def require_city(root):
 
 # All that a helper may send which is only there to look (CITY_LOOK_ONLY=1). It also keeps still: one voice speaks to the player, and the view is theirs.
 LOOKS = {"status", "tiles", "survey", "current", "networks", "buildings", "map-roads", "map-buildings", "problems", "loans", "stats", "history", "trees",
-         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "lines", "test-line", "inspect", "milestone"}
+         "resources", "map-people", "map-traffic", "reach", "districts", "test-road", "test-place", "lines", "test-line", "inspect", "milestone",
+         "levers", "view", "map-zones"}
+# While the player is followed (record.py), they play. The assistant may talk, take a picture of what they see and draw a suggestion on the ground, once they gave it the screen.
+BESIDE = LOOKS | {"say", "ask", "ask-screen", "doing", "shot", "sketch-line", "sketch-area", "sketch-note", "sketch-clear"}
+RECORDING_LIVES = 60   # seconds; the recorder renews its sign every second
+
+
+def recording(root):
+    """Whether someone is being followed now."""
+    try:
+        return time.time() - (root / "recording").stat().st_mtime < RECORDING_LIVES
+    except FileNotFoundError:
+        return False
 
 
 def send(lines, root=None, timeout=REPLY_TIMEOUT):
@@ -89,6 +101,9 @@ def send(lines, root=None, timeout=REPLY_TIMEOUT):
         if barred:
             raise Unreachable(f"you may only look, so nothing was sent: {barred[0]}")
     root = root or bridge_root()
+    barred = [line for line in lines if line.split()[0] not in BESIDE]
+    if barred and recording(root):
+        raise Unreachable(f"the player is playing and you follow along, so nothing was sent: {barred[0]}. If they want you to act, stop first: record.py stop")
     require_city(root)
     name = f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}"
     request, reply = root / "in" / f"{name}.req", root / "out" / f"{name}.res"
@@ -146,17 +161,21 @@ def buildings(root=None):
 
 
 def listing(command, area=(-4800, -4800, 4800, 4800), root=None):
-    """All rows of map-buildings or map-roads in an area. The mod caps one listing, so a full area is split until all of it fits."""
-    (outcome, text), = send([command + " {:g} {:g} {:g} {:g}".format(*area)], root)
-    if outcome != "ok":
-        raise Unreachable(text)
-    lines = text.splitlines()[1:]
-    if lines and lines[-1].startswith("("):   # "(N more not shown; ...)"
-        x1, z1, x2, z2 = area
-        x, z = (x1 + x2) / 2, (z1 + z2) / 2
-        quarters = (x1, z1, x, z), (x, z1, x2, z), (x1, z, x, z2), (x, z, x2, z2)
-        return sorted({row for q in quarters for row in listing(command, q, root)}, key=lambda row: int(row[0]))
-    return [tuple(line.split(" | ")) for line in lines]
+    """All rows of map-buildings, map-roads and the like in an area. The mod caps one listing, so a full area is split until all of it fits, and all parts of one size are asked for together."""
+    rows, areas = set(), [tuple(area)]
+    while areas:
+        smaller = []
+        for (x1, z1, x2, z2), (outcome, text) in zip(areas, send([command + " {:g} {:g} {:g} {:g}".format(*a) for a in areas], root)):
+            if outcome != "ok":
+                raise Unreachable(text)
+            lines = text.splitlines()[1:]
+            if lines and lines[-1].startswith("("):   # "(N more not shown; ...)"
+                x, z = (x1 + x2) / 2, (z1 + z2) / 2
+                smaller += [(x1, z1, x, z), (x, z1, x2, z), (x1, z, x, z2), (x, z, x2, z2)]
+            else:
+                rows.update(tuple(line.split(" | ")) for line in lines)
+        areas = smaller
+    return sorted(rows, key=lambda row: int(row[0]))
 
 
 def warnings(root=None):

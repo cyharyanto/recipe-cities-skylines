@@ -157,6 +157,10 @@ namespace ClaudeBridge
             Observe("districts", delegate(Args a) { return s.Land.Districts(); });
             Observe("test-road", delegate(Args a) { return Network(a, true); });
             Observe("test-place", delegate(Args a) { return Place(a, true); });
+            Observe("levers", Levers);
+            ObserveMain("view", delegate(Args a) { CameraController c = ToolsModifierControl.cameraController;
+                return Text.N(c.m_targetPosition.x) + "," + Text.N(c.m_targetPosition.z) + " size=" + Text.N(c.m_targetSize); });
+            Observe("map-zones", delegate(Args a) { return Rows("square | x,z | kind | cells", delegate(Action<string> row) { s.Tools.Zoned(a.Area(0), row); }); });
             Observe("lines", delegate(Args a) { return s.Transit.Lines(); });
             Observe("test-line", delegate(Args a) { return s.Transit.Line(a.Choice<TransportInfo.TransportType>(0), a.Points(1), true); });
             Show("look", Look);
@@ -440,6 +444,20 @@ namespace ClaudeBridge
             Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, false);
             Singleton<EconomyManager>.instance.SetBudget(s, ItemClass.SubService.None, percent, true);
             return s + " budget=" + percent + "%";
+        }
+
+        /// <summary>What the player has set for the money of the city: every budget by day and night, every tax.</summary>
+        private string Levers(Args a)
+        {
+            EconomyManager e = Singleton<EconomyManager>.instance;
+            StringBuilder t = new StringBuilder("lever | percent, or day/night");
+            foreach (ItemClass.Service s in Enum.GetValues(typeof(ItemClass.Service)))
+                if (ItemClass.GetPublicServiceIndex(s) != -1) t.Append("\nbudget " + s + " | " + e.GetBudget(s, ItemClass.SubService.None, false) + "/" + e.GetBudget(s, ItemClass.SubService.None, true));
+            foreach (ItemClass.SubService s in Enum.GetValues(typeof(ItemClass.SubService)))
+                if (ItemClass.GetPublicSubServiceIndex(s) != -1) t.Append("\nbudget " + s + " | " + e.GetBudget(ItemClass.Service.PublicTransport, s, false) + "/" + e.GetBudget(ItemClass.Service.PublicTransport, s, true));
+            foreach (ItemClass.SubService s in Enum.GetValues(typeof(ItemClass.SubService)))   // the kind alone decides the rate, so any taxed service will do beside it
+                if (ItemClass.GetPrivateSubServiceIndex(s) != -1) t.Append("\ntax " + s + " | " + e.GetTaxRate(ItemClass.Service.Residential, s, ItemClass.Level.None));
+            return t.ToString();
         }
 
         private static readonly UnlockManager.Feature[] Banks = { UnlockManager.Feature.Loans, UnlockManager.Feature.SecondLoan, UnlockManager.Feature.ThirdLoan };

@@ -301,6 +301,38 @@ namespace ClaudeBridge
             return "changed=" + changed + " usable=" + usable;
         }
 
+        private const float Square = 80f;
+
+        /// <summary>
+        /// How many cells of each zone lie in each square of 80 m. A square belongs to the area that holds its middle, so that a
+        /// city read in parts counts each square once.
+        /// </summary>
+        public void Zoned(Rect area, Action<string> row)
+        {
+            ZoneManager zones = Singleton<ZoneManager>.instance;
+            SortedDictionary<string, int> cells = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            for (int id = 1; id < zones.m_blocks.m_buffer.Length; id++)
+            {
+                ZoneBlock b = zones.m_blocks.m_buffer[id];
+                if ((b.m_flags & ZoneBlock.FLAG_CREATED) == 0 || (b.m_flags & ZoneBlock.FLAG_DELETED) != 0) continue;
+                Vector2 across = new Vector2(Mathf.Cos(b.m_angle), Mathf.Sin(b.m_angle)) * 8f, along = new Vector2(across.y, -across.x);
+                for (int r = 0; r < b.RowCount; r++)
+                    for (int c = 0; c < ZoneBlock.COLUMN_COUNT; c++)
+                    {
+                        ItemClass.Zone zone = b.GetZone(c, r);
+                        if ((b.m_valid & (1UL << ((r << 3) | c))) == 0 || zone == ItemClass.Zone.Unzoned) continue;
+                        Vector2 at = VectorUtils.XZ(b.m_position) + (c - 3.5f) * across + (r - 3.5f) * along;
+                        int x = Mathf.FloorToInt(at.x / Square), z = Mathf.FloorToInt(at.y / Square);
+                        if (!area.Contains(new Vector2((x + 0.5f) * Square, (z + 0.5f) * Square))) continue;
+                        string key = (z + 500) * 1000 + x + 500 + " | " + Text.N((x + 0.5f) * Square) + "," + Text.N((z + 0.5f) * Square) + " | " + zone;
+                        int n;
+                        cells.TryGetValue(key, out n);
+                        cells[key] = n + 1;
+                    }
+            }
+            foreach (KeyValuePair<string, int> k in cells) row(k.Key + " | " + k.Value);
+        }
+
         /// <summary>Changes one stretch of road, pipe or line to another type of the same service, as the player's upgrade tool does.</summary>
         public string Upgrade(ushort id, NetInfo to, bool replace)
         {
