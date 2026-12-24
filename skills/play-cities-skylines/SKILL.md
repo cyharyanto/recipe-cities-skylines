@@ -156,6 +156,8 @@ first.
 A hint: a player's old saves are the best teacher of that way. If they keep some, ask whether they would open one or two for you in the game, an early and a late one of the same city.
 Look at each with `status`, `stats`, `history`, `style`, `checkup`, `map-roads` and the overlays: what stood first, how large the steps were, what was kept free, how full a service was
 when more came. Ask why where you cannot tell, and write what you learn into the brief. Look only through the game; do not open the files yourself.
+This matters most in a heavily modded game: mods can keep data of their own in a save, and it can hold their roads and buildings, so its contents may differ from what the plain game writes. Only the
+game with that player's own mods reads it reliably. Ask them to open it with the mods and assets it was built with, and leave it without saving. If something is missing, say so instead of reading it as the player's choice.
 
 In a proposal, name the outcomes the step serves. In the report afterwards, say which ones you checked, how, and which one does not hold yet.
 
