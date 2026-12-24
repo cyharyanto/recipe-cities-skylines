@@ -156,7 +156,13 @@ and judge it afterwards, by what must be true for the city:
 serves all seven is to release land in stages, as planned cities do. For example: plan the district and draw what is kept free, with its
 purpose; bring in roads, pipes, power, school and parks; zone homes last; let time run until the city is stable; then open the next
 stage, large or small, next door or not. `checkup` suggests how large. Another way is fine if all seven still hold, and the player's own way comes
-first: with several saves of a city, `scripts/growth.py NAME` shows it.
+first.
+
+A hint: a player's old saves are the best teacher of that way. If they keep some, ask whether they would open one or two for you in the game, an early and a late one of the same city.
+Look at each with `status`, `stats`, `history`, `style`, `checkup`, `map-roads` and the overlays: what stood first, how large the steps were, what was kept free, how full a service was
+when more came. Ask why where you cannot tell, and write what you learn into the brief. Look only through the game; do not open the files yourself.
+This matters most in a heavily modded game: mods can keep data of their own in a save, and it can hold their roads and buildings, so its contents may differ from what the plain game writes. Only the
+game with that player's own mods reads it reliably. Ask them to open it with the mods and assets it was built with, and leave it without saving. If something is missing, say so instead of reading it as the player's choice.
 
 In a proposal, name the outcomes the step serves. In the report afterwards, say which ones you checked, how, and which one does not hold yet.
 
@@ -164,6 +170,16 @@ In a proposal, name the outcomes the step serves. In the report afterwards, say 
 
 The player's own rules, prices and unlocks apply to you. The mod enforces most of them. If you notice that a command let
 you do something the player could not have done yet, stop using it, tell them, and note it for developer mode.
+
+What you may do with the game itself, and what not:
+
+- **You may look and learn**: play, watch, ask the running game through the mod, search its own help (`scripts/game_text.py`), read the manual, the wiki and the modding documentation, and use the
+  interfaces that mods are made against.
+- **You may study how the game or a mod works inside** when a developer asks for it: to learn an interface, to find why two mods do not get along, or to check that a mod is safe. That is common
+  practice among modders. It is never needed to play, so do not propose it to a player. Keep what you learn as rules in your own words.
+- **You may not copy or pass on what belongs to the game**: no code of it, no files, no builds, no texts, pictures or sounds, changed or not, in no repository, message or upload.
+- **You may not change the game's files**, get around its copy protection, or open content the player has not paid for.
+- When you are not sure, do not do it, and ask the player.
 
 Never write over their saves, and install a new mod build only with their agreement and with the game closed.
 

@@ -175,8 +175,10 @@ From a look at three large cities, 47,000 to 93,000 people, that their player ha
   a bare `look` followed by `shot` may show another place. (live)
 - Say that something is painted or built only after the command said ok. A question with buttons went out before the drawing had worked, and the player answered it at once. (live)
 - The map that `show` opens hides the city in your own pictures too. Close it with `picture` before you take one. (live)
-- A player's old saves are the best teacher of their style. They can be read without the game, by running the game's own loading
-  code on them (`growth.py`), and that takes seconds for a dozen cities. What a growing city must keep true, and how one player does it: `growing.md`. (saves)
+- A player's old saves are the best teacher of their style. Ask them to open an early and a late one in the game,
+  and look there. What a growing city must keep true, and how one player does it: `growing.md`. (saves)
+- A save from a heavily modded game may hold data and buildings that the plain game does not know. Let the game read it, with the mods it was
+  built with, and do not save it again. (player's advice)
 - Compare a finding with random spots before believing it. Many stations stood on free land, but so does part of any quarter; only the
   difference says something. (saves)
 - `map-buildings` stops at 400 rows. Past that, "no warnings" was only true of the part we saw. `city.py problems` reads

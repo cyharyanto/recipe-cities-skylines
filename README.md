@@ -47,7 +47,7 @@ For the suburb above it found that the city had more jobs than people to fill th
 
 ## It can learn from your old cities
 
-If you keep several saves of a city, the assistant can read how you built it: what came first, how much at a time, how full each service was when you added more, and what you never had to tear down. It reads the files without starting the game and changes nothing. Ask it "how did I build this city?", or run `skills/play-cities-skylines/scripts/growth.py`.
+If you keep older saves of a city, open an early and a late one and ask "how did I build this city?". The assistant looks at them in the game, as it looks at any city, and learns what came first, how much at a time and what you kept free.
 
 It uses that to reach seven outcomes, such as "nobody lives beside a nuisance" and "the city of later still fits", not to copy every habit. They are in [Growing a city that stays good to live in](skills/play-cities-skylines/references/growing.md), with what one player's 202 saves show about each.
 
